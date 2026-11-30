@@ -22,10 +22,36 @@ for(const view of ['desktop','mobile']){
  for(const [x,y,name] of [[3,7,'霧中的旅人'],[6,7,'我的旗幟'],[5,5,'補給站']]){await p.evaluate(([x,y])=>mistCellClick469_(x,y),[x,y]);assert.match(await p.locator('#modalBody').innerText(),new RegExp(name));await p.evaluate(()=>closeModal())}
  await p.evaluate(()=>mistCellClick469_(5,6));assert(await p.locator('#modal.open').count());assert(await p.locator('#modalBody button[onclick*="battle/start"]').isDisabled());assert.match(await p.locator('#modalBody').innerText(),/荊棘野狼/);
  await p.evaluate(async()=>{apiPost=async(action,payload)=>{window.retried507=payload;return structuredClone(good507)};await mistRetry465_()});assert(await p.evaluate(()=>retried507.requestId===pending507.requestId&&retried507.expectedRevision===pending507.expectedRevision&&!mist465_.pending));
- // A slow read allows inspection; completing it enables the already open popup.
- await p.evaluate(()=>{apiPost=()=>new Promise(resolve=>window.resolve507=resolve);window.flight507=refreshMist465_()});await p.evaluate(()=>mistCellClick469_(5,6));assert.match(await p.locator('#modalBody').innerText(),/資料同步中/);assert(await p.locator('#modalBody button[onclick*="battle/start"]').isDisabled());await p.evaluate(async()=>{resolve507(structuredClone(good507));await flight507});assert(!await p.locator('#modalBody button[onclick*="battle/start"]').isDisabled());
+ // A cached status read must not lock the board, and cannot overwrite a subsequent write.
+ await p.evaluate(()=>{apiPost=()=>new Promise(resolve=>window.resolve507=resolve);window.flight507=refreshMist465_()});
+ await p.evaluate(()=>mistCellClick469_(5,6));
+ assert(!await p.locator('#modalBody button[onclick*="battle/start"]').isDisabled());
+ assert(await p.evaluate(()=>!mist465_.loading));
+ await p.evaluate(async()=>{let calls=0;apiPost=async()=>{calls++;return structuredClone(good507)};await refreshMist465_();window.duplicateReads507=calls});
+ assert.equal(await p.evaluate(()=>duplicateReads507),0,'deduplicate concurrent reads');
+ await p.evaluate(async()=>{apiPost=async()=>{const d=structuredClone(good507);d.self.points=99;d.self.revision=2;return d};await mistCommand465_('flag/place');resolve507(structuredClone(good507));await flight507});
+ assert.equal(await p.evaluate(()=>mist465_.data.self.points),99,'late status must not undo a command');
+ // A read error arriving during a pending write cannot unlock or obscure it.
+ await p.evaluate(()=>{apiPost=()=>new Promise((resolve,reject)=>window.reject507=reject);window.flight507=refreshMist465_();apiPost=()=>new Promise(resolve=>window.write507=resolve);window.command507=mistCommand465_('flag/place')});
+ await p.evaluate(async()=>{reject507(Error('stale read failed'));await flight507});
+ assert(await p.evaluate(()=>mist465_.loading&&!!mist465_.pending&&!mist465_.error));
+ await p.evaluate(async()=>{write507(structuredClone(good507));await command507});
+ // Pending recovery errors survive failed reads too.
+ await p.evaluate(async()=>{apiPost=async()=>{throw Error('write lost')};await mistCommand465_('flag/place');window.error507=mist465_.error;apiPost=async()=>{throw Error('read lost')};await refreshMist465_()});
+ assert(await p.evaluate(()=>mist465_.error===error507&&!!mist465_.pending));
+ await p.evaluate(async()=>{apiPost=async()=>structuredClone(good507);await mistRetry465_()});
+ // Initial loading still blocks until a valid snapshot exists.
+ await p.evaluate(()=>{mist465_.data=null;apiPost=()=>new Promise(resolve=>window.resolve507=resolve);window.flight507=refreshMist465_()});
+ assert(await p.evaluate(()=>mist465_.loading));
+ await p.evaluate(async()=>{resolve507(structuredClone(good507));await flight507});
+ assert(await p.evaluate(()=>!mist465_.loading));
+ // Account/state switches invalidate the old read without changing the new state's lock.
+ await p.evaluate(()=>{apiPost=()=>new Promise(resolve=>window.resolve507=resolve);window.flight507=refreshMist465_();mist465_={...mist465_,loading:true,data:structuredClone(good507)};mist465_.data.self.points=77});
+ await p.evaluate(async()=>{resolve507(structuredClone(good507));await flight507});
+ assert(await p.evaluate(()=>mist465_.loading&&mist465_.data.self.points===77));
+ await p.evaluate(()=>{mist465_.loading=false;apiPost=async()=>structuredClone(good507)});
  // Render exceptions cannot strand the loading guard before try/finally.
- await p.evaluate(async()=>{closeModal();const draw=mistDraw465_;let first=true;mistDraw465_=()=>{if(first){first=false;throw Error('render failure')}draw()};try{await refreshMist465_()}finally{mistDraw465_=draw}});assert(await p.evaluate(()=>!mist465_.loading));
- assert.deepEqual(errors,[]);console.log(engine,view,'rejection, pending recovery, same request retry, slow read inspection, popup refresh and render exception PASS');await p.close();
+ await p.evaluate(async()=>{closeModal();mist465_.data=null;const draw=mistDraw465_;let first=true;mistDraw465_=()=>{if(first){first=false;throw Error('render failure')}draw()};try{await refreshMist465_()}finally{mistDraw465_=draw}});assert(await p.evaluate(()=>!mist465_.loading));
+ assert.deepEqual(errors,[]);console.log(engine,view,'rejection, pending recovery, same request retry, nonblocking reads, stale response isolation and render exception PASS');await p.close();
 }
 }finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});

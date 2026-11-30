@@ -27401,7 +27401,7 @@ function closeEquipMenu206_(){const menu=document.getElementById('equipMenu206')
 
 function openEquipMenu206_(anchor,slot,index,id,source=null){
  closeEquipMenu206_();prepareTooltipHide_();document._closeGemTooltip113?.();
- const menu=document.createElement('div');menu.id='equipMenu206';menu.setAttribute('role','menu');menu.innerHTML='<button role="menuitem">管理</button><button role="menuitem">更換</button>';
+ const menu=document.createElement('div');menu.id='equipMenu206';menu._anchor524=anchor;menu.setAttribute('role','menu');menu.innerHTML='<button role="menuitem">管理</button><button role="menuitem">更換</button>';
  const [manage,change]=menu.children;manage.disabled=!id;
  manage.onclick=e=>{e.stopPropagation();closeEquipMenu206_();document._closeGemTooltip113?.();source?source.manage(id):openItem(id);};
  change.onclick=e=>{e.stopPropagation();closeEquipMenu206_();document._closeGemTooltip113?.();source?source.change(slot,index):openPrepareEquipPicker(slot,index);};
@@ -27426,7 +27426,9 @@ async function playChest206_(kind='fortune'){
  const el=document.createElement('div');el.className='chest-overlay206';el.setAttribute('role','status');el.innerHTML=`<div class="opening206">${chestArt206_(kind)}<b>寶箱開啟！</b></div>`;document.body.appendChild(el);playSfx('giftOpen');try{await waitMs(matchMedia('(prefers-reduced-motion: reduce)').matches?120:1000);}finally{el.remove();}
 }
 function finishUi206_(){
- closeEquipMenu206_();
+ // Cosmetic refreshes must not dismiss an action menu whose equipment still exists.
+ const menu=document.getElementById('equipMenu206');
+ if(menu&&!menu._anchor524?.isConnected)closeEquipMenu206_();
  // Put art first; category chip and name share one heading line.
  document.querySelectorAll('.shop-product-main').forEach(main=>{const text=main.querySelector('.shop-product-text'),name=text?.querySelector('.shop-product-name');if(!name)return;const art=main.querySelector('.pixel-art202,.skill-art198'),badge=main.querySelector('.shop-type-badge,.skill-category179');if(art)main.prepend(art);if(badge)name.prepend(badge);});
  // All defense preview content is bounded by its card, with readable left alignment.
@@ -27453,7 +27455,7 @@ function syncStatus206_(force=false){
 }
 
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeEquipMenu206_();});
-window.addEventListener('resize',closeEquipMenu206_);document.addEventListener('scroll',e=>{if(!e.target.closest?.('#equipMenu206'))closeEquipMenu206_();},true);
+window.addEventListener('resize',closeEquipMenu206_);document.addEventListener('scroll',e=>{const menu=document.getElementById('equipMenu206');if(menu&&(e.target===document||e.target.contains?.(menu._anchor524)))closeEquipMenu206_();},true);
 
 
 function equipmentTitle209_(it){return `<span class="editor-item-name209 rarity-${rarityClass[equipmentRarity280_(it)]||'common'}">${escapeHtml(it.name||itemTemplates[it.template]?.name||'裝備')}</span>${enhancementHtml(it.enhance||0)}`;}
@@ -32435,13 +32437,27 @@ function mistDraw465_(){
  if(pos){const next=el.querySelector('.mist-map-scroll465');if(next){next.scrollLeft=pos.x;next.scrollTop=pos.y;}}
  mistRefreshTarget507_();
 }
+// Status reads may overlap a player command. Only an unchanged state may accept the response.
+let mistRead524_=null;
 async function refreshMist465_(){
- if(mist465_.loading||mist465_.preview)return;
- if(!isCloudLoggedIn()){mist465_.error='請登入帳號後查看戰境。';mistDraw465_();return;}
- const owner=cloudMeta.accountId;mist465_.loading=true;if(!mist465_.pending)mist465_.error='';
- try{mistDraw465_();const d=await apiPost('mist/status',mist465_.data?.self?{appearance:mistLook469_()}: {});if(owner!==cloudMeta.accountId)return;if(!d?.ok)throw Error(d?.message||'戰境資料暫時無法取得');mist465_.data=d;queueMicrotask(mistDeathNotice468_);}
- catch(e){if(owner===cloudMeta.accountId)mist465_.error=e.message||'連線失敗，請稍後重試。';}
- finally{if(owner===cloudMeta.accountId){mist465_.loading=false;mistDraw465_();void mistAutoChest471_();}}
+ const current=mist465_;
+ if(current.loading||current.preview||mistRead524_?.state===current)return;
+ if(!isCloudLoggedIn()){current.error='請登入帳號後查看戰境。';mistDraw465_();return;}
+ const owner=cloudMeta.accountId,initial=!current.data,epoch=current.mutation524||0;
+ const read={state:current};mistRead524_=read;
+ const valid=()=>mist465_===current&&owner===cloudMeta.accountId&&(current.mutation524||0)===epoch;
+ if(initial)current.loading=true;
+ try{
+  if(initial)mistDraw465_();
+  const d=await apiPost('mist/status',current.data?.self?{appearance:mistLook469_()}:{});
+  if(!valid())return;
+  if(!d?.ok)throw Error(d?.message||'戰境資料暫時無法取得');
+  current.data=d;if(!current.pending)current.error='';queueMicrotask(mistDeathNotice468_);
+ }catch(e){if(valid()&&!current.pending)current.error=e.message||'連線失敗，請稍後重試。';}
+ finally{
+  if(mistRead524_===read)mistRead524_=null;
+  if(valid()){if(initial)current.loading=false;mistDraw465_();void mistAutoChest471_();}
+ }
 }
 function mistTab465_(tab){if(tab==='bag'){mistOpenPrep474_('bag');return;}mistClosePrep474_(false);if(document.getElementById('modal')?.dataset.mist470)closeModal();if(document.querySelector('.mist-picker469,#quickPicker[data-mist470]'))closeQuickPicker();if(!mistTabs465_.some(x=>x[0]===tab))return;if(tab==='map')mistOverflowSeen500_='';mist465_.tab=tab;mistDraw465_();if(tab==='map'){requestAnimationFrame(mistCenter465_);void mistAutoChest471_(true);}}
 function mistCenter465_(){const e=document.querySelector('.mist-cell465.self'),s=document.querySelector('.mist-map-scroll465');if(e&&s){const r=e.getBoundingClientRect(),v=s.getBoundingClientRect();s.scrollLeft+=r.left-v.left-(s.clientWidth-r.width)/2;s.scrollTop+=r.top-v.top-(s.clientHeight-r.height)/2;}}
@@ -32468,7 +32484,7 @@ async function mistCommand465_(action,payload={}){
 async function mistRetry465_(){
  if(mist465_.pending?.action==='battle/turn'&&!mistPresentation471_)return mistTurn470_(mist465_.pending.payload.skill,true);
  const pending=mist465_.pending;if(!pending||mist465_.loading)return;
- const owner=cloudMeta.accountId;mist465_.loading=true;mist465_.error='';
+ const owner=cloudMeta.accountId;mist465_.mutation524=(mist465_.mutation524||0)+1;mist465_.loading=true;mist465_.error='';
  try{
   mistDraw465_();
   const d=await apiPost('mist/'+pending.action,{...pending.payload,requestId:pending.requestId,expectedRevision:pending.expectedRevision});
@@ -32507,6 +32523,11 @@ async function mistRoadOpen492_(id){
  await mistCommand465_('road-chest/open',{targetId:id});
 }
 function mistRoadRuleText492_(){const r=mistRoadRules492_();return '路邊寶箱最多 '+r.cap+' 個，在上下左右相鄰格免費開啟：'+r.legendary+'% 傳說裝備、'+r.random+'% '+(r.nonLegendary?'隨機非傳說裝備':'隨機品質裝備')+'、'+r.trap+'% 陷阱；陷阱扣當前剩餘 HP 的 '+r.damage+'%（傷害小數捨去）。寶箱全玩家共用，開啟後 '+r.minutes+' 分鐘於其他空格補回。';}
+function mistResourceRules524_(){
+ const cfg=Object.fromEntries((bootstrapDataCache?.MistConfig||[]).map(r=>[r.Key,r.Value])),r=mist465_.data?.resourceRules487||{};
+ return {staminaCap:Number(r.staminaCap)||Number(cfg.StaminaPackCap)||10,warningMinutes:Number(r.warningMinutes)||Number(cfg.StaminaPackWarningMinutes)||30,energy:Number(r.energy)||Number(cfg.StaminaPackEnergy)||10,airdropHours:Number(r.airdropIntervalHours)||Number(cfg.AirdropIntervalHours)||24};
+}
+function mistAirdropTime524_(){return mistResourceRules524_().airdropHours===12?'00:00 或 12:00':'00:00';}
 function mistGuide485_(){
  const art=(kind,id)=>'<img src="'+mistAsset465_(kind,id)+'" alt="" loading="lazy">';
  const box=art('object','chest'),flag=art('object','flag-blue'),red=art('object','flag-red');
@@ -32518,9 +32539,9 @@ function mistGuide485_(){
  card('擊敗得分','<figure>'+art('enemy','normal-6')+'<figcaption>一般怪 <b>+1</b></figcaption></figure><figure>'+art('enemy','elite-2')+'<figcaption>菁英 <b>+2</b></figcaption></figure>','擊敗玩家 +3 分','菁英保證傳說裝備寶箱')+
  card('插旗・奪旗','<figure>'+flag+'<figcaption>駐守 3 小時 <b>+1</b></figcaption></figure><figure>'+red+'<figcaption>拔除敵旗 <b>+3</b></figcaption></figure>','最多 3 面旗幟','每面旗提供 3 × 3 視野')+
  card('補給・鍛造','<figure>'+art('object','supply')+'<figcaption>補給站</figcaption></figure><figure>'+art('object','forge')+'<figcaption>鐵匠鋪</figcaption></figure>','HP +30% ／ 寶石','補給站共用 5×5 視野；每日二選一')+
- card('死亡・重生','<div class="mist-guide-rebirth485">'+box+'<div><span>HP <b>全滿</b></span><span>體力 <b>20</b></span></div></div>','玩家對戰死亡後重生','裝備、背包、旗幟清空；重領補給')+
- card('體力補包',art('object','stamina'),'相鄰領取 · 體力 +10','金綠魔法陣預告 30 分鐘；場上最多 10 包')+
- card('全場空降',art('object','airdrop'),'傳說裝備寶箱 ×1','共用 5 × 5 視野；領取後下個 00:00 再生')+
+ card('死亡・重生','<div class="mist-guide-rebirth485">'+box+'<div><span>HP <b>全滿</b></span><span>體力 <b>'+mistEnergyRules522_().cap+'</b></span></div></div>','玩家對戰死亡後重生','裝備、背包、旗幟清空；重領補給')+
+ card('體力補包',art('object','stamina'),'相鄰領取 · 體力 +'+mistResourceRules524_().energy,'金綠魔法陣預告 '+mistResourceRules524_().warningMinutes+' 分鐘；場上最多 '+mistResourceRules524_().staminaCap+' 包')+
+ card('全場空降',art('object','airdrop'),'傳說裝備寶箱 ×1','共用 5 × 5 視野；領取後下個 '+mistAirdropTime524_()+' 再生')+
  card('路邊寶箱',box,'相鄰免費開啟',mistRoadRules492_().legendary+'% 傳說 · '+mistRoadRules492_().random+'% 隨機 · '+mistRoadRules492_().trap+'% 陷阱')+
  '</div><div class="mist-guide-note485"><span>戰後 HP 保留</span><span>裝備無法攜出</span><span>技能可帶入，消耗品禁用</span></div></section>';
 }
@@ -32530,7 +32551,7 @@ function mistEntry465_(){
  (!d?.ready?'<div class="mist-notice465">'+escapeHtml(d?.message||'戰境準備中。開放前可先查看玩法與獎勵。')+'</div>':'<p>每週重新出發 · 尋寶／奪旗／生存</p>')+
  '<button class="primary" '+(!mistCanAct465_()?'disabled':'')+' onclick="'+(s?"mistTab465_('map')":"mistCommand465_('join')")+'">'+(mist465_.loading?'讀取戰境…':s?'繼續探索':d?.ready?'參加本季':'戰境準備中')+'</button><small>通關主線第 1 層開放 · 台灣時間</small></aside></div></div>'+
  mistGuide485_()+
- '<section class="mist-section465 mist-details485"><details><summary>查看完整規則、死亡掉落與賽季時間</summary><div class="mist-rules465"><section class="mist-rule465"><h3>探索與補給</h3><p>初始體力 '+mistEnergyRules522_().initial+'、上限 '+mistEnergyRules522_().cap+'，每 '+mistEnergyRules522_().recoveryMinutes+' 分鐘恢復 1 點。出生專屬箱提供頭部、防具、武器、特殊裝備各一件，不能攜出戰境。一般怪 +1 分；菁英 +2 分並保證傳說裝備箱。裝備、寶石與寶箱各可存放 20 件，超出時保留為待收戰利品。每把旗提供 3 × 3 視野，每存續 3 小時 +1 分；拔除敵旗 +3 分。旗幟被拔除或死亡後計時歸零。移動、戰鬥、插旗各花 1 體力；拔敵旗 2 點；隱身 3 點、持續一小時。補給站提供 5 × 5 共用視野，每日擇一：恢復 30% HP 或取得寶石；鐵匠鋪每花 1 體力強化一件裝備至 +10。體力補包與金綠預告魔法陣合計最多 10 個，預告 30 分鐘後可在相鄰格免費領取，恢復 10 體力（不超過上限）；領取後再預告補回。空降資源全場僅 1 個，提供 5 × 5 共用視野；相鄰領取傳說裝備寶箱 ×1，未領取就保留，領取後於下一個台灣時間 00:00 或 12:00 生成，視野隨領取消失。'+escapeHtml(mistRoadRuleText492_())+'</p></section><section class="mist-rule465"><h3>死亡與重生</h3><p>死亡清空身上裝備、背包與旗子。擊殺者從可掉落的出戰裝備取得 1～3 件；重生補給不會掉落。積分保留，主動挑戰失敗另扣 3 分，最低為 0。重生滿血；被其他玩家擊敗（含玩家對戰同歸於盡）後重生，體力恢復至上限。怪物戰敗不補滿體力。</p></section><section class="mist-rule465"><h3>每次決定都有代價</h3><p>相鄰才可發起戰鬥。最多 30 回合，平局保留最後 HP；體力不退。雙方同時死亡則回出生點、裝備全消失，不加減積分。對同一玩家的 6 小時限制期間允許一次復仇。</p></section><section class="mist-rule465"><h3>每週重新出發</h3><p>出生保護一小時，移動或主動開戰即解除。週日 23:00 停止新行動，23:10 結束未完成戰鬥，週一 00:00 重啟。排名依積分、玩家擊殺數排序，同分同擊殺數並列。</p></section></div></details></section>';
+ '<section class="mist-section465 mist-details485"><details><summary>查看完整規則、死亡掉落與賽季時間</summary><div class="mist-rules465"><section class="mist-rule465"><h3>探索與補給</h3><p>初始體力 '+mistEnergyRules522_().initial+'、上限 '+mistEnergyRules522_().cap+'，每 '+mistEnergyRules522_().recoveryMinutes+' 分鐘恢復 1 點。出生專屬箱提供頭部、防具、武器、特殊裝備各一件，不能攜出戰境。一般怪 +1 分；菁英 +2 分並保證傳說裝備箱。裝備可存放 '+mistCapacity500_('equipment')+' 件、寶石 '+mistCapacity500_('gems')+' 件、寶箱 '+mistCapacity500_('chests')+' 件，超出時保留為待收戰利品。每把旗提供 3 × 3 視野，每存續 3 小時 +1 分；拔除敵旗 +3 分。旗幟被拔除或死亡後計時歸零。移動、戰鬥、插旗各花 1 體力；拔敵旗 2 點；隱身 3 點、持續一小時。補給站提供 5 × 5 共用視野，每日擇一：恢復 30% HP 或取得寶石；鐵匠鋪每花 1 體力強化一件裝備至 +10。體力補包與金綠預告魔法陣合計最多 '+mistResourceRules524_().staminaCap+' 個，預告 '+mistResourceRules524_().warningMinutes+' 分鐘後可在相鄰格免費領取，恢復 '+mistResourceRules524_().energy+' 體力（不超過上限）；領取後再預告補回。空降資源全場僅 1 個，提供 5 × 5 共用視野；相鄰領取傳說裝備寶箱 ×1，未領取就保留，領取後於下一個台灣時間 '+mistAirdropTime524_()+' 生成，視野隨領取消失。'+escapeHtml(mistRoadRuleText492_())+'</p></section><section class="mist-rule465"><h3>死亡與重生</h3><p>死亡清空身上裝備、背包與旗子。擊殺者從可掉落的出戰裝備取得 1～3 件；重生補給不會掉落。積分保留，主動挑戰失敗另扣 3 分，最低為 0。重生滿血；被其他玩家擊敗（含玩家對戰同歸於盡）後重生，體力恢復至上限。怪物戰敗不補滿體力。</p></section><section class="mist-rule465"><h3>每次決定都有代價</h3><p>相鄰才可發起戰鬥。最多 30 回合，平局保留最後 HP；體力不退。雙方同時死亡則回出生點、裝備全消失，不加減積分。對同一玩家的 6 小時限制期間允許一次復仇。</p></section><section class="mist-rule465"><h3>每週重新出發</h3><p>出生保護一小時，移動或主動開戰即解除。週日 23:00 停止新行動，23:10 結束未完成戰鬥，週一 00:00 重啟。排名依積分、玩家擊殺數排序，同分同擊殺數並列。</p></section></div></details></section>';
 }
 
 
