@@ -8,6 +8,16 @@ for(const [view,width,height] of [['desktop',1280,900],['mobile',390,844]]){
  await p.evaluate(({view,data})=>{for(const [k,v] of Object.entries({EnergyInitial:30,EnergyCap:30,EnergyRecoveryMinutes:15}))data.MistConfig.find(r=>r.Key===k).Value=v;installMistPreview465({data},view);bootstrapDataCache=data;planningReady412_=()=>true;render=previewOriginalRender465;delete mist465_.data.energyRules;mist465_.tab='entry';render();},{view,data:JSON.parse(fs.readFileSync('supabase/tests/fixtures/mist468-planning.json'))});
  assert.match(await p.locator('.mist-guide-energy485').innerText(),/30.*體力上限[\s\S]*每 15 分鐘/);
  assert.match(await p.locator('.mist-rules465').textContent(),/初始體力 30、上限 30，每 15 分鐘恢復 1 點/);
+ assert.match(await p.locator('.mist-guide-rebirth485').innerText(),/體力\s+30/);
+ await p.evaluate(()=>{mist465_.data.resourceRules487={airdropIntervalHours:12};mist465_.data.inventoryCapacity499={equipment:20,gems:20,chests:20};render()});
+ assert.match(await p.locator('.mist-guide485').innerText(),/00:00 或 12:00/);
+ assert.match(await p.locator('.mist-rules465').textContent(),/00:00 或 12:00/);
+ assert.match(await p.locator('.mist-rules465').textContent(),/裝備可存放 20 件、寶石 20 件、寶箱 20 件/);
+ await p.evaluate(()=>{mist465_.data.energyRules={initial:25,cap:25,recoveryMinutes:10};mist465_.data.resourceRules487={airdropIntervalHours:24};render()});
+ assert.match(await p.locator('.mist-guide-rebirth485').innerText(),/體力\s+25/);
+ assert(!/12:00/.test(await p.locator('.mist-guide485').innerText()));
+ assert(!/12:00/.test(await p.locator('.mist-rules465').textContent()));
+
  await p.evaluate(()=>{mist465_.data.energyRules={initial:30,cap:30,recoveryMinutes:15};mist465_.data.self.energy=29;mist465_.data.self.energyNextAt=new Date(Date.now()+900000).toISOString();mist465_.tab='map';render()});
  const bar=p.locator('[aria-label="體力"][role="progressbar"]');assert.equal(await bar.getAttribute('aria-valuemax'),'30');assert.equal(await bar.getAttribute('aria-valuenow'),'29');assert.match(await bar.innerText(),/29 \/ 30/);
  assert.match(await p.locator('[data-energy-clock479]').innerText(),/00:1[45]:\d\d.*\+1/);
