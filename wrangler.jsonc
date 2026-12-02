@@ -1,0 +1,13 @@
+{
+  // Workers Builds uses this for branch previews; the game stays on Pages.
+  "name": "rpgezgame",
+  "compatibility_date": "2026-12-02",
+  "build": {
+    "command": "python3 tools/package_site.py"
+  },
+  // Publish only the audited public artifact, never the repository root.
+  "assets": {
+    "directory": "./_site"
+  },
+  "previews": {}
+}

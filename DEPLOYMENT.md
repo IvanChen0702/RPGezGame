@@ -16,7 +16,7 @@ GitHub `main` 是遊戲原始碼來源；Cloudflare Pages 負責正式站部署�
 | Build command | `python3 tools/package_site.py` |
 | Build output directory | `_site` |
 
-不要把輸出目錄設為儲存庫根目錄，以免將參考文件及開發工具公開。這是靜態 Pages 專案，不需要 Workers 部署指令、Wrangler 或額外套件。
+不要把輸出目錄設為儲存庫根目錄，以免將參考文件及開發工具公開。正式站是靜態 Pages 專案，Pages 建置不需要 Workers 部署指令或額外套件。儲存庫另有既有 Workers Builds 連線，其預覽設定見下節。
 
 首次部署會獲得實際的 `https://<專案名稱>.pages.dev` 網址。可再於 Custom domains 綁定自訂網域。取得正式網址後，建議在 Pages 的 Production 環境變數設定非機密的 `SITE_URL`（完整正式網址，含 `https://`），再重新部署，讓分享網址和封面指向穩定的正式站。未設定時，打包程式使用已建立的穩定正式網址 `https://rpgezgame.pages.dev/`，不使用帶部署雜湊的預覽網址。
 
@@ -46,3 +46,11 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory _site
 ## 城鎮同行寵物及權限更新（439／440）
 
 原 436 的 presence ID 關聯已由線上盤點確認有誤；應依 [更新說明](supabase/README.md) 套用新的 439 寵物修正及 440 專案授權修正，不要重新執行歷史 436 或因 supabase_admin 權限失敗的 438。平台角色的預設授權另由具權限管理員處理 441，驗證報告會保留其待處理狀態。這些 SQL 必須由已連線的 Supabase 管理工具執行；GitHub／Cloudflare 部署不會自動套用。SQL、測試與說明不會打包至公開網站。
+
+## 既有 Workers Builds 分支預覽（525）
+
+此儲存庫另連線了 `rpgezgame` Workers Builds。它的非正式分支指令為 `npx wrangler preview`；Wrangler 4.170.0 要求專案有 `previews` 區塊，否則會在發布前回報 missing previews block。
+
+根目錄 `wrangler.jsonc` 提供空的 `previews`、靜態資源目錄 `_site`，以及共用打包指令 `python3 tools/package_site.py`。這讓沒有獨立 Build command 的 Workers 預覽也會先產生公開成品；不發布儲存庫根目錄、Supabase 程式、SQL、企劃或測試檔。預覽不新增資料庫綁定、機密或正式網域路由，正式遊戲網址仍由 Pages 維護。
+
+本機設定與打包驗證：`npx --yes wrangler@4.170.0 deploy --dry-run`。實際分支預覽狀態以 GitHub 的 `Workers Builds: rpgezgame` 檢查為準。
