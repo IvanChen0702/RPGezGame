@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-<style>@layer exchange530;</style>
+<style>@layer worldbossLoot531, exchange530;</style>
 <style id="inventory-relic-fixes525">@layer inventoryRelic525 {
 .town-icon311.exchange-icon525{background-image:none!important;object-fit:contain;object-position:center}
 
@@ -7227,7 +7227,7 @@ function townFrame359_(mobile,width,height){
 
 function renderTown311_(){
  const claimed=hasClaimableAchievements_(),layout=townLayout358_(viewMode_==='mobile');
- return `<section class="town311 town358 ${viewMode_==='mobile'?'town-mobile311':''}" aria-label="城鎮"><div class="town-heading311"><b>冒險者營地</b></div><div class="town-safe311"><div class="town-world311" tabindex="0" role="group" aria-label="可行走城鎮，亦可使用設施按鈕"><canvas class="town-canvas311" aria-hidden="true"></canvas>${viewMode_==='desktop'?facilityLabels419_(layout.destinations):layout.destinations.map(d=>`<button type="button" class="town-place311 town-place-${d.id}311" data-town-destination="${d.id}" style="--place-x358:${d.labelX*100}%;--place-y358:${d.labelY*100}%;--place-w358:${d.width*100}%;--place-h358:${d.height*100}%" onclick="townGo311_('${d.id}')" aria-label="走到${d.label}並開啟"><span>${d.label}</span></button>`).join('')}${townPeopleMarkup358_()}</div></div>${townPresenceMarkup358_()}${townQuickMarkup359_(claimed)}<div class="town-status311" role="status" aria-live="polite">點擊路面移動，或選擇設施</div></section>`;
+ return `<section class="town311 town358 ${viewMode_==='mobile'?'town-mobile311':''}" aria-label="城鎮"><div class="town-heading311"><b>冒險者營地</b></div><div class="town-safe311"><div class="town-world311" tabindex="0" role="group" aria-label="${viewMode_==='mobile'?'點擊設施或人物即可互動':'可行走城鎮，亦可使用設施按鈕'}"><canvas class="town-canvas311" aria-hidden="true"></canvas>${viewMode_==='desktop'?facilityLabels419_(layout.destinations):layout.destinations.map(d=>`<button type="button" class="town-place311 town-place-${d.id}311" data-town-destination="${d.id}" style="--place-x358:${d.labelX*100}%;--place-y358:${d.labelY*100}%;--place-w358:${d.width*100}%;--place-h358:${d.height*100}%" onclick="townGo311_('${d.id}')" aria-label="開啟${d.label}"><span>${d.label}</span></button>`).join('')}${townPeopleMarkup358_()}</div></div>${townPresenceMarkup358_()}${townQuickMarkup359_(claimed)}<div class="town-status311" role="status" aria-live="polite">${viewMode_==='mobile'?'點擊設施或人物即可互動':'點擊路面移動，或選擇設施'}</div></section>`;
 }
 // Dijkstra on a small authored walkable path graph; routes avoid fire and buildings.
 function townRoute311_(from,to,width,height){
@@ -7266,12 +7266,14 @@ function townCanExpand312_(mobile,width,height){
 }
 function townGo311_(id){
  const r=townRun311_,dest=r?.destinations.find(x=>x.id===id);if(!r||!dest||!townCanAct311_())return;
- r.destination=id;r.path=townRoute311_(r.pos,dest,r.width,r.height);r.moveClock=0;
+ r.destination=id;
+ if(r.mobile){r.path=[];townArrive311_(r);return;}
+ r.path=townRoute311_(r.pos,dest,r.width,r.height);r.moveClock=0;
  r.status.textContent='正在前往'+dest.label+'…';if(!r.path.length)townArrive311_(r);
 }
 function townArrive311_(r){
  const id=r.destination;r.destination=null;r.path=[];townPosition311_={...r.pos};
- if(!id){r.status.textContent='點擊路面移動，或選擇設施';return;}
+ if(!id){r.status.textContent=r.mobile?'點擊設施或人物即可互動':'點擊路面移動，或選擇設施';return;}
  if(!id||townRun311_!==r||!townCanAct311_())return;
  r.status.textContent='已抵達';setPage(id);
 }
@@ -7493,7 +7495,7 @@ function mountTown311_(){
  const fit=()=>{const area=root.querySelector('.town-safe311'),frame=townFrame359_(r.mobile,area.clientWidth,area.clientHeight);root.classList.toggle('town-expanded312',frame.fill);r.width=frame.width;r.height=frame.height;
   Object.assign(world.style,{width:r.width+'px',height:r.height+'px',left:frame.left+'px',top:frame.top+'px'});r.dpr=Math.max(1,Math.min(3,devicePixelRatio||1));canvas.width=Math.round(r.width*r.dpr);canvas.height=Math.round(r.height*r.dpr);r.drawAt=-Infinity;followTown397_(r,true);townPresenceDecorate358_();
  };r.observer=new ResizeObserver(fit);r.observer.observe(root.querySelector('.town-safe311'));fit();
- world.addEventListener('pointerdown',e=>{if(e.target.closest('button')||!townCanAct311_()||e.button>0)return;const b=world.getBoundingClientRect(),to={x:(e.clientX-b.left)/b.width,y:(e.clientY-b.top)/b.height};r.destination=null;r.path=townRoute311_(r.pos,to,r.width,r.height);r.status.textContent='移動中';});
+ world.addEventListener('pointerdown',e=>{if(r.mobile||e.target.closest('button')||!townCanAct311_()||e.button>0)return;const b=world.getBoundingClientRect(),to={x:(e.clientX-b.left)/b.width,y:(e.clientY-b.top)/b.height};r.destination=null;r.path=townRoute311_(r.pos,to,r.width,r.height);r.status.textContent='移動中';});
  r.raf=requestAnimationFrame(townTick311_);
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&townRun311_&&!townRun311_.raf){townRun311_.last=0;townRun311_.raf=requestAnimationFrame(townTick311_);}});
@@ -7678,7 +7680,7 @@ function openAvatarPicker314_(){
  const opener=document.activeElement;app.appendChild(overlay);
  const inert=[...app.children].filter(n=>n!==overlay).map(n=>[n,n.inert]);inert.forEach(([n])=>n.inert=true);
  avatarPicker314_={overlay,owner:avatarOwnerKey314_(),inert,opener};
- if(townRun311_){townRun311_.path=[];townRun311_.destination=null;townRun311_.status.textContent='點擊路面移動，或選擇設施';}
+ if(townRun311_){townRun311_.path=[];townRun311_.destination=null;townRun311_.status.textContent=townRun311_.mobile?'點擊設施或人物即可互動':'點擊路面移動，或選擇設施';}
  overlay.addEventListener('click',e=>{if(e.target===overlay)closeAvatarPicker314_();});
  overlay.querySelector(`[data-avatar314="${current}"]`)?.focus();
 }
@@ -11119,7 +11121,7 @@ async function relicAction149_(button,action){
  catch(e){relicModal144_('操作尚未完成',`<p>${escapeHtml(e.message||String(e))}</p>`,'<button onclick="relicRecover144_()">重新讀取</button>');return false;}
  finally{await waitMs(Math.max(0,350-(Date.now()-token.started)));if(relicUiBusy149_===token){relicUiBusy149_=null;button.classList.remove('relic-selected149');button.removeAttribute('aria-pressed');if(status?.isConnected)status.hidden=true;relicSyncButtons149_();}}
 }
-function relicIcon149_(o){if(String(o.type).toUpperCase()==='EXP')return '<img src="assets/images/ui/settlement/exp.svg" alt="">';if(String(o.type).toUpperCase()==='GOLD')return coinArt208_();if(o.type==='BOX')return relicCursedArt429_();if(o.type==='STONE'||o.type==='STONES')return artTag202_('item_stonePack10');const art202=objectArt202_(o.item||o.id,o.type==='GEM'||o.type==='STONE'?'gem':o.type==='EQUIPMENT'?'equipment':'item');if(art202)return art202;
+function relicIcon149_(o){if(String(o.type).toUpperCase()==='EXP')return '<img src="assets/images/ui/settlement/exp.svg" alt="">';if(String(o.type).toUpperCase()==='GOLD')return coinArt208_();if(o.type==='BOX'&&!o.id&&!o.item)return relicCursedArt429_();if(o.type==='STONE'||o.type==='STONES')return artTag202_('item_stonePack10');const art202=objectArt202_(o.item||o.id,o.type==='GEM'||o.type==='STONE'?'gem':o.type==='EQUIPMENT'?'equipment':'item');if(art202)return art202;
  if(o.type==='GEM'&&o.item)return `<span class="relic-gem149"><span class="gem-diamond" style="${gemVisualStyle_(o.item)}"></span></span>`;
  if(o.type==='BOX'||['luckyBox','wargodBox'].includes(o.id))return giftboxArt101_();
  return giftboxIcon101_(o);
@@ -11147,11 +11149,11 @@ function relicPoolNames157_(type){
 function relicChestInfo157_(kind='normal',inline=false){
  const boss=kind==='boss';
  const rows=boss?[
-  [70,'EQUIPMENT','0 洞裝備 ×1','王關裝備池隨機抽取'],[10,'EQUIPMENT','1 洞裝備 ×1','王關裝備池隨機抽取'],[5,'EQUIPMENT','2 洞裝備 ×1','王關裝備池隨機抽取'],[5,'GEM','寶石：黃金巨龍寶石 ×1',''],[5,'ENHANCEMENT','傳說之槌 ×10',''],[5,'GOLD','金幣','']
+  [70,'EQUIPMENT','0 洞裝備 ×1','王關裝備池隨機抽取'],[10,'EQUIPMENT','1 洞裝備 ×1','王關裝備池隨機抽取'],[5,'EQUIPMENT','2 洞裝備 ×1','王關裝備池隨機抽取'],[5,'GEM','寶石：黃金巨龍寶石 ×1','','goldenDragon'],[5,'ENHANCEMENT','傳說之槌 ×10',''],[5,'GOLD','金幣','']
  ]:[
-  [50,'GOLD','金幣',''],[15,'EQUIPMENT','裝備 ×1','0 洞 85%／1 洞 14%／2 洞 1%'],[15,'BOX','神運寶盒 ×10',''],[15,'GEM','寶石 ×1','寶石池隨機抽取'],[5,'ENHANCEMENT','傳說之槌 ×5','']
+  [50,'GOLD','金幣',''],[15,'EQUIPMENT','裝備 ×1','0 洞 85%／1 洞 14%／2 洞 1%'],[15,'BOX','神運寶盒 ×10','','luckyBox'],[15,'GEM','寶石 ×1','寶石池隨機抽取'],[5,'ENHANCEMENT','傳說之槌 ×5','']
  ];
- const body=`<p class="relic-lead149">${boss?'第10層王關寶箱，不附加詛咒。':'第4、5、7、8層可選擇；附帶的詛咒會在選擇前顯示。'}每箱隨機獲得下列一項。</p><div class="relic-chest-table157">${rows.map(([chance,type,name,desc])=>`<div class="relic-chest-row157"><span class="relic-table-icon157">${relicIcon149_({type,id:type==='ENHANCEMENT'?'legendaryHammer':''})}</span><div><b>${escapeHtml(name)}</b>${desc?`<small>${escapeHtml(desc)}</small>`:''}</div><strong>${chance}%</strong></div>`).join('')}</div><details><summary>${boss?'王關':'一般'}裝備抽取池</summary>${relicPoolNames157_(boss?'BOSS_EQUIPMENT':'EQUIPMENT')}</details>${boss?'':`<details><summary>寶石抽取池</summary>${relicPoolNames157_('GEM')}</details>`}<p class="small">戰利品成功撤離後才入帳。</p>`;
+ const body=`<p class="relic-lead149">${boss?'第10層王關寶箱，不附加詛咒。':'第4、5、7、8層可選擇；附帶的詛咒會在選擇前顯示。'}每箱隨機獲得下列一項。</p><div class="relic-chest-table157">${rows.map(([chance,type,name,desc,id])=>`<div class="relic-chest-row157"><span class="relic-table-icon157">${relicIcon149_({type,id:id||(type==='ENHANCEMENT'?'legendaryHammer':'')})}</span><div><b>${escapeHtml(name)}</b>${desc?`<small>${escapeHtml(desc)}</small>`:''}</div><strong>${chance}%</strong></div>`).join('')}</div><details><summary>${boss?'王關':'一般'}裝備抽取池</summary>${relicPoolNames157_(boss?'BOSS_EQUIPMENT':'EQUIPMENT')}</details>${boss?'':`<details><summary>寶石抽取池</summary>${relicPoolNames157_('GEM')}</details>`}<p class="small">戰利品成功撤離後才入帳。</p>`;
  if(inline)return '<section class="panel"><h3>'+(boss?'王關寶箱':'詛咒寶箱')+'</h3>'+body+'</section>';
  relicModal144_(boss?'王關寶箱｜內容與機率':'詛咒寶箱｜內容與機率',body,`<button onclick="relicChestInfo157_('${boss?'normal':'boss'}')">查看${boss?'詛咒':'王關'}寶箱</button><button onclick="relicClose144_()">關閉</button>`);
 }
@@ -17734,7 +17736,7 @@ window.addEventListener('pageshow',()=>void maybeLoginGift278_());
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)void maybeLoginGift278_();});
 
 function openGameMenu24_(){
- if(townRun311_){townRun311_.path=[];townRun311_.destination=null;townRun311_.status.textContent='點擊路面移動，或選擇設施';}
+ if(townRun311_){townRun311_.path=[];townRun311_.destination=null;townRun311_.status.textContent=townRun311_.mobile?'點擊設施或人物即可互動':'點擊路面移動，或選擇設施';}
  document.getElementById('gameMenu24')?.remove();const el=document.createElement('div');el.id='gameMenu24';el.className='viewport-overlay';
  el.innerHTML=`<section class="menu-sheet"><header class="sheet-heading"><h2>選單</h2><button onclick="closeGameMenu24_()" aria-label="關閉選單">✕</button></header><div class="menu-links menu-grid311">${townMenuBody311_()}</div><div class="menu-footer"><div class="small" onclick="adminVersionTap_()">遊戲版本 v11.38.422</div><div class="account-grid52"><button id="manualSaveBtn" class="primary" onclick="accountUploadSaveNow_()">儲存</button><button onclick="closeGameMenu24_();loadCloudSaveNow()">讀取雲端資料</button></div></div></section>`;
  el.onclick=e=>{if(e.target===el)closeGameMenu24_()};document.body.appendChild(el);updateManualSaveButton_();updateAnnouncementDots108_();
@@ -20059,6 +20061,7 @@ async function settleWorldBossChallenge_(reason){
 }
 
 async function openWorldBossChest(rewardId,btn=null){
+  const session=characterSessionContext_();
   const rid=String(rewardId||'');
   if(worldBossChestOpening_.has(rid)||worldBossChestOpened_.has(rid))return;
   const chest=loadWorldBossLocalChests_().find(x=>String(x.rewardId)===rid);
@@ -20073,22 +20076,26 @@ async function openWorldBossChest(rewardId,btn=null){
   const gemName=String(snapGem?.name||gemTemplates?.[snapGemId]?.name||snapGemId||'BOSS寶石');
   if(!await gameConfirm_(`確定要開啟${chest.chestType||chest.bossName||'世界 BOSS 寶箱'}？\n\n100% 強化石 ×${reward.stones}\n100% 金幣 ${reward.gmin}～${reward.gmax}\n${reward.ratePct}% ${gemName}`))return;
 
+  try{assertCharacterSession_(session);}catch(_){return;}
+  if(worldBossChestOpening_.has(rid)||worldBossChestOpened_.has(rid))return;
   if(!beginServerMutation_('世界 BOSS 開箱')){toast('其他操作仍在處理中，請稍候。');return;}
   // Keep the reward ID for safe retry if the response is lost.
   worldBossChestOpening_.add(rid);
   if(btn){btn.disabled=true;btn.textContent='開啟中…';}
   try{
     const before=clone(state),pre=await ensureTransactionCloudMatch_('世界 BOSS 開箱');
+    assertCharacterSession_(session);
     const ack=await apiPostRevisionMutation_('worldboss/chest/open',{rewardId:rid,expectedSaveRevision:pre.revision},{maxRetry:0,silentLoading:true});
     if(!ack?.ok||!ack.atomicSave||!ack.save)throw new Error('寶箱服務尚未更新，已停止前端發獎，請通知管理員。');
+    assertCharacterSession_(session);
     applyVerifiedTransactionSave_(ack,before,'worldboss');
     addWorldBossLocalChest_({...chest,status:'OPENED',opened:true,openedAt:ack.openedAt,expiresAt:ack.expiresAt||chest.expiresAt||''});
     worldBossChestOpened_.add(rid);
     if(worldBossCache)worldBossCache.pendingChests=loadWorldBossLocalChests_();
     renderTop();render();
-    await playChest206_('world');
-    const award=ack.award||{};
-    gameAlert_(ack.alreadyOpened?'此寶箱已開啟，已核對雲端進度。':`寶箱開啟！\n強化石 +${Number(award.stones)||0}\n金幣 +${Number(award.gold)||0}${award.gemAwarded?`\n獲得【${award.gemName||gemName}】`:''}`);
+    if(!ack.alreadyOpened)await playChest206_('world');
+    assertCharacterSession_(session);
+    showWorldBossLoot531_(ack,chest,session);
   }catch(err){
     if(btn){btn.disabled=false;btn.textContent='開啟寶箱';}
     toast(`寶箱開啟失敗：${err?.message||err}`);
@@ -27858,6 +27865,7 @@ function questNpcRoute372(id,r=townRun311_){
  if(!r||!townCanAct311_())return;
  const p=questPositions368[r.mobile?'mobile':'desktop'][id];if(!p)return;
  r.destination='npc_'+id;
+ if(r.mobile){r.path=[];townArrive311_(r);return;}
  r.path=townRoute311_(r.pos,{x:p[0],y:p[1]},r.width,r.height);
  // A valid route can be empty when the player is already at the approach node.
  if(!r.path.length)townArrive311_(r);
@@ -31494,5 +31502,83 @@ PIXEL_ART202_['gem_twilightDragonHeart']=assetSrc393_('assets/images/icons/gems/
 PIXEL_ART202_['gem_phantomHeroGem']=assetSrc393_('assets/images/icons/gems/phantomHeroGem526.q85.webp');
 PIXEL_ART202_.consumable_gemPowder=assetSrc393_('assets/images/icons/consumables/gemPowder529.q85.webp');
 </script>
+<style id="worldboss-loot531">@layer worldbossLoot531 {
+/* Scoped receipt presentation; shared gift art, rarity frames and motion remain canonical. */
+.wb-loot531.gift-overlay101{position:fixed!important;inset:0!important;display:grid!important;grid-template-columns:minmax(0,1fr)!important;place-items:center!important;padding:12px!important;z-index:25000!important;--g431-accent:#e9c77e;--g431-rgb:233,199,126;--g431-bg:#111d2b}
+.wb-loot531 .gift-window101{width:min(800px,100%)!important;max-width:800px!important;max-height:calc(100dvh - 24px)!important;border-radius:12px!important}
+.wb-loot531 .wb-loot-head531{position:relative!important;display:flex!important;justify-content:flex-start!important;align-items:center!important;min-height:154px!important;gap:18px!important;padding:20px 62px 20px 24px!important;isolation:isolate!important;background:linear-gradient(90deg,#101c2be6,#101c2ba6),url('assets/images/backgrounds/mode-hubs/worldboss.webp') center 45%/cover!important}
+.wb-loot531 .wb-loot-chest531{width:150px!important;height:130px!important;flex:0 0 150px!important;filter:drop-shadow(0 0 18px #e9c77e55)!important}
+.wb-loot531 .wb-loot-chest531 .g431-chest{width:100%!important;height:100%!important}
+.wb-loot531 .wb-loot-head531 h2{font-size:28px!important;margin:7px 0!important;letter-spacing:2px!important;color:#fff0cd!important}
+.wb-loot531 .wb-loot-head531 p{font-size:13px!important;color:#d1dce6!important;margin:0!important;line-height:1.6!important;overflow-wrap:anywhere!important}
+.wb-loot531 .wb-loot-head531>button{position:absolute!important;right:12px!important;top:12px!important;width:40px!important;height:40px!important;padding:0!important;min-width:40px!important}
+.wb-loot531 .wb-loot-body531{padding:22px!important;display:grid!important;gap:18px!important}
+.wb-loot531 .wb-loot-caption531{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;color:#ebd4a0!important;font-size:15px!important}
+.wb-loot531 .wb-loot-caption531 small{color:#9fc7bb!important;font-size:12px!important}
+.wb-loot531 .gift-results101{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px!important}
+.wb-loot531[data-gem="true"] .gift-results101{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.wb-loot531 .g431-tile{background:linear-gradient(140deg,#344353,#1c2b3c)!important;padding:16px 10px!important;border-width:2px!important;min-height:174px!important}
+.wb-loot531 .g431-icon{height:92px!important}
+.wb-loot531 .g431-name{color:#f2dca8!important;font-size:17px!important;line-height:1.5!important;overflow-wrap:anywhere!important;margin:4px 0!important}
+.wb-loot531[data-gem="true"] .g431-tile:first-child .g431-name{color:var(--reward-color)!important}
+.wb-loot531 .g431-tile>small{font-size:12px!important;color:#b6c6d3!important}
+.wb-loot531[data-gem="true"] .g431-tile:first-child{background:radial-gradient(ellipse at top,#67577766,transparent),linear-gradient(140deg,#344353,#1c2b3c)!important;box-shadow:0 0 18px #dab57625!important}
+.wb-loot531 .wb-loot-gem531{border:1px solid #85709b!important;border-left:3px solid #bca2db!important;border-radius:7px!important;background:linear-gradient(110deg,#312b41,#1f2637)!important;padding:14px 16px!important;display:grid!important;gap:8px!important}
+.wb-loot531 .wb-loot-gem531 b{font-size:14px!important;color:#e4cfff!important}
+.wb-loot531 .wb-loot-gem531 p{margin:0!important;font-size:13px!important;line-height:1.65!important;color:#e0dce8!important;overflow-wrap:anywhere!important}
+.wb-loot531 .wb-loot-foot531{flex:none!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;padding:14px 22px!important;border-top:1px solid #baa06955!important;background:#0c1521!important}
+.wb-loot531 .wb-loot-foot531 small{font-size:12px!important;color:#abbecb!important;line-height:1.6!important}
+.wb-loot531 .wb-loot-foot531 button{min-width:150px!important;white-space:nowrap!important}
+@media(max-width:600px){
+ .wb-loot531 .wb-loot-head531{min-height:120px!important;padding:16px 44px 16px 12px!important;gap:8px!important}
+ .wb-loot531 .wb-loot-chest531{width:88px!important;height:96px!important;flex-basis:88px!important}
+ .wb-loot531 .wb-loot-head531 h2{font-size:22px!important;letter-spacing:1px!important}
+ .wb-loot531 .wb-loot-head531 p{font-size:12px!important}
+ .wb-loot531 .wb-loot-body531{padding:14px!important;gap:12px!important}
+ .wb-loot531[data-gem="true"] .gift-results101{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .wb-loot531[data-gem="true"] .g431-tile:first-child{grid-column:1/-1!important;display:grid!important;grid-template-columns:80px minmax(0,1fr)!important;column-gap:12px!important;align-items:center!important;text-align:left!important;min-height:106px!important}
+ .wb-loot531[data-gem="true"] .g431-tile:first-child .g431-icon{grid-row:1/3!important;height:76px!important}
+ .wb-loot531[data-gem="true"] .g431-tile:first-child .g431-name{align-self:end!important}
+ .wb-loot531[data-gem="true"] .g431-tile:first-child>small{align-self:start!important}
+ .wb-loot531 .g431-tile{padding:10px!important;min-height:146px!important}
+ .wb-loot531 .g431-name{font-size:15px!important}
+ .wb-loot531 .g431-icon{height:74px!important}
+ .wb-loot531 .g431-icon>:is(img,svg,canvas){width:68px!important;height:68px!important}
+ .wb-loot531 .wb-loot-foot531{padding:12px 14px!important}
+ .wb-loot531 .wb-loot-foot531 button{min-width:110px!important}
+}
+@media(prefers-reduced-motion:reduce){.wb-loot531 *,.wb-loot531 *:before,.wb-loot531 *:after{animation:none!important;transition:none!important}}
+}</style>
+<script id="worldboss-loot531-script">
+function worldBossLootRows531_(ack,chest){
+ const award=ack.award||{},rows=[];
+ if(award.gemAwarded===true){
+  const id=String(chest.rewardGemId||''),raw=chest.rewardGemJson||gemTemplates?.[id]||{};
+  const item={...raw,template:id,name:String(award.gemName||raw.name||gemTemplates?.[id]?.name||id),stats:raw.stats||{hp:Number(raw.hp)||0,def:Number(raw.def)||0,patk:Number(raw.patk)||0,matk:Number(raw.matk)||0,crit:Number(raw.crit)||0,critDamage:Number(raw.critDamage)||0}};
+  rows.push({type:'GEM',id,item,name:item.name+' ×1',quantity:1,tierName:'BOSS 專屬寶石'});
+ }
+ for(const [field,type,id,name,label]of [['gold','GOLD','','金幣','已存入錢袋'],['stones','STONES','stonePack10','強化石','已加入背包']]){
+  const quantity=Number(award[field]);if(Number.isSafeInteger(quantity)&&quantity>0)rows.push({type,id,name,quantity,tierName:label});
+ }
+ return rows;
+}
+function showWorldBossLoot531_(ack,chest,session=characterSessionContext_()){
+ assertCharacterSession_(session);
+ document.getElementById('worldBossLoot531')?.close531?.();
+ const rows=worldBossLootRows531_(ack,chest),gem=rows.find(r=>r.type==='GEM'),replay=!!ack.alreadyOpened;
+ const el=document.createElement('div');el.id='worldBossLoot531';el.className='gift-overlay101 gift-ui431 wb-loot531 g431-half g431-open';el.dataset.gem=String(!!gem);
+ const rank=Number(chest.rank),origin=String(chest.chestType||chest.bossName||'世界 BOSS 寶箱');
+ const stats=gem?statText(gem.item.stats||{}):'',effect=gem?worldBossEffectText_(gem.item.effect||''):'';
+ el.innerHTML=`<section class="gift-window101" role="dialog" aria-modal="true" aria-labelledby="wbLootTitle531" aria-describedby="wbLootStatus531"><header class="wb-loot-head531"><div class="wb-loot-chest531" aria-hidden="true">${giftHeroArt431_('wargodBox')}</div><div><small>世界 BOSS · 討伐獎勵</small><h2 id="wbLootTitle531">${replay?'獎勵紀錄':'戰利品揭曉'}</h2><p>${escapeHtml(origin)}${rank>0?`<br>討伐貢獻第 ${rank} 名`:''}</p></div><button type="button" data-close531 aria-label="關閉開箱結果">×</button></header><div class="gift-scroll101"><div class="wb-loot-body531"><div class="wb-loot-caption531"><b>${gem?'獲得專屬珍寶！':'本次獲得'}</b><small>${replay?'已核對雲端進度':'獎勵已入帳'}</small></div><div class="gift-results101">${giftRewards431_(rows)}</div>${gem?`<section class="wb-loot-gem531"><b>${escapeHtml(gem.item.name)} · 能力</b>${stats?`<p>${escapeHtml(stats)}</p>`:''}${effect?`<p>${escapeHtml(effect)}</p>`:''}</section>`:''}${rows.length?'':'<p>此寶箱已開啟，已核對雲端進度。</p>'}</div></div><footer class="wb-loot-foot531"><small id="wbLootStatus531">${replay?'此為已領取紀錄，不會重複發獎。':'物品已收入背包<br>金幣已加入持有金額'}</small><button type="button" class="g431-primary" data-close531>確認收下</button></footer></section>`;
+ if(replay)el.querySelector('.g431-primary').textContent='關閉紀錄';
+ const focus=document.activeElement,inert=[...document.body.children].filter(n=>!['SCRIPT','STYLE','LINK'].includes(n.tagName)).map(n=>[n,n.inert]);inert.forEach(([n])=>n.inert=true);
+ let timer;el.close531=()=>{clearInterval(timer);el.remove();inert.forEach(([n,value])=>{if(n.isConnected)n.inert=value});try{assertCharacterSession_(session);(focus?.isConnected?focus:document.getElementById('worldBossChestCheckBtn'))?.focus({preventScroll:true})}catch(_){}};
+ el.querySelectorAll('[data-close531]').forEach(b=>b.onclick=el.close531);questTrap369(el,el.close531);
+ document.body.appendChild(el);el.querySelector('.g431-primary').focus({preventScroll:true});
+ timer=setInterval(()=>{try{assertCharacterSession_(session);if(!el.isConnected)el.close531()}catch(_){el.close531()}},250);
+ if(!replay)playSfx('reward');
+}
+</script>
+
 </body>
 </html>
