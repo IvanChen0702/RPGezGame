@@ -1,0 +1,22 @@
+const fs=require('fs'),assert=require('assert/strict');const {chromium}=require('/opt/codex/runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});try{const p=await b.newPage();await p.route('**/*',r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.continue():r.abort());await p.goto('http://127.0.0.1:8443',{waitUntil:'networkidle'});
+const result=await p.evaluate(async()=>{
+ state=defaultState();state.page='town';cloudMeta={accountId:'receipt-fixture',sessionToken:'local'};render=()=>{};renderTop=()=>{};
+ let sequence=[],receipt={ok:true,atomicSave:true,save:{},award:{gold:47,stones:8,gemAwarded:true,gemName:'原 BOSS 寶石'}},mode='normal';
+ const chest={rewardId:'r531',rewardGemId:'goldenDragon',rewardGemJson:{name:'原 BOSS 寶石'},rewardStones:20,rewardGoldMin:100,rewardGoldMax:200,rewardGemRate:.1};
+ loadWorldBossLocalChests_=()=>[chest];worldBossPlanningData_=()=>({});gameConfirm_=async()=>true;beginServerMutation_=()=>true;endServerMutation_=()=>sequence.push('end');ensureTransactionCloudMatch_=async()=>({revision:4});
+ apiPostRevisionMutation_=async(action,payload)=>{sequence.push('api');if(payload.expectedSaveRevision!==4)throw Error('wrong revision');await new Promise(r=>setTimeout(r,20));if(mode==='error')throw Error('offline');if(mode==='invalid')return {ok:true};return receipt};
+ applyVerifiedTransactionSave_=()=>sequence.push('save');addWorldBossLocalChest_=()=>sequence.push('cache');playChest206_=async()=>{sequence.push('animation');if(mode==='owner')characterSessionGeneration_++};showWorldBossLoot531_=(ack,c)=>sequence.push({rows:worldBossLootRows531_(ack,c),replay:!!ack.alreadyOpened});toast=()=>{};
+ const reset=()=>{worldBossChestOpening_.clear();worldBossChestOpened_.clear();sequence=[]};
+ reset();await Promise.all([openWorldBossChest('r531'),openWorldBossChest('r531')]);const normal=[...sequence];
+ reset();mode='error';await openWorldBossChest('r531');const failed=[...sequence];
+ reset();mode='invalid';await openWorldBossChest('r531');const invalid=[...sequence];
+ reset();mode='normal';receipt={...receipt,alreadyOpened:true};await openWorldBossChest('r531');const replay=[...sequence];
+ reset();mode='owner';receipt={...receipt,alreadyOpened:false};await openWorldBossChest('r531');const owner=[...sequence];
+ reset();mode='normal';gameConfirm_=async()=>{characterSessionGeneration_++;return true};await openWorldBossChest('r531');const confirmOwner=[...sequence];
+ return {normal,failed,invalid,replay,owner,confirmOwner};
+});
+assert.equal(result.normal.filter(x=>x==='api').length,1);assert.deepEqual(result.normal.slice(0,4),['api','save','cache','animation']);const rows=result.normal.find(x=>typeof x==='object').rows;assert.equal(rows.find(r=>r.type==='GOLD').quantity,47);assert.equal(rows.find(r=>r.type==='STONES').quantity,8);assert.equal(rows.find(r=>r.type==='GEM').id,'goldenDragon');
+for(const key of ['failed','invalid'])assert.deepEqual(result[key],['api','end']);assert(!result.replay.includes('animation'));assert(result.replay.find(x=>typeof x==='object').replay);assert(!result.owner.some(x=>typeof x==='object'));assert.deepEqual(result.confirmOwner,[]);
+console.log('PASS verified receipt amounts and original boss gem, concurrent-click dedupe, failure/invalid receipt, already-opened replay, account change during confirmation/animation');
+}finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1});
