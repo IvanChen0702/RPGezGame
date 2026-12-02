@@ -1,0 +1,365 @@
+{
+  "ExchangeConfig": [
+    {
+      "Key": "Enabled",
+      "Value": true
+    },
+    {
+      "Key": "PowderMin",
+      "Value": 2
+    },
+    {
+      "Key": "PowderMax",
+      "Value": 5
+    },
+    {
+      "Key": "WorldBossPowderMin",
+      "Value": 20
+    },
+    {
+      "Key": "WorldBossPowderMax",
+      "Value": 50
+    }
+  ],
+  "ExchangeRecipes": [
+    {
+      "RecipeID": "powder_judgmentPrism",
+      "Enabled": true,
+      "DisplayOrder": 1,
+      "CostType": "POWDER",
+      "CostID": "gemPowder",
+      "CostQuantity": 80,
+      "RewardType": "GEM",
+      "RewardID": "judgmentPrism",
+      "RewardQuantity": 1
+    },
+    {
+      "RecipeID": "powder_judgment",
+      "Enabled": true,
+      "DisplayOrder": 2,
+      "CostType": "POWDER",
+      "CostID": "gemPowder",
+      "CostQuantity": 200,
+      "RewardType": "EQUIPMENT",
+      "RewardID": "judgment",
+      "RewardQuantity": 1
+    },
+    {
+      "RecipeID": "gem_judgment",
+      "Enabled": true,
+      "DisplayOrder": 3,
+      "CostType": "GEM",
+      "CostID": "judgmentPrism",
+      "CostQuantity": 1,
+      "RewardType": "EQUIPMENT",
+      "RewardID": "judgment",
+      "RewardQuantity": 1
+    },
+    {
+      "RecipeID": "powder_witchHexGem",
+      "Enabled": true,
+      "DisplayOrder": 4,
+      "CostType": "POWDER",
+      "CostID": "gemPowder",
+      "CostQuantity": 80,
+      "RewardType": "GEM",
+      "RewardID": "witchHexGem",
+      "RewardQuantity": 1
+    },
+    {
+      "RecipeID": "powder_lichRing",
+      "Enabled": true,
+      "DisplayOrder": 5,
+      "CostType": "POWDER",
+      "CostID": "gemPowder",
+      "CostQuantity": 160,
+      "RewardType": "EQUIPMENT",
+      "RewardID": "lichRing",
+      "RewardQuantity": 1
+    },
+    {
+      "RecipeID": "gem_lichRing",
+      "Enabled": true,
+      "DisplayOrder": 6,
+      "CostType": "GEM",
+      "CostID": "witchHexGem",
+      "CostQuantity": 1,
+      "RewardType": "EQUIPMENT",
+      "RewardID": "lichRing",
+      "RewardQuantity": 1
+    },
+    {
+      "RecipeID": "powder_cyberCoreGem",
+      "Enabled": true,
+      "DisplayOrder": 7,
+      "CostType": "POWDER",
+      "CostID": "gemPowder",
+      "CostQuantity": 80,
+      "RewardType": "GEM",
+      "RewardID": "cyberCoreGem",
+      "RewardQuantity": 1
+    },
+    {
+      "RecipeID": "powder_coreOverclockPlugin",
+      "Enabled": true,
+      "DisplayOrder": 8,
+      "CostType": "POWDER",
+      "CostID": "gemPowder",
+      "CostQuantity": 200,
+      "RewardType": "EQUIPMENT",
+      "RewardID": "coreOverclockPlugin",
+      "RewardQuantity": 1
+    },
+    {
+      "RecipeID": "gem_coreOverclockPlugin",
+      "Enabled": true,
+      "DisplayOrder": 9,
+      "CostType": "GEM",
+      "CostID": "cyberCoreGem",
+      "CostQuantity": 1,
+      "RewardType": "EQUIPMENT",
+      "RewardID": "coreOverclockPlugin",
+      "RewardQuantity": 1
+    },
+    {
+      "RecipeID": "powder_twilightDragonHeart",
+      "Enabled": true,
+      "DisplayOrder": 10,
+      "CostType": "POWDER",
+      "CostID": "gemPowder",
+      "CostQuantity": 80,
+      "RewardType": "GEM",
+      "RewardID": "twilightDragonHeart",
+      "RewardQuantity": 1
+    },
+    {
+      "RecipeID": "powder_twilightSword",
+      "Enabled": true,
+      "DisplayOrder": 11,
+      "CostType": "POWDER",
+      "CostID": "gemPowder",
+      "CostQuantity": 200,
+      "RewardType": "EQUIPMENT",
+      "RewardID": "twilightSword",
+      "RewardQuantity": 1
+    },
+    {
+      "RecipeID": "gem_twilightSword",
+      "Enabled": true,
+      "DisplayOrder": 12,
+      "CostType": "GEM",
+      "CostID": "twilightDragonHeart",
+      "CostQuantity": 1,
+      "RewardType": "EQUIPMENT",
+      "RewardID": "twilightSword",
+      "RewardQuantity": 1
+    },
+    {
+      "RecipeID": "powder_phantomHeroGem",
+      "Enabled": true,
+      "DisplayOrder": 13,
+      "CostType": "POWDER",
+      "CostID": "gemPowder",
+      "CostQuantity": 80,
+      "RewardType": "GEM",
+      "RewardID": "phantomHeroGem",
+      "RewardQuantity": 1
+    },
+    {
+      "RecipeID": "powder_phantomLegendCloak",
+      "Enabled": true,
+      "DisplayOrder": 14,
+      "CostType": "POWDER",
+      "CostID": "gemPowder",
+      "CostQuantity": 240,
+      "RewardType": "EQUIPMENT",
+      "RewardID": "phantomLegendCloak",
+      "RewardQuantity": 1
+    },
+    {
+      "RecipeID": "gem_phantomLegendCloak",
+      "Enabled": true,
+      "DisplayOrder": 15,
+      "CostType": "GEM",
+      "CostID": "phantomHeroGem",
+      "CostQuantity": 1,
+      "RewardType": "EQUIPMENT",
+      "RewardID": "phantomLegendCloak",
+      "RewardQuantity": 1
+    },
+    {
+      "RecipeID": "powder_potion",
+      "Enabled": true,
+      "DisplayOrder": 16,
+      "CostType": "POWDER",
+      "CostID": "gemPowder",
+      "CostQuantity": 5,
+      "RewardType": "CONSUMABLE",
+      "RewardID": "redPotion",
+      "RewardQuantity": 1
+    },
+    {
+      "RecipeID": "powder_petExp",
+      "Enabled": true,
+      "DisplayOrder": 17,
+      "CostType": "POWDER",
+      "CostID": "gemPowder",
+      "CostQuantity": 10,
+      "RewardType": "CONSUMABLE",
+      "RewardID": "petExpPotion",
+      "RewardQuantity": 1
+    },
+    {
+      "RecipeID": "powder_hammer",
+      "Enabled": true,
+      "DisplayOrder": 18,
+      "CostType": "POWDER",
+      "CostID": "gemPowder",
+      "CostQuantity": 200,
+      "RewardType": "CONSUMABLE",
+      "RewardID": "legendaryHammer",
+      "RewardQuantity": 1
+    }
+  ],
+  "Gems": [
+    {
+      "GemID": "judgmentPrism",
+      "Name": "審判稜晶",
+      "HP": 0,
+      "DEF": 0,
+      "PATK": 18,
+      "MATK": 18,
+      "Crit": 0,
+      "CritDamage": 0,
+      "EffectKey": "fx_incoming_crit_minus_10",
+      "VisualColor": "gold",
+      "Price": 100,
+      "BossOnly": true
+    },
+    {
+      "GemID": "witchHexGem",
+      "Name": "魔巫咒晶",
+      "HP": 50,
+      "DEF": 0,
+      "PATK": 0,
+      "MATK": 25,
+      "Crit": 0,
+      "CritDamage": 0,
+      "EffectKey": "fx_cast_heal_maxhp_5_enemy_debuff",
+      "VisualColor": "purple",
+      "Price": 100,
+      "BossOnly": true
+    },
+    {
+      "GemID": "cyberCoreGem",
+      "Name": "賽博核心",
+      "HP": 0,
+      "DEF": 50,
+      "PATK": 0,
+      "MATK": 0,
+      "Crit": 0,
+      "CritDamage": 0,
+      "EffectKey": "fx_magic_reduce_per_def_100_percent_5_cap_90",
+      "VisualColor": "cyan",
+      "Price": 100,
+      "BossOnly": true
+    },
+    {
+      "GemID": "twilightDragonHeart",
+      "Name": "薄暮龍心",
+      "HP": 0,
+      "DEF": 0,
+      "PATK": 20,
+      "MATK": 20,
+      "Crit": 0,
+      "CritDamage": 0,
+      "EffectKey": "fx_dual_attack_per_enemy_burning_8",
+      "VisualColor": "orange",
+      "Price": 100,
+      "BossOnly": true
+    },
+    {
+      "GemID": "phantomHeroGem",
+      "Name": "幻影英魂",
+      "HP": 60,
+      "DEF": 0,
+      "PATK": 15,
+      "MATK": 15,
+      "Crit": 0,
+      "CritDamage": 0,
+      "EffectKey": "fx_oncrit_status_enemy_stun_8_1_1",
+      "VisualColor": "white",
+      "Price": 100,
+      "BossOnly": true
+    }
+  ],
+  "WorldBossPool": [
+    {
+      "BossID": "lightJudge",
+      "Name": "光之審判主",
+      "Icon": "☀️",
+      "Enabled": true,
+      "Weight": 100,
+      "SkillKey": "world_raid525",
+      "SkillParams": "{\"attackKind\":\"physical\",\"multiplier\":1,\"name\":\"審判之擊\",\"burstTurns\":[3,5],\"burstKind\":\"magic\",\"burstMultiplier\":2,\"burstName\":\"聖光裁決\"}",
+      "SkillDescription": "每回合物攻100%物理攻擊1次；第3、5回合改為【聖光裁決】，魔攻200%魔法攻擊1次。",
+      "RewardGemID": "judgmentPrism"
+    },
+    {
+      "BossID": "darkWitch",
+      "Name": "暗之魔巫",
+      "Icon": "🌑",
+      "Enabled": true,
+      "Weight": 100,
+      "SkillKey": "world_raid525",
+      "SkillParams": "{\"attackKind\":\"magic\",\"multiplier\":1,\"name\":\"魔巫連擊\",\"extraHitsPerTurn\":1,\"status\":{\"id\":\"poison\",\"stacks\":1,\"turns\":[2,4]},\"statusName\":\"腐蝕咒術\"}",
+      "SkillDescription": "每擊造成魔攻100%魔法傷害；第1～5回合分別攻擊1～5次。第2、4回合每次命中後附加中毒1層。",
+      "RewardGemID": "witchHexGem"
+    },
+    {
+      "BossID": "cyberSentinel",
+      "Name": "賽博典獄長",
+      "Icon": "🤖",
+      "Enabled": true,
+      "Weight": 100,
+      "SkillKey": "world_raid525",
+      "SkillParams": "{\"attackKind\":\"physical\",\"multiplier\":1,\"name\":\"裝甲破解\",\"status\":{\"id\":\"armor_break\",\"duration\":2,\"stacks\":1}}",
+      "SkillDescription": "每回合物攻100%物理攻擊1次；每次命中後附加破防2回合，防禦降低比例沿用狀態設定。",
+      "RewardGemID": "cyberCoreGem"
+    },
+    {
+      "BossID": "twilightDragon",
+      "Name": "薄暮巨龍",
+      "Icon": "🐉",
+      "Enabled": true,
+      "Weight": 100,
+      "SkillKey": "world_raid525",
+      "SkillParams": "{\"attackKind\":\"magic\",\"multiplier\":1,\"name\":\"薄暮龍焰\",\"burstTurns\":[5],\"burstKind\":\"magic\",\"burstMultiplier\":2,\"burstName\":\"暮光吐息\",\"status\":{\"id\":\"burning\",\"stacks\":1}}",
+      "SkillDescription": "每回合魔攻100%魔法攻擊1次，命中後附加燃燒1層；第5回合改為【暮光吐息】，魔攻200%魔法攻擊1次，仍附加燃燒。",
+      "RewardGemID": "twilightDragonHeart"
+    },
+    {
+      "BossID": "phantomLegend",
+      "Name": "幻影．傳說冒險者",
+      "Icon": "🎭",
+      "Enabled": true,
+      "Weight": 100,
+      "SkillKey": "world_raid525",
+      "SkillParams": "{\"attackKind\":\"physical\",\"multiplier\":1,\"name\":\"英雄終擊\",\"missingHpDamageScale\":1}",
+      "SkillDescription": "每回合物攻100%物理攻擊1次；依BOSS目前已損失HP比例等量增加傷害。損失40%HP時，攻擊傷害提高40%；每次攻擊重新計算。",
+      "RewardGemID": "phantomHeroGem"
+    }
+  ],
+  "Consumables": [
+    {
+      "ContentID": "gemPowder",
+      "Name": "寶石粉末",
+      "Kind": "other",
+      "Price": 0,
+      "Enabled": true,
+      "ShopEnabled": false,
+      "AutoUse": false,
+      "Description": "分解寶石取得，用於交換所兌換物品。一般寶石每顆 2～5 份；世界 BOSS 來源寶石每顆 20～50 份。"
+    }
+  ]
+}

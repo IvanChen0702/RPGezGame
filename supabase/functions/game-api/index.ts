@@ -7,8 +7,9 @@ import { createGameLease446, retainGameRequest446 } from './lease446.ts';
 const epoch=411,enabled=r=>r.Enabled!==false&&String(r.Enabled).toLowerCase()!=='false';
 const cfg=(d,k,f)=>{const r=(d.GameConfig||[]).find(r=>r.Key===k);return r?r.Value:f};
 function validate(d){
+ validateExchangePlanning525_(d);
  if(Number(cfg(d,'MainProgressEpoch',0))!==epoch)throw Error('企劃資料尚未升級至411，請完成發布後重新整理。');
- for(const key of ['MainRecordStartFloor','MainStoryEndFloor','WorldBossUnlockFloor','ExtremeUnlockFloor','DungeonUnlockFloor','RelicUnlockFloor','ArenaUnlockFloor','ChallengeUnlockFloor'])if(!Number.isFinite(Number(cfg(d,key,undefined))))throw Error('缺少遊戲設定：'+key);
+ for(const key of ['MainRecordStartFloor','MainStoryEndFloor','WorldBossUnlockFloor','ExtremeUnlockFloor','RelicUnlockFloor','ArenaUnlockFloor','ChallengeUnlockFloor'])if(!Number.isFinite(Number(cfg(d,key,undefined))))throw Error('缺少遊戲設定：'+key);
  for(const k of ['Enemies','EnemyBehaviors','EnemyModules','BossPhases','Skills','Equipment','Gems','RelicConfig'])if(!Array.isArray(d[k]))throw Error('缺少企劃表：'+k);
  const rows=d.Enemies.filter(enabled),floors=rows.map(r=>Number(r.Floor));
  if(rows.length!==65||new Set(floors).size!==65||floors.some(f=>!Number.isInteger(f)||f<1||f>65)||new Set(rows.map(r=>r.EnemyID)).size!==65)throw Error('主線必須為不重複的1～65關。');
@@ -165,7 +166,7 @@ const DB = {
   REDEEM_CODES: 'RedeemCodes_SCHEMA',
   REDEEM_REWARDS: 'RedeemCodeRewards_SCHEMA',
   REDEEM_CLAIMS: 'RedeemCodeClaims_SCHEMA',
-  PUBLIC_SHEETS: ['RelicConfig','RelicEnemies','RelicCurses','RelicPools','GameConfig','Equipment','Skills','Consumables','Gems','Enemies','EnemyModules','ShopEntries','Enhancement','StatusEffects','EnemyBehaviors','BossPhases','Titles','Achievements','DungeonBosses','DungeonDifficulties','WorldBoss_SCHEMA','WorldBossPool','ArenaConfig','ArenaNPC','ArenaRewards','ExtremeConfig','ExtremeStageRewards','ExtremeRankRewards','GiftBoxes','GiftBoxTiers','GiftBoxRewards','PetConfig','PetTrainingCosts','PetQualities','PetSpecies','PetTraits','QuestNPCs','Quests','QuestObjectives','QuestRewards','QuestDialogues']
+  PUBLIC_SHEETS: ['RelicConfig','RelicEnemies','RelicCurses','RelicPools','GameConfig','Equipment','Skills','Consumables','Gems','Enemies','EnemyModules','ShopEntries','Enhancement','StatusEffects','EnemyBehaviors','BossPhases','Titles','Achievements','DungeonBosses','DungeonDifficulties','WorldBoss_SCHEMA','WorldBossPool','ExchangeConfig','ExchangeRecipes','ArenaConfig','ArenaNPC','ArenaRewards','ExtremeConfig','ExtremeStageRewards','ExtremeRankRewards','GiftBoxes','GiftBoxTiers','GiftBoxRewards','PetConfig','PetTrainingCosts','PetQualities','PetSpecies','PetTraits','QuestNPCs','Quests','QuestObjectives','QuestRewards','QuestDialogues']
 };
 const TOKEN_TTL_SEC = 60 * 60 * 24 * 30; // 30 days
 const PASSWORD_ITERATIONS = 12000;
@@ -5061,7 +5062,7 @@ async function secureBattle78(body){
  const save=await parseSaveRecord_(rec),revision=Number(rec.Revision),rules=secureRules78();
  const integer=(v,min,max)=>{const n=Number(v);if(!Number.isSafeInteger(n)||n<min||n>max)throw Error('OPERATION_REJECTED');return n;};
  if(body.action==='battle/start'){
-  const selection=body.selection;if(!selection||!['main','dungeon'].includes(selection.mode))throw Error('OPERATION_REJECTED');
+  const selection=body.selection;if(selection?.mode==='dungeon')throw Error('DUNGEON_RETIRED');if(!selection||!['main','dungeon'].includes(selection.mode))throw Error('OPERATION_REJECTED');
   let enemy,details;
   if(selection.mode==='main'){
    const floor=integer(selection.floor,1,2147483647);if(floor>Number(save.maxCleared||0)+1||selection.training&&floor>Number(save.maxCleared||0))throw Error('OPERATION_REJECTED');
@@ -5700,3 +5701,31 @@ globalThis.addEventListener?.('beforeunload',event=>{
  for(const snapshot of activeRequests446.values())console.warn(JSON.stringify({event:'game_api446',kind:'worker_shutdown',reason:allowed.includes(event.detail?.reason)?event.detail.reason:'other',...snapshot()}));
 });
 Deno.serve(retainGameRequest446(makeGameApi(name=>Deno.env.get(name))));
+
+function validateExchangePlanning525_(data){
+ if(!data.ExchangeConfig&&!data.ExchangeRecipes)return; // compatibility with pre-release packages
+ const yes=v=>v===true||['true','1'].includes(String(v).toLowerCase()),integer=(v,min,max)=>v!==''&&v!=null&&Number.isSafeInteger(Number(v))&&Number(v)>=min&&Number(v)<=max;
+ const unique=(rows,key)=>{if(!Array.isArray(rows))throw Error('缺少企劃表：'+key);const seen=new Set();for(const r of rows){if(!r[key]||seen.has(String(r[key])))throw Error('交換所企劃 ID 空白或重複：'+key);seen.add(String(r[key]));}};
+ unique(data.ExchangeConfig,'Key');unique(data.ExchangeRecipes,'RecipeID');
+ const cfg=Object.fromEntries(data.ExchangeConfig.map(r=>[r.Key,r.Value]));
+ if(!integer(cfg.PowderMin,1,100)||!integer(cfg.PowderMax,Number(cfg.PowderMin),100))throw Error('寶石粉末產量設定無效');
+ if(!integer(cfg.WorldBossPowderMin,1,100)||!integer(cfg.WorldBossPowderMax,Number(cfg.WorldBossPowderMin),100))throw Error('世界 BOSS 寶石粉末產量設定無效');
+ const table={GEM:['Gems','GemID'],EQUIPMENT:['Equipment','ItemID'],CONSUMABLE:['Consumables','ContentID']};
+ const find=(kind,id)=>{const [t,k]=table[kind]||[];return (data[t]||[]).filter(r=>r[k]===id&&r.Enabled!==false&&String(r.Enabled).toLowerCase()!=='false');};
+ for(const r of data.ExchangeRecipes){
+  if(!yes(r.Enabled))continue;
+  if(!['POWDER','GEM'].includes(r.CostType)||!integer(r.CostQuantity,1,1000000)||!integer(r.RewardQuantity,1,99)||!table[r.RewardType]||find(r.RewardType,r.RewardID).length!==1||['gmsword','gemPowder'].includes(r.RewardID))throw Error('交換配方無效：'+r.RecipeID);
+  if(r.CostType==='POWDER'&&r.CostID!=='gemPowder'||r.CostType==='GEM'&&(find('GEM',r.CostID).length!==1||Number(r.CostQuantity)>100))throw Error('交換材料無效：'+r.RecipeID);
+ }
+ if(yes(cfg.Enabled)&&find('CONSUMABLE','gemPowder').length!==1)throw Error('缺少寶石粉末消耗品設定');
+ for(const row of data.WorldBossPool||[]){
+  if(row.SkillKey!=='world_raid525')continue;
+  let p;try{p=JSON.parse(row.SkillParams)}catch(_){throw Error('世界 BOSS 招式參數格式無效：'+row.BossID)}
+  const positive=v=>v!==null&&v!==''&&Number.isFinite(Number(v))&&Number(v)>0,turns=v=>Array.isArray(v)&&v.every(n=>integer(n,1,99));
+  if(!p||!['physical','magic'].includes(p.attackKind)||!positive(p.multiplier)||!p.name
+   ||p.extraHitsPerTurn!=null&&!integer(p.extraHitsPerTurn,0,10)
+   ||p.missingHpDamageScale!=null&&(!Number.isFinite(Number(p.missingHpDamageScale))||Number(p.missingHpDamageScale)<0)
+   ||p.burstTurns&&(!turns(p.burstTurns)||!['physical','magic'].includes(p.burstKind)||!positive(p.burstMultiplier)||!p.burstName)
+   ||p.status&&(!['poison','burning','armor_break'].includes(p.status.id)||!integer(p.status.stacks,1,99)||p.status.duration!=null&&!integer(p.status.duration,1,99)||p.status.turns&&!turns(p.status.turns)))throw Error('世界 BOSS 招式設定無效：'+row.BossID);
+ }
+}

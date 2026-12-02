@@ -1,0 +1,6 @@
+GemID	Name	HP	DEF	PATK	MATK	Crit	CritDamage	EffectKey	VisualColor	Price	BossOnly
+judgmentPrism	審判稜晶	0	0	18	18	0	0	fx_incoming_crit_minus_10	gold	100	True
+witchHexGem	魔巫咒晶	50	0	0	25	0	0	fx_cast_heal_maxhp_5_enemy_debuff	purple	100	True
+cyberCoreGem	賽博核心	0	50	0	0	0	0	fx_magic_reduce_per_def_100_percent_5_cap_90	cyan	100	True
+twilightDragonHeart	薄暮龍心	0	0	20	20	0	0	fx_dual_attack_per_enemy_burning_8	orange	100	True
+phantomHeroGem	幻影英魂	60	0	15	15	0	0	fx_oncrit_status_enemy_stun_8_1_1	white	100	True
