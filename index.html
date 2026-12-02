@@ -31523,9 +31523,7 @@ PIXEL_ART202_.consumable_gemPowder=assetSrc393_('assets/images/icons/consumables
 .wb-loot531[data-gem="true"] .g431-tile:first-child .g431-name{color:var(--reward-color)!important}
 .wb-loot531 .g431-tile>small{font-size:12px!important;color:#b6c6d3!important}
 .wb-loot531[data-gem="true"] .g431-tile:first-child{background:radial-gradient(ellipse at top,#67577766,transparent),linear-gradient(140deg,#344353,#1c2b3c)!important;box-shadow:0 0 18px #dab57625!important}
-.wb-loot531 .wb-loot-gem531{border:1px solid #85709b!important;border-left:3px solid #bca2db!important;border-radius:7px!important;background:linear-gradient(110deg,#312b41,#1f2637)!important;padding:14px 16px!important;display:grid!important;gap:8px!important}
-.wb-loot531 .wb-loot-gem531 b{font-size:14px!important;color:#e4cfff!important}
-.wb-loot531 .wb-loot-gem531 p{margin:0!important;font-size:13px!important;line-height:1.65!important;color:#e0dce8!important;overflow-wrap:anywhere!important}
+.wb-loot531 .gift-scroll101{overflow:hidden!important;flex:none!important}
 .wb-loot531 .wb-loot-foot531{flex:none!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;padding:14px 22px!important;border-top:1px solid #baa06955!important;background:#0c1521!important}
 .wb-loot531 .wb-loot-foot531 small{font-size:12px!important;color:#abbecb!important;line-height:1.6!important}
 .wb-loot531 .wb-loot-foot531 button{min-width:150px!important;white-space:nowrap!important}
@@ -31546,6 +31544,22 @@ PIXEL_ART202_.consumable_gemPowder=assetSrc393_('assets/images/icons/consumables
  .wb-loot531 .g431-icon>:is(img,svg,canvas){width:68px!important;height:68px!important}
  .wb-loot531 .wb-loot-foot531{padding:12px 14px!important}
  .wb-loot531 .wb-loot-foot531 button{min-width:110px!important}
+}
+@media(max-height:600px) and (max-width:600px){
+ .wb-loot531 .wb-loot-head531{min-height:84px!important;padding:8px 48px 8px 10px!important;gap:8px!important}
+ .wb-loot531 .wb-loot-chest531{width:64px!important;height:64px!important;flex-basis:64px!important}
+ .wb-loot531 .wb-loot-head531 h2{font-size:20px!important;margin:3px 0!important}
+ .wb-loot531 .wb-loot-head531 small{font-size:8px!important;letter-spacing:1px!important}
+ .wb-loot531 .wb-loot-head531 p{font-size:11px!important;line-height:1.35!important}
+ .wb-loot531 .wb-loot-body531{padding:10px!important;gap:8px!important}
+ .wb-loot531 .gift-results101{gap:10px!important}
+ .wb-loot531 .g431-tile{min-height:120px!important;padding:8px!important}
+ .wb-loot531 .g431-icon{height:52px!important}
+ .wb-loot531 .g431-icon>:is(img,svg,canvas){width:50px!important;height:50px!important}
+ .wb-loot531 .g431-name{font-size:14px!important;margin:2px 0!important}
+ .wb-loot531[data-gem="true"] .g431-tile:first-child{grid-template-columns:60px minmax(0,1fr)!important;min-height:82px!important;gap:2px 8px!important}
+ .wb-loot531[data-gem="true"] .g431-tile:first-child .g431-icon{height:60px!important}
+ .wb-loot531 .wb-loot-foot531{padding:8px 10px!important}
 }
 @media(max-height:500px) and (min-width:601px){
  .wb-loot531 .wb-loot-head531{min-height:86px!important;padding:8px 56px 8px 16px!important;gap:12px!important}
@@ -31580,11 +31594,18 @@ function showWorldBossLoot531_(ack,chest,session=characterSessionContext_()){
  const rows=worldBossLootRows531_(ack,chest),gem=rows.find(r=>r.type==='GEM'),replay=!!ack.alreadyOpened;
  const el=document.createElement('div');el.id='worldBossLoot531';el.className='gift-overlay101 gift-ui431 wb-loot531 g431-half g431-open';el.dataset.gem=String(!!gem);
  const rank=Number(chest.rank),origin=String(chest.chestType||chest.bossName||'世界 BOSS 寶箱');
- const stats=gem?statText(gem.item.stats||{}):'',effect=gem?worldBossEffectText_(gem.item.effect||''):'';
- el.innerHTML=`<section class="gift-window101" role="dialog" aria-modal="true" aria-labelledby="wbLootTitle531" aria-describedby="wbLootStatus531"><header class="wb-loot-head531"><div class="wb-loot-chest531" aria-hidden="true">${giftHeroArt431_('wargodBox')}</div><div><small>世界 BOSS · 討伐獎勵</small><h2 id="wbLootTitle531">${replay?'獎勵紀錄':'戰利品揭曉'}</h2><p>${escapeHtml(origin)}${rank>0?`<br>討伐貢獻第 ${rank} 名`:''}</p></div><button type="button" data-close531 aria-label="關閉開箱結果">×</button></header><div class="gift-scroll101"><div class="wb-loot-body531"><div class="wb-loot-caption531"><b>${gem?'獲得專屬珍寶！':'本次獲得'}</b><small>${replay?'已核對雲端進度':'獎勵已入帳'}</small></div><div class="gift-results101">${giftRewards431_(rows)}</div>${gem?`<section class="wb-loot-gem531"><b>${escapeHtml(gem.item.name)} · 能力</b>${stats?`<p>${escapeHtml(stats)}</p>`:''}${effect?`<p>${escapeHtml(effect)}</p>`:''}</section>`:''}${rows.length?'':'<p>此寶箱已開啟，已核對雲端進度。</p>'}</div></div><footer class="wb-loot-foot531"><small id="wbLootStatus531">${replay?'此為已領取紀錄，不會重複發獎。':'物品已收入背包<br>金幣已加入持有金額'}</small><button type="button" class="g431-primary" data-close531>確認收下</button></footer></section>`;
+ el.innerHTML=`<section class="gift-window101" role="dialog" aria-modal="true" aria-labelledby="wbLootTitle531" aria-describedby="wbLootStatus531"><header class="wb-loot-head531"><div class="wb-loot-chest531" aria-hidden="true">${giftHeroArt431_('wargodBox')}</div><div><small>世界 BOSS · 討伐獎勵</small><h2 id="wbLootTitle531">${replay?'獎勵紀錄':'戰利品揭曉'}</h2><p>${escapeHtml(origin)}${rank>0?`<br>討伐貢獻第 ${rank} 名`:''}</p></div><button type="button" data-close531 aria-label="關閉開箱結果">×</button></header><div class="gift-scroll101"><div class="wb-loot-body531"><div class="wb-loot-caption531"><b>${gem?'獲得專屬珍寶！':'本次獲得'}</b><small>${replay?'已核對雲端進度':'獎勵已入帳'}</small></div><div class="gift-results101">${giftRewards431_(rows)}</div>${rows.length?'':'<p>此寶箱已開啟，已核對雲端進度。</p>'}</div></div><footer class="wb-loot-foot531"><small id="wbLootStatus531">${replay?'此為已領取紀錄，不會重複發獎。':'物品已收入背包<br>金幣已加入持有金額'}</small><button type="button" class="g431-primary" data-close531>確認收下</button></footer></section>`;
  if(replay)el.querySelector('.g431-primary').textContent='關閉紀錄';
+ if(gem){
+  // Reuse inventory hover/long-press behavior, including its touch cancellation rules.
+  equipmentHoldCancel260_(true);document.getElementById('prepareHoverTip')?.remove();
+  const tip=document.createElement('div');tip.id='prepareHoverTip';tip.className='prepare-hover-tip';el.appendChild(tip);
+  const tile=el.querySelector('.g431-tile');tile.tabIndex=0;tile.setAttribute('role','button');tile.setAttribute('aria-label',gem.item.name+'，查看寶石能力');tile.setAttribute('aria-describedby',tip.id);
+  tile.querySelector('small').textContent=viewMode_==='mobile'?'長壓查看能力':'滑鼠移入查看能力';
+  bindTile204_(tile,()=>gearTip404_(gem.item,true),()=>{});
+ }
  const focus=document.activeElement,inert=[...document.body.children].filter(n=>!['SCRIPT','STYLE','LINK'].includes(n.tagName)).map(n=>[n,n.inert]);inert.forEach(([n])=>n.inert=true);
- let timer;el.close531=()=>{clearInterval(timer);el.remove();inert.forEach(([n,value])=>{if(n.isConnected)n.inert=value});try{assertCharacterSession_(session);(focus?.isConnected?focus:document.getElementById('worldBossChestCheckBtn'))?.focus({preventScroll:true})}catch(_){}};
+ let timer;el.close531=()=>{clearInterval(timer);if(gem){equipmentHoldCancel260_(true);equipmentClickBlock260_=null;}el.remove();inert.forEach(([n,value])=>{if(n.isConnected)n.inert=value});try{assertCharacterSession_(session);(focus?.isConnected?focus:document.getElementById('worldBossChestCheckBtn'))?.focus({preventScroll:true})}catch(_){}};
  el.querySelectorAll('[data-close531]').forEach(b=>b.onclick=el.close531);questTrap369(el,el.close531);
  document.body.appendChild(el);el.querySelector('.g431-primary').focus({preventScroll:true});
  timer=setInterval(()=>{try{assertCharacterSession_(session);if(!el.isConnected)el.close531()}catch(_){el.close531()}},250);
