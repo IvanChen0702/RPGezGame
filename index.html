@@ -17363,7 +17363,7 @@ function gameFilterBag_(list,query){
 }
 document.addEventListener('keydown',e=>{const button=e.target.closest?.('[data-loadout-tab]');if(!button||!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const tabs=[...button.parentElement.children],i=tabs.indexOf(button),next=e.key==='Home'?0:e.key==='End'?2:(i+(e.key==='ArrowRight'?1:2))%3;setGameLoadoutTab_(tabs[next].dataset.loadoutTab);tabs[next].focus()});
 
-function setPage(p,resetEntrance355=false){
+function setPage(p,resetEntrance355=false,planningChecked533_=false){
 
 
   if(loginRequiredActive_()){
@@ -17377,6 +17377,11 @@ function setPage(p,resetEntrance355=false){
   if(battleLocked && p!=='battle'){
     toast(state.currentBattle.won?'請先點擊「完成通關並進行下一關整備」完成結算。':'戰鬥尚未結束，無法離開戰鬥或調整裝備／技能。');
     return;
+  }
+  // Both the mobile battle tab and town portal enter through this route.
+  // Download before navigation so the backpack's shared session/page guards apply.
+  if(viewMode_==='mobile'&&p==='combatHub'&&!planningChecked533_){
+    return withPlanningEntry142_(()=>viewMode_==='mobile'?setPage(p,resetEntrance355,true):false,'battle-entry');
   }
   if(resetEntrance355&&(p==='prepare'||p==='combatHub')){battleView349_={story:false,challenge:false,chapter:0,floor:1};mobilePrepareModeTab_='main';cancelDrop350_();prepareTooltipHide_();}
   if(p==='inventory'){if(state.page==='forge172'){state.page='prepare';render();}openInventoryWindow293_();return;}
