@@ -23,7 +23,7 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
     planningReady412_=()=>true;render=previewOriginalRender465;save=()=>{};state.base=stats;state.equipment={rings:[null,null,null,null]};state.inventory=[];state.passive=[];state.equippedSkills=['magicMissileIII','slash',null];state.skillsOwned=['magicMissileIII','slash'];state.battleLog=[];state.battleVisual={phase:'等待玩家操作',detail:'',busy:false,actor:'player'};battleSpeed=1;
     // Compare with the very same enemy image/background to isolate layout and movement.
     const art='compare471';PIXEL_ART202_[art]=mistAsset465_('enemy','normal-1');enemyArtKey202_=()=>art;
-    onlineStages[1]={backgroundKey:'dungeon'};
+    onlineStages[1]={backgroundKey:'crypt'};
     if(mode==='main'){
      state.currentBattle={floor:1,enemyKey:'compare471',enemyData:{name:'測試守衛',...stats,hp:10000,patk:100,matk:0,boss:false},playerHp:10000,enemyHp:10000,turn:1,enemyBonusPatk:0,enemyPoison:0,enemyBurning:0,poison:0,burning:0,arcaneStacks:0,arcaneCastMultiplier:1,statuses:{player:{},enemy:{}},magicShield:{hp:0,max:0,turns:0,breakMatk:0},cooldowns:{},phasePatkMult:1,phaseMatkMult:1,phaseDefMult:1,behaviorTriggered:{},won:false,lost:false};state.page='battle';
     }else{

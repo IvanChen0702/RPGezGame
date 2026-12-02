@@ -1,0 +1,34 @@
+process.on('uncaughtException',e=>{console.error(e.message,e.where||'',e.detail||'');process.exit(1)});
+import {PGlite} from '@electric-sql/pglite';
+import fs from 'node:fs';import vm from 'node:vm';import assert from 'node:assert/strict';
+const draft=JSON.parse(fs.readFileSync('tools/planning/exchange526-draft.json'));
+const data=JSON.parse(fs.readFileSync('tools/tests/exchange525-planning.json'));
+const source=fs.readFileSync('tools/planning/maintenance482.gs','utf8');new vm.Script(source);
+const sheets=new Map();let released=0,backups=0;
+function sheet(name,rows){const s={getName:()=>name,rows:structuredClone(rows),getDataRange(){return {getValues:()=>structuredClone(this.rows)}},getLastRow(){return this.rows.length},deleteRow(i){this.rows.splice(i-1,1)},getRange(r,c,n=1,m=1){return {setValues:values=>{for(let i=0;i<n;i++){s.rows[r-1+i]??=[];for(let j=0;j<m;j++)s.rows[r-1+i][c-1+j]=values[i][j]}}}}};sheets.set(name,s);return s;}
+for(const name of ['Gems','Consumables','WorldBossPool','GameConfig','EnemyBehaviors','BossPhases','EnemyModules']){const keys=Object.keys(data[name][0]);sheet(name,[keys,...data[name].map(row=>keys.map(k=>row[k]??''))]);}
+sheet('DungeonBosses',[['BossID'],['legacy']]);sheet('DungeonDifficulties_bak525',[['BossID'],['legacy']]);
+const cfg=sheets.get('GameConfig');cfg.rows.push(cfg.rows[0].map(h=>h==='Key'?'DungeonUnlockFloor':20));
+sheet('ExchangeRecipes',[Object.keys(draft.ExchangeRecipes[0]),Object.values({...draft.ExchangeRecipes[0],CostQuantity:123})]);
+const book={getId:()=>1,getName:()=> 'Planning',getSheets:()=>[...sheets.values()],getSheetByName:name=>sheets.get(name),insertSheet:name=>sheet(name,[]),deleteSheet:sh=>sheets.delete(sh.getName())};
+const ctx=vm.createContext({ss_:()=>book,LockService:{getScriptLock:()=>({tryLock:()=>true,releaseLock:()=>released++})},DriveApp:{getFileById:()=>({makeCopy:()=>{backups++;return {getUrl:()=> 'backup-url'}}})},Utilities:{formatDate:()=> 'timestamp'},SpreadsheetApp:{flush(){}}});
+vm.runInContext(source.slice(source.indexOf('function validateExchangePlanning525_')),ctx);
+const before=sheets.size;vm.runInContext('previewExchange526()',ctx);assert.equal(sheets.size,before);assert.equal(backups,0);
+const applied=vm.runInContext('applyExchange526()',ctx);assert.equal(applied.backupUrl,'backup-url');assert.equal(backups,1);assert.equal(released,1);
+const rows=name=>{const [h,...r]=sheets.get(name).rows;return r.map(v=>Object.fromEntries(h.map((k,i)=>[k,v[i]])))};
+assert.equal(rows('ExchangeRecipes')[0].CostQuantity,123);assert.equal(rows('ExchangeRecipes').length,20);assert(![...sheets.keys()].some(k=>/^Dungeon/.test(k)));assert(!rows('GameConfig').some(r=>r.Key==='DungeonUnlockFloor'));
+for(const id of ['cfiredragon','starterGem'])assert.equal(rows('ExchangeRecipes').find(r=>r.RewardID===id).CostQuantity,100);
+vm.runInContext('applyExchange526()',ctx);assert.equal(backups,1);assert.equal(rows('ExchangeRecipes').length,20);
+ctx.data={...data,...Object.fromEntries(Object.keys(draft).map(k=>[k,rows(k)]))};vm.runInContext('validateExchangePlanning525_(data)',ctx);
+sheets.get('Gems').rows[0]=['Invalid'];assert.throws(()=>vm.runInContext('applyExchange526()',ctx),/GemID/);assert.equal(backups,1);
+console.log('PASS full GS syntax, preflight, external backup, old sheets and config removed, idempotent, customized existing prices preserved');
+const db=new PGlite();
+await db.exec('create table "GameDataCurrent"(channel text primary key,version text,published_at timestamptz,data_json jsonb);create table "GameDataVersions"(version text primary key,published_at timestamptz,published_by text,data_json jsonb);');
+const initial={...data,...draft,Gems:[...data.Gems,...draft.Gems],DungeonBosses:[{BossID:'old'}],DungeonDifficulties:[],EnemyBehaviors:[...data.EnemyBehaviors,{EnemyID:'dungeon_phantomLegend',ModuleID:'ph_rain'}],GameConfig:[...data.GameConfig,{Key:'DungeonUnlockFloor',Value:20}]};initial.ExchangeRecipes=initial.ExchangeRecipes.slice(0,18);
+await db.query('insert into "GameDataCurrent" values($1,$2,now(),$3)',['production','before526',{data:initial}]);
+const sql=fs.readFileSync('tools/planning/publish_exchange526.sql','utf8');await db.exec(sql);
+const result=(await db.query('select data_json from "GameDataCurrent"')).rows[0].data_json;
+assert.equal(result.data.ExchangeRecipes.length,20);assert(!('DungeonBosses' in result.data));assert(!JSON.stringify(result.data).includes('dungeon_'));assert(!result.data.GameConfig.some(r=>r.Key==='DungeonUnlockFloor'));
+assert.deepEqual(result.data.WorldBossPool,initial.WorldBossPool);assert.deepEqual(result.data.Equipment,initial.Equipment);
+await db.exec(sql);assert.equal((await db.query('select count(*)::int n from "GameDataVersions"')).rows[0].n,2);
+console.log('PASS planning publication removes retired rows, adds both 100-powder recipes, preserves active content and prior version, repeat-safe');await db.close();

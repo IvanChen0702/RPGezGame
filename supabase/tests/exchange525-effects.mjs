@@ -1,5 +1,5 @@
 import fs from 'node:fs';import assert from 'node:assert/strict';import {createMistCombat468} from '../functions/game-api/mist-combat468.js';
-const data=JSON.parse(fs.readFileSync('tools/tests/exchange525-planning.json')),draft=JSON.parse(fs.readFileSync('tools/planning/exchange525-draft.json'));data.Gems.push(...draft.Gems);
+const data=JSON.parse(fs.readFileSync('tools/tests/exchange525-planning.json')),draft=JSON.parse(fs.readFileSync('tools/planning/exchange526-draft.json'));data.Gems.push(...draft.Gems);
 const unit=(name,gem=null,skills=[])=>({name,stats:{hp:100000,patk:100,matk:100,def:0,crit:100,critDamage:100},skills,ai:skills.map(skill=>({skill,condition:'ALWAYS'})),equipmentList:gem?[{id:'gear',effect:'',effects:[],gems:[{id:'g',template:gem,effect:data.Gems.find(g=>g.GemID===gem).EffectKey}]}]:[]});
 async function run(gem,opponent,skill='slash',rng=()=>.95,setup=()=>{}){const c=createMistCombat468(data,rng),a=unit('A',gem,['slash','magicMissile']),d=unit('D',opponent);let b=c.create(a,d);setup(b);return c.turn(b,skill)}
 let b=await run(null,'judgmentPrism');assert(!b.events471.some(e=>e.kind==='crit'));let normal=await run(null,null);assert(normal.defender.hp<b.defender.hp);

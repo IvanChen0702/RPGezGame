@@ -1,0 +1,20 @@
+const fs=require('fs'),assert=require('assert/strict');
+const {chromium,webkit}=require('/opt/codex/runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
+const data=JSON.parse(fs.readFileSync('tools/tests/exchange525-planning.json')),draft=JSON.parse(fs.readFileSync('tools/planning/exchange526-draft.json'));
+for(const[k,rows]of Object.entries(draft)){const key=({Gems:'GemID',WorldBossPool:'BossID',Consumables:'ContentID',ExchangeConfig:'Key',ExchangeRecipes:'RecipeID'})[k];data[k]=[...(data[k]||[]).filter(r=>!rows.some(x=>x[key]===r[key])),...rows];}
+fs.mkdirSync('/workspace/outputs/exchange526',{recursive:true});
+(async()=>{const engine=process.env.BROWSER||'chromium',b=await(engine==='webkit'?webkit.launch():chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']}));try{
+ for(const[view,width,height]of [['desktop',1440,900],['mobile',390,844],['mobile',320,640]]){
+ const p=await b.newPage({viewport:{width,height}}),errors=[],missing=[];p.on('pageerror',e=>errors.push(e.message));p.on('response',r=>{if(r.status()===404)missing.push(r.url())});await p.route('**/*',r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.continue():r.abort());await p.goto('http://127.0.0.1:8443/',{waitUntil:'networkidle'});await p.addScriptTag({content:fs.readFileSync('tools/tests/mist465-preview-fixture.js','utf8')});
+ await p.evaluate(({data,view})=>{installMistPreview465({data},view);loginRequiredActive_=()=>false;initialEntryShown45_=true;questAuto368=()=>{};presenceSync358_=()=>{};render=previewOriginalRender465;state.page='extreme';state.currentBattle=null;state.maxCleared=65;applyBootstrapTables_(data);extremeCache130={season:{seasonId:'preview',name:'極限挑戰'},rankings:[],claims:[],pendingRanks:[]};render();},{data,view});await p.waitForTimeout(250);
+ const assets=await p.evaluate(()=>({bg:hubAsset413_('extreme'),entry:hubEntryAsset422_('extreme'),layout:hubLayout413_.extreme,size:entrySizes434_.extreme,theme:battleTheme203_({extreme130:true}),poses:ENEMY_POSES265_.world_darkWitch,retired:typeof renderDungeon_,tabs:battleTabs349_,gems:['judgmentPrism','witchHexGem','cyberCoreGem','twilightDragonHeart','phantomHeroGem'].map(id=>PIXEL_ART202_['gem_'+id])}));
+ assert.match(assets.bg,/mode-hubs\/extreme526/);assert.match(assets.entry,/mode-entries\/extreme526/);assert.deepEqual(assets.size,[629,573]);assert.equal(assets.layout.x,.36);assert.equal(assets.theme,'castle');assert.equal(assets.retired,'undefined');assert(assets.tabs.some(t=>t[0]==='exploration'));assert.equal(new Set(assets.gems).size,5);assert(assets.poses.attack.includes('world_darkWitch'));
+ if(view==='desktop')await p.screenshot({path:`/workspace/outputs/exchange526/extreme-${engine}-${width}.png`});
+ if(view==='desktop'){await p.evaluate(()=>hubOpen413_('challenge'));await p.waitForTimeout(150);assert(await p.locator('.hub-dialog413').isVisible());}
+ await p.screenshot({path:`/workspace/outputs/exchange526/extreme-info-${engine}-${width}.png`});
+ await p.evaluate(()=>{hubClose413_();state.page='town';state.consumables={gemPowder:100};cloudMeta.authProvider='supabase';render();openExchange525_();});await p.waitForTimeout(150);
+ for(const name of ['火龍寶石','傳說冒險者']){await p.locator('#exchange525 input[type=search]').fill(name);assert.equal(await p.locator('.exchange-recipe525:visible').count(),1);assert.match(await p.locator('.exchange-recipe525:visible').innerText(),/100/);}
+ await p.locator('#exchange525 input[type=search]').fill('');await p.screenshot({path:`/workspace/outputs/exchange526/exchange-${engine}-${width}.png`});
+ assert.equal(await p.locator('.powder-icon525 img').count(),1);assert(await p.locator('.powder-icon525 img').evaluateAll(xs=>xs.every(x=>x.complete&&x.naturalWidth>0)));assert.deepEqual(errors,[]);assert.deepEqual(missing,[]);console.log('PASS',engine,view,width,'transferred lobby/door/light geometry, battle backdrop, independent icons, 100 powder recipes, no retired UI or missing assets');await p.close();
+ }
+ }finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1});

@@ -13,8 +13,8 @@
 
 ## 素材
 
-- `assets/images/backgrounds/mist/dungeon-room489.webp`：核准背景，1254×1254、WebP q85。
-- `assets/images/backgrounds/mist/dungeon-floor489.webp`：擷取平坦石板後鏡射拼接，1024×1024、WebP q85。
+- `assets/images/backgrounds/mist/stone-room489.webp`：核准背景，1254×1254、WebP q85。
+- `assets/images/backgrounds/mist/stone-floor489.webp`：擷取平坦石板後鏡射拼接，1024×1024、WebP q85。
 - 雜湊與大小已加入 `docs/assets/catalog456.json`。舊背景保留，既有路徑不變。
 
 ## 驗證

@@ -799,7 +799,7 @@ async function fxEventCore468_(event,actor=null,target=null,extra=[]){
    const raw=Math.trunc(Number(arena?target.maxHp:enemy.hp)*f.n/100),def=arena?Number(target.stats.def||0)*(target.status?.armor_break?.turns>0?Number(statusDef_('armor_break').value):1):effectiveEnemyDef_(enemy,b),hit=Math.max(1,Math.trunc(raw-def));
    let actual=0;
    if(arena){actual=arenaTakeDamage_(target,fxDamage_(hit,'physical',keys,fxArenaContext_(actor,target)),'equipmentProc462',actor);arenaEffectText_(target,`-${actual} 追加`,'damage');}
-   else{const missed=b.windDodged69;try{actual=await applyDirectDamageToEnemyLegacy122_(hit,'physical',effectSources44_(key),true);await phantomFlush122_(b);}finally{b.windDodged69=missed;}floatText(document.getElementById('enemyFx'),`-${actual} 追加`,'damage');}
+   else{const missed=b.windDodged69;try{actual=await applyDirectDamageToEnemyLegacy122_(hit,'physical',effectSources44_(key),true);await flushEnemyReactions526_(b);}finally{b.windDodged69=missed;}floatText(document.getElementById('enemyFx'),`-${actual} 追加`,'damage');}
    damage+=actual;effectNotice44_(key,actor,`爆擊追加：敵人最大 HP ×${f.n}% = ${raw}，扣除防禦 ${def}，實際造成 ${actual} 物理傷害（觸發率 ${chance*100}%）。`,`追加傷害 ${actual}`);
   }else if(f.type==='skipCooldown462'){
    const name=randomOtherCooldown241_(null,f.n,actor);if(name)effectNotice44_(key,actor,`跳過回合，隨機技能【${name}】額外 CD -${f.n}。`,`${name} CD -${f.n}`);
@@ -918,27 +918,7 @@ function effectSnapshot44_(actor=null){
 }
 function effectiveEnemyDef_(){throw Error('MIST_NON_ARENA_PATH:effectiveEnemyDef_');}
 function applyDirectDamageToEnemyLegacy122_(){throw Error('MIST_NON_ARENA_PATH:applyDirectDamageToEnemyLegacy122_');}
-async function phantomFlush122_(b=state.currentBattle){await phantomFlushLegacy127_(b);await orderFlush127_(b);}
-async function phantomFlushLegacy127_(b=state.currentBattle){
- if(!phantomBoss122_(b)||b.phFlushing122)return;
- b.phFlushing122=true;
- try{
-  while((b.phRetaliate122||[]).length){
-   const raw=b.phRetaliate122.shift();if(b.playerHp<=0)continue;
-   playSfx('magic',{side:'enemy'});bossAttackFx55_(document.getElementById('enemyCombatant'),document.getElementById('playerCombatant'),'magic');
-   const before=b.playerHp,taken=await applyIncomingDamage(raw,'幻影．魔力光盾反擊',false,'magic');
-   const actual=Math.max(0,Math.min(before,Number(taken)||0));
-   battleEffectText55_('player',`-${actual} 光盾反擊`,'magic');log(`【幻影．魔力光盾】擊破反擊 ${raw} 魔法傷害，實際 HP 傷害 ${actual}。`);updateBattleNumbers();
-  }
- }finally{b.phFlushing122=false;}
-}
-function phantomBoss122_(b=state.currentBattle){return !!b&&(enemyBehaviors[b.enemyKey]||[]).some(x=>x.action==='ph_disguise');}
-function bossAttackFx55_(){}
-const document={getElementById:()=>null,querySelector:()=>null,querySelectorAll:()=>[]};
-function applyIncomingDamage(){throw Error('MIST_NON_ARENA_PATH:applyIncomingDamage');}
-function battleEffectText55_(){}
-function log(){}
-function updateBattleNumbers(){}
+async function flushEnemyReactions526_(b=state.currentBattle){await orderFlush127_(b);}
 async function orderFlush127_(b=state.currentBattle){
  if(!orderBoss127_(b)||b.orderFlushing127)return;b.orderFlushing127=true;
  try{while((b.orderReturns127||[]).length){const raw=b.orderReturns127.shift();if(b.playerHp<=0)continue;
@@ -948,6 +928,12 @@ async function orderFlush127_(b=state.currentBattle){
  }}finally{b.orderFlushing127=false;}
 }
 function orderBoss127_(b=state.currentBattle){return !!b&&(enemyBehaviors[b.enemyKey]||[]).some(x=>x.action==='order_law');}
+function bossAttackFx55_(){}
+const document={getElementById:()=>null,querySelector:()=>null,querySelectorAll:()=>[]};
+function applyIncomingDamage(){throw Error('MIST_NON_ARENA_PATH:applyIncomingDamage');}
+function battleEffectText55_(){}
+function log(){}
+function updateBattleNumbers(){}
 function wait(ms){record471('wait',{ms});}
 function floatText(){}
 function randomOtherCooldown241_(id,amount,actor=null){
@@ -1183,7 +1169,6 @@ function applyGameConfigRows_(rows){
 let onlineGameConfig={};
 function applyEquipmentRows_(rows){
  rows=[...ORDER_TABLES127_.Equipment.filter(r=>!(rows||[]).some(x=>x.ItemID===r.ItemID)),...(rows||[])];
-  rows=[...PHANTOM_TABLES122_.Equipment.filter(r=>!(rows||[]).some(x=>x.ItemID===r.ItemID)),...(rows||[])];
   if(!Array.isArray(rows)||!rows.length)return;
   for(const r of rows){
     const id=String(r.ItemID||'').trim();
@@ -1216,7 +1201,6 @@ function applyEquipmentRows_(rows){
   }
 }
 const ORDER_TABLES127_={Equipment:[],Gems:[],Skills:[]};
-let PHANTOM_TABLES122_={"Equipment":[],"DungeonBosses":[],"DungeonDifficulties":[],"EnemyBehaviors":[],"BossPhases":[]};
 function equipmentPlanningLevel464_(row){
  const raw=row?.['等級']??row?.Level;
  if(raw==null||String(raw).trim()===''||!['number','string'].includes(typeof raw))return null;

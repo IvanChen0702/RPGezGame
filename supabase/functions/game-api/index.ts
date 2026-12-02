@@ -166,7 +166,7 @@ const DB = {
   REDEEM_CODES: 'RedeemCodes_SCHEMA',
   REDEEM_REWARDS: 'RedeemCodeRewards_SCHEMA',
   REDEEM_CLAIMS: 'RedeemCodeClaims_SCHEMA',
-  PUBLIC_SHEETS: ['RelicConfig','RelicEnemies','RelicCurses','RelicPools','GameConfig','Equipment','Skills','Consumables','Gems','Enemies','EnemyModules','ShopEntries','Enhancement','StatusEffects','EnemyBehaviors','BossPhases','Titles','Achievements','DungeonBosses','DungeonDifficulties','WorldBoss_SCHEMA','WorldBossPool','ExchangeConfig','ExchangeRecipes','ArenaConfig','ArenaNPC','ArenaRewards','ExtremeConfig','ExtremeStageRewards','ExtremeRankRewards','GiftBoxes','GiftBoxTiers','GiftBoxRewards','PetConfig','PetTrainingCosts','PetQualities','PetSpecies','PetTraits','QuestNPCs','Quests','QuestObjectives','QuestRewards','QuestDialogues']
+  PUBLIC_SHEETS: ['RelicConfig','RelicEnemies','RelicCurses','RelicPools','GameConfig','Equipment','Skills','Consumables','Gems','Enemies','EnemyModules','ShopEntries','Enhancement','StatusEffects','EnemyBehaviors','BossPhases','Titles','Achievements','WorldBoss_SCHEMA','WorldBossPool','ExchangeConfig','ExchangeRecipes','ArenaConfig','ArenaNPC','ArenaRewards','ExtremeConfig','ExtremeStageRewards','ExtremeRankRewards','GiftBoxes','GiftBoxTiers','GiftBoxRewards','PetConfig','PetTrainingCosts','PetQualities','PetSpecies','PetTraits','QuestNPCs','Quests','QuestObjectives','QuestRewards','QuestDialogues']
 };
 const TOKEN_TTL_SEC = 60 * 60 * 24 * 30; // 30 days
 const PASSWORD_ITERATIONS = 12000;
@@ -4973,7 +4973,7 @@ const QUEST_EGGS368={chickEgg368:'chick',spiritDeerEgg368:'spiritDeer',ragdollEg
 function questEnabled368(x){return x&&x.Enabled!==false&&String(x.Enabled).toLowerCase()!=='false';}
 function questRows368(data,key){return Array.isArray(data?.[key])?data[key]:[];}
 function questGoals368(data,id){return questRows368(data,'QuestObjectives').filter(x=>x.QuestID===id);}
-function questConfigured368(data,id){const goals=questGoals368(data,id);return goals.length>0&&goals.every(g=>{if(!Number.isSafeInteger(Number(g.Quantity))||Number(g.Quantity)<1)return false;if(!['dialogue','deliver_equipment','deliver_gem','battle','enhance','enhance_success','enhance_level','socket','main_clear','craft','kill'].includes(g.Type))return false;const id=String(g.TargetID||'').trim();if(['deliver_equipment','deliver_gem','kill','main_clear','craft','battle'].includes(g.Type)&&!id)return false;const table=({deliver_equipment:['Equipment','ItemID'],deliver_gem:['Gems','GemID'],kill:['Enemies','EnemyID']})[g.Type];if(table&&Array.isArray(data[table[0]])&&!data[table[0]].some(x=>String(x[table[1]])===id&&questEnabled368(x)))return false;if(g.Type==='main_clear'&&(!Number.isSafeInteger(Number(id))||Number(id)<1))return false;if(g.Type==='battle'&&!['main','dungeon','worldboss','arena'].includes(id))return false;return true;});}
+function questConfigured368(data,id){const goals=questGoals368(data,id);return goals.length>0&&goals.every(g=>{if(!Number.isSafeInteger(Number(g.Quantity))||Number(g.Quantity)<1)return false;if(!['dialogue','deliver_equipment','deliver_gem','battle','enhance','enhance_success','enhance_level','socket','main_clear','craft','kill'].includes(g.Type))return false;const id=String(g.TargetID||'').trim();if(['deliver_equipment','deliver_gem','kill','main_clear','craft','battle'].includes(g.Type)&&!id)return false;const table=({deliver_equipment:['Equipment','ItemID'],deliver_gem:['Gems','GemID'],kill:['Enemies','EnemyID']})[g.Type];if(table&&Array.isArray(data[table[0]])&&!data[table[0]].some(x=>String(x[table[1]])===id&&questEnabled368(x)))return false;if(g.Type==='main_clear'&&(!Number.isSafeInteger(Number(id))||Number(id)<1))return false;if(g.Type==='battle'&&!['main','worldboss','arena'].includes(id))return false;return true;});}
 function questUnlocked368(q,save,states){if(!questEnabled368(q)||q.Prerequisite&&!states[q.Prerequisite]?.completed)return false;const n=Number(q.ConditionValue)||0;return q.ConditionType==='level'?Number(save.level)>=n:q.ConditionType==='main'?Number(save.maxCleared)>=n:['town','quest'].includes(q.ConditionType);}
 function questMetricKey368(g){return [g.Type,g.TargetID||'*',g.Slot||'*'].join(':');}
 function questMetric368(g,save,metrics){if(g.Type==='kill')return Number(save.enemyDefeatCounts?.[g.TargetID]||0);if(g.Type==='main_clear')return Number(save.maxCleared)>=Number(g.TargetID)?Number(g.Quantity):0;if(g.Type==='enhance_level')return (save.inventory||[]).filter(i=>(!g.TargetID||i.template===g.TargetID)&&(!g.Slot||i.slot===g.Slot)&&Number(i.enhance)>=Number(g.MinEnhance)).length;return Number(metrics[questMetricKey368(g)]||0);}
@@ -5062,17 +5062,13 @@ async function secureBattle78(body){
  const save=await parseSaveRecord_(rec),revision=Number(rec.Revision),rules=secureRules78();
  const integer=(v,min,max)=>{const n=Number(v);if(!Number.isSafeInteger(n)||n<min||n>max)throw Error('OPERATION_REJECTED');return n;};
  if(body.action==='battle/start'){
-  const selection=body.selection;if(selection?.mode==='dungeon')throw Error('DUNGEON_RETIRED');if(!selection||!['main','dungeon'].includes(selection.mode))throw Error('OPERATION_REJECTED');
+  const selection=body.selection;if(!selection||selection.mode!=='main')throw Error('OPERATION_REJECTED');
   let enemy,details;
   if(selection.mode==='main'){
    const floor=integer(selection.floor,1,2147483647);if(floor>Number(save.maxCleared||0)+1||selection.training&&floor>Number(save.maxCleared||0))throw Error('OPERATION_REJECTED');
    const stage=rules.Enemies.find(r=>Number(r.Floor)===floor&&r.Enabled!==false&&String(r.Enabled).toLowerCase()!=='false');
    if(!stage)throw Error('STAGE_NOT_AVAILABLE');const row=rules.Enemies.find(r=>r.EnemyID===stage.EnemyID);if(!row)throw Error('STAGE_NOT_AVAILABLE');
    const boss=toBool_(row.IsBoss),scale=1;enemy={id:row.EnemyID,name:row.Name,hp:Math.trunc(Number(row.BaseHP)*scale),def:Math.trunc(Number(row.BaseDEF)*scale),patk:Math.trunc(Number(row.BasePATK)*scale),matk:Math.trunc(Number(row.BaseMATK)*scale),boss};details={row};
-  }else{
-   const row=(rules.DungeonBosses||[]).find(r=>r.BossID===selection.bossId&&toBool_(r.Enabled));const diff=(rules.DungeonDifficulties||[]).find(r=>r.BossID===selection.bossId&&r.Difficulty===selection.difficulty&&toBool_(r.Enabled));
-   if(!row||!diff||(row.StartAt&&Date.parse(row.StartAt)>Date.now())||(row.EndAt&&Date.parse(row.EndAt)<Date.now()))throw Error('STAGE_NOT_AVAILABLE');
-   enemy={id:'dungeon_'+row.BossID,name:row.Name,hp:Number(diff.HP),def:Number(diff.DEF),patk:Number(diff.PATK),matk:Number(diff.MATK),boss:true};details={row,diff};
   }
   const stat=secureStats78(save,rules);const ids=new Set();for(const it of save.inventory||[]){if(ids.has(it.id))throw Error('CHARACTER_STATE_INVALID');ids.add(it.id);}for(const it of stat.equipped){if(!Number.isInteger(it.enhance||0)||(it.enhance||0)<0||(it.enhance||0)>10)throw Error('CHARACTER_STATE_INVALID');for(const gem of(it.gems||[]).filter(Boolean)){if(ids.has(gem.id))throw Error('CHARACTER_STATE_INVALID');ids.add(gem.id);}}
   const snapshot={mainProgressEpoch:411,enemy,details,stats:stat.stats,equipment:stat.equipped.map(it=>({id:it.id,template:it.template,name:it.name,effect:it.effect||'',enhance:it.enhance||0,sockets:it.sockets,gems:it.gems||[]})),skills:stat.skills,keys:stat.keys,planningVersion:EDGE_PLANNING.dataVersion,petId297:save.equippedPet297||null};
@@ -5086,7 +5082,7 @@ async function secureBattle78(body){
  // An exact retry returns the database's current save and the original reward receipt.
  if(battle.finished_at)return secureRpc78('game_battle_commit78',{p_account:auth.accountId,p_battle:body.battleId,p_request:body.requestId,p_expected:revision,p_payload:payload,p_save:save,p_record:null,p_rewards:null});
  if(Number(battle.snapshot?.mainProgressEpoch)!==411)throw Error('BATTLE_VERSION_EXPIRED');
- const {enemy,details,keys}=battle.snapshot;const selection=battle.selection;let rewards={gold:0,exp:0,stones:0,items:[],gems:[],consumables:{}};const won=payload.result==='won';
+ const {enemy,details,keys}=battle.snapshot;const selection=battle.selection;if(selection?.mode!=='main')throw Error('OPERATION_REJECTED');let rewards={gold:0,exp:0,stones:0,items:[],gems:[],consumables:{}};const won=payload.result==='won';
  const fxTotal=(kind)=>keys.reduce((n,k)=>{const m=String(k).match(new RegExp('^fx_'+kind+'_percent_(-?\\d+(?:\\.\\d+)?)$'));return n+(m?Number(m[1]):0)},0);
  if(won){
   if(selection.mode==='main'){
@@ -5104,9 +5100,6 @@ async function secureBattle78(body){
    if(row.BossGemID&&Math.random()<(count===0&&!save.bossGemClaimed?.[floor]?1:.01)){const r=(rules.Gems||[]).find(x=>x.GemID===row.BossGemID);if(r){const gem=makeGemInstanceFromRow_(r);save.gems.push(gem);rewards.gems.push(gem);save.bossGemClaimed={...save.bossGemClaimed,[floor]:true};}}
    save.clearCount={...save.clearCount,[floor]:count+1};save.enemyDefeatCounts={...save.enemyDefeatCounts,[enemy.id]:Number(save.enemyDefeatCounts?.[enemy.id]||0)+1};
    if(!selection.training){save.maxCleared=Math.max(Number(save.maxCleared||0),floor);save.bestClear=Math.max(Number(save.bestClear||0),save.maxCleared);if(enemy.boss)save.checkpoint=floor;}
-  }else{
-   const diff=details.diff;rewards.exp=Math.trunc(Number(diff.ExpMin)+Math.random()*(Number(diff.ExpMax)-Number(diff.ExpMin)+1));
-   if(Math.random()<Number(diff.DropRate)){const t=(rules.Equipment||[]).find(x=>x.ItemID===details.row.RewardEquipmentID);if(t){const it=makeEquipmentInstanceFromRow_(t);it.stats.critDamage=Number(t.CritDamage)||0;const roll=Math.random();it.sockets=roll<.01?2:roll<.05?1:0;it.gems=Array(it.sockets).fill(null);it.dropSource='dungeon';save.inventory.push(it);rewards.items.push(it);}}
   }
   save.gold=Number(save.gold||0)+rewards.gold;save.stones=Number(save.stones||0)+rewards.stones;if(save.enhanceStones!=null)save.enhanceStones=save.stones;
   for(const [id,qty]of Object.entries(rewards.consumables)){save.consumables={...save.consumables,[id]:Number(save.consumables?.[id]||0)+qty};if(!save.skillsOwned.includes(id))save.skillsOwned.push(id);}
@@ -5313,7 +5306,7 @@ async function dispatchGate411_(body){
  const auth=requireAuth_(body.sessionToken),rec=await findRowByValue_(DB.SAVES,'AccountID',auth.accountId);
  if(!rec)return;
  const save=await parseSaveRecord_(rec);if(Number(save.mainProgressEpoch)!==411)throw Error('MAIN_PROGRESS_VERSION_CHANGED');
- const action=String(body.action||''),mode=action.startsWith('relic/')?'Relic':action.startsWith('extreme/')?'Extreme':action.startsWith('arena/')?'Arena':action.startsWith('worldboss/')?'WorldBoss':body.selection?.mode==='dungeon'?'Dungeon':null;
+ const action=String(body.action||''),mode=action.startsWith('relic/')?'Relic':action.startsWith('extreme/')?'Extreme':action.startsWith('arena/')?'Arena':action.startsWith('worldboss/')?'WorldBoss':null;
  if(mode&&Number(save.maxCleared||0)<Number(RPG411.cfg(EDGE_PLANNING.data,mode+'UnlockFloor',999)))throw Error('MODE_NOT_UNLOCKED');
 }
 return {dispatch:async(body)=>(await dispatchGate411_(body), dispatch411_(body)),read:async(body)=>doGet({parameter:body}),initialSave:makeInitialSave_,legacyHash:hashPassword_,jobs:async()=>({worldboss:await runJob('worldboss_cleanup',()=>cleanupExpiredWorldBossData())})};
