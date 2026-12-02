@@ -1,6 +1,23 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
+<style id="inventory-relic-fixes525">@layer inventoryRelic525 {
+.town-icon311.exchange-icon525{background-image:none!important;object-fit:contain;object-position:center}
+
+/* Restore semantic rarity colors in both inventory layouts and existing item headers. */
+:is(.tile-name204,.equipment-name230,.item-name).rarity-legend,:is(.tile-name204,.equipment-name230,.item-name).rarity-gold,.rarity-legendary{color:#f2c15c!important}
+:is(.tile-name204,.equipment-name230,.item-name).rarity-common{color:#e6edf3!important}
+.itemhead404.tone-common{--item-color:#e6edf3!important}
+/* Chest thumbnails must fit the reward row, not the 160px opening illustration. */
+.relic-table-icon157{position:relative!important;overflow:hidden!important;flex:none!important}
+.relic-table-icon157> :is(img,svg){display:block!important;position:static!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;margin:0!important;padding:0!important;transform:none!important;animation:none!important;flex:none!important}
+/* Equipment and gems share the same compact desktop selection row. */
+html.desktop-ui .pick-list504 .pick-tile401{display:grid!important;grid-template-columns:42px minmax(0,1fr) 64px!important;align-items:center!important;gap:10px!important;height:52px!important;min-height:52px!important;padding:4px 10px!important;text-align:left!important}
+html.desktop-ui .pick-list504 .pick-tile401 .tile-art204{position:static!important;inset:auto!important;display:grid!important;place-items:center!important;width:42px!important;height:42px!important;grid-column:1!important;margin:0!important}
+html.desktop-ui .pick-list504 .pick-tile401 .tile-art204 :is(img,svg){width:100%!important;height:100%!important;object-fit:contain!important;margin:0!important;padding:0!important}
+html.desktop-ui .pick-list504 .pick-tile401 .tile-name204{position:static!important;inset:auto!important;display:block!important;grid-column:2!important;min-width:0!important;height:auto!important;text-align:left!important;background:none!important;font-size:13px!important;line-height:20px!important;padding:0!important}
+}</style>
+
 <style id="profile518">@layer profile518 {
 /* C banner: same 44px bar on both platforms, one shared account action. */
 body:has(#accountOverlay.profile-overlay518) :is(#modal.open,#uiConfirmOverlay,#uiAlertOverlay){z-index:2147482000!important}
@@ -178,8 +195,9 @@ html body #app button[data-entry-locked508="true"]::after{animation:none!importa
 const epoch=411,enabled=r=>r.Enabled!==false&&String(r.Enabled).toLowerCase()!=='false';
 const cfg=(d,k,f)=>{const r=(d.GameConfig||[]).find(r=>r.Key===k);return r?r.Value:f};
 function validate(d){
+ validateExchangePlanning525_(d);
  if(Number(cfg(d,'MainProgressEpoch',0))!==epoch)throw Error('企劃資料尚未升級至411，請完成發布後重新整理。');
- for(const key of ['MainRecordStartFloor','MainStoryEndFloor','WorldBossUnlockFloor','ExtremeUnlockFloor','DungeonUnlockFloor','RelicUnlockFloor','ArenaUnlockFloor','ChallengeUnlockFloor'])if(!Number.isFinite(Number(cfg(d,key,undefined))))throw Error('缺少遊戲設定：'+key);
+ for(const key of ['MainRecordStartFloor','MainStoryEndFloor','WorldBossUnlockFloor','ExtremeUnlockFloor','RelicUnlockFloor','ArenaUnlockFloor','ChallengeUnlockFloor'])if(!Number.isFinite(Number(cfg(d,key,undefined))))throw Error('缺少遊戲設定：'+key);
  for(const k of ['Enemies','EnemyBehaviors','EnemyModules','BossPhases','Skills','Equipment','Gems','RelicConfig'])if(!Array.isArray(d[k]))throw Error('缺少企劃表：'+k);
  const rows=d.Enemies.filter(enabled),floors=rows.map(r=>Number(r.Floor));
  if(rows.length!==65||new Set(floors).size!==65||floors.some(f=>!Number.isInteger(f)||f<1||f>65)||new Set(rows.map(r=>r.EnemyID)).size!==65)throw Error('主線必須為不重複的1～65關。');
@@ -7233,7 +7251,7 @@ function consumableInfo407_(quantity,descriptionHtml){
 }
 function consumableBag407_(rail){
  const sub=inventoryConsumableSubTab_;
- const types=[['battle','戰鬥'],['enhancement','強化'],['gift','禮盒']];
+ const types=[['battle','戰鬥'],['enhancement','強化'],['gift','禮盒'],['other','其他']];
  const kind=types.find(([k])=>k===sub)?.[1]||'道具';
  // Use the same descriptions, recovery actions and quantities as the existing inventory.
  const data=document.createElement('template');data.innerHTML=inventoryConsumableCards407_();
@@ -7244,7 +7262,7 @@ function consumableBag407_(rail){
   return {key:'consumable:'+sub+':'+(id||name),name,art,kind:kind+'消耗品',
    tile:'<span class="tile-art204">'+art+'</span><small class="stack407">'+escapeHtml(quantity)+'</small><span class="tile-name204">'+escapeHtml(name)+'</span>',
    info:consumableInfo407_(quantity,card.querySelector('.small')?.innerHTML||''),
-   act:gift?()=>openGiftbox101_(id):null,label:gift?.textContent,disabled:gift?.disabled};
+   act:sub==='other'?()=>openExchange525_():gift?()=>openGiftbox101_(id):null,label:sub==='other'?'前往交換所':gift?.textContent,disabled:gift?.disabled};
  });
  const filters=filter402_(sub,types,'setInventoryConsumableSubTab_')+'<input class="find402" type="search" aria-label="搜尋背包物品" placeholder="搜尋名稱、能力或效果" oninput="filterBag402_(this.value)"><button onclick="changeBagLayout402_()">'+(bagList402_?'棋盤':'條列')+'</button>';
  syncBagLayout407_();
@@ -7261,7 +7279,7 @@ function bag402_(source470=null){
  if(!['equipment','gem'].includes(tab)){const t=document.createElement('template');t.innerHTML=renderInventory();t.content.querySelectorAll('.inventory-main-tabs,.inventory-tabs397,.inventory-category-tabs397,.section-title').forEach(el=>el.remove());return '<div class="market402 simple402">'+rail+'<div class="bag-other402">'+t.innerHTML+'</div></div>'}
  const rows=inventorySorted_(gem?state.gems:state.inventory,tab).filter(x=>gem||inventorySlotFilter==='all'||x.slot===inventorySlotFilter).map(x=>({...asGear402_(x,gem),act:gem?null:()=>openItem(x.id),label:'管理裝備',accessory404:gem?'':favoriteStarHtml_(x)}));
  syncBagLayout407_();
- return market402_({equipmentFx484:true,rows,rail,title:gem?'背包寶石':'背包裝備',filters:(gem?'':filter402_(inventorySlotFilter,marketCats402_.slice(0,-1),'setInventorySlotFilter_'))+'<select aria-label="背包排序" onchange="setInventorySort_(this.value)">'+inventorySortOptionsHtml_()+'</select><input class="find402" type="search" aria-label="搜尋背包物品" placeholder="搜尋名稱、能力或效果" oninput="filterBag402_(this.value)"><button onclick="changeBagLayout402_()">'+(bagList402_?'棋盤':'條列')+'</button>'});
+ return market402_({equipmentFx484:true,rows,rail,title:gem?'背包寶石':'背包裝備',filters:(gem?'<button onclick="openExchange525_(\'dismantle\')">分解寶石</button>':filter402_(inventorySlotFilter,marketCats402_.slice(0,-1),'setInventorySlotFilter_'))+'<select aria-label="背包排序" onchange="setInventorySort_(this.value)">'+inventorySortOptionsHtml_()+'</select><input class="find402" type="search" aria-label="搜尋背包物品" placeholder="搜尋名稱、能力或效果" oninput="filterBag402_(this.value)"><button onclick="changeBagLayout402_()">'+(bagList402_?'棋盤':'條列')+'</button>'});
 }
 function shop402_(){
  const sell=facilityMode402_==='sell';
@@ -7326,7 +7344,7 @@ function townCanAct311_(){
 }
 let townShortcutsOpen359_=true;
 function townQuickMarkup359_(claimed){
- return `<div class="town-quick359 ${townShortcutsOpen359_?'is-open359':''}"><div class="town-quick-panel359" id="townShortcuts359" ${townShortcutsOpen359_?'':'hidden'} aria-label="城鎮快捷功能"><button type="button" onclick="openTownAchievements311_()" aria-label="開啟成就視窗">${townIcon311_(5)}<span>成就</span><i id="achievementNavDot" class="${claimed?'achievement-alert-dot':''}"></i></button><button type="button" onclick="openInventoryWindow293_()" aria-label="開啟冒險背包">${townIcon311_(6)}<span>背包</span></button>${viewMode_==='desktop'?'<button type="button" data-town-page396="catalog" onclick="openTownPage396_(this.dataset.townPage396)"><img class="town-item396" alt="" src="assets/images/characters/player/weapons/weapon_book.q85.webp"><span>圖鑑</span></button><button type="button" data-town-page396="prepare" onclick="openTownPage396_(this.dataset.townPage396)"><img class="town-item396" alt="" src="assets/images/ui/interface/unequip-all388.q85.webp"><span>整備</span></button>':''}</div><button type="button" class="town-quick-toggle359" aria-controls="townShortcuts359" aria-expanded="${townShortcutsOpen359_}" onclick="toggleTownQuick359_()" aria-label="展開或收合城鎮快捷功能"><span>快捷</span>${claimed?'<i class="quick-alert359" aria-hidden="true"></i>':''}<b aria-hidden="true">${townShortcutsOpen359_?'›':'‹'}</b></button></div>`;
+ return `<div class="town-quick359 ${townShortcutsOpen359_?'is-open359':''}"><div class="town-quick-panel359" id="townShortcuts359" ${townShortcutsOpen359_?'':'hidden'} aria-label="城鎮快捷功能"><button type="button" onclick="openTownAchievements311_()" aria-label="開啟成就視窗">${townIcon311_(5)}<span>成就</span><i id="achievementNavDot" class="${claimed?'achievement-alert-dot':''}"></i></button><button type="button" onclick="openExchange525_()" aria-label="開啟交換所"><img class="town-icon311 exchange-icon525" src="${assetSrc393_('assets/images/ui/interface/exchange525.q85.webp')}" alt="" draggable="false"><span>交換所</span></button><button type="button" onclick="openInventoryWindow293_()" aria-label="開啟冒險背包">${townIcon311_(6)}<span>背包</span></button>${viewMode_==='desktop'?'<button type="button" data-town-page396="catalog" onclick="openTownPage396_(this.dataset.townPage396)"><img class="town-item396" alt="" src="assets/images/characters/player/weapons/weapon_book.q85.webp"><span>圖鑑</span></button><button type="button" data-town-page396="prepare" onclick="openTownPage396_(this.dataset.townPage396)"><img class="town-item396" alt="" src="assets/images/ui/interface/unequip-all388.q85.webp"><span>整備</span></button>':''}</div><button type="button" class="town-quick-toggle359" aria-controls="townShortcuts359" aria-expanded="${townShortcutsOpen359_}" onclick="toggleTownQuick359_()" aria-label="展開或收合城鎮快捷功能"><span>快捷</span>${claimed?'<i class="quick-alert359" aria-hidden="true"></i>':''}<b aria-hidden="true">${townShortcutsOpen359_?'›':'‹'}</b></button></div>`;
 }
 function toggleTownQuick359_(open=!townShortcutsOpen359_){
  townShortcutsOpen359_=!!open;const root=document.querySelector('#page .town-quick359');if(!root)return;
@@ -10337,7 +10355,7 @@ async function performChaos332_(b,e){
   const raw=Math.floor(atk*hit.rate),dmg=Math.floor((hit.kind==='magic'?raw:physicalDamage(raw,battlePlayerStats().def))*out*enemyDamageMultiplier_(b));
   setBattleVisual(name,`${e.name} 發動${hit.kind==='magic'?'魔法':'物理'}攻擊。`,'enemy');
   playSfx(hit.kind==='magic'?'magic':'physical',{side:'enemy'});bossAttackFx55_(ec,pc,hit.kind,k===113||k===114?'poison':'shadow');await wait(230);
-  const shieldBefore=pveShieldTotal111_('player',b),hpBefore=b.playerHp,actual=await applyIncomingDamage(dmg,name,true);const absorbed=Math.max(0,shieldBefore-pveShieldTotal111_('player',b));chaosShieldDamage332_(absorbed,b);
+  const shieldBefore=pveShieldTotal111_('player',b),hpBefore=b.playerHp,actual=await applyIncomingDamage(dmg,name,true,hit.kind);const absorbed=Math.max(0,shieldBefore-pveShieldTotal111_('player',b));chaosShieldDamage332_(absorbed,b);
   const landed=!b.playerDodged241&&!(b.invincibleTurns>0)&&(actual>0||absorbed>0||hpBefore>b.playerHp);
   if(landed&&b.playerHp>0)for(const st of hit.status)applyBattleStatus_('player',st.id,{duration:st.duration,stacks:st.stacks,meta:{skipNextTick47:true}});
   if(actual>0)floatText(document.getElementById('playerFx'),`-${actual}`,hit.kind==='magic'?'magic':'damage');updateBattleNumbers();await wait(220);
@@ -10821,7 +10839,21 @@ function equipmentParse462_(key){
  if(m=key.match(/^fx_skip_cooldown_random_(\d+)$/))return {type:'skipCooldown462',event:'skip',n:Math.min(99,+m[1])};
  return null;
 }
+function gemParse525_(key){
+ let m;
+ if(m=key.match(/^fx_incoming_crit_minus_(\d+(?:\.\d+)?)$/))return {type:'critResist525',n:+m[1]};
+ if(m=key.match(/^fx_cast_heal_maxhp_(\d+(?:\.\d+)?)_enemy_debuff$/))return {type:'heal',event:'cast',n:+m[1],condition:'enemy_debuff'};
+ if(m=key.match(/^fx_magic_reduce_per_def_(\d+)_percent_(\d+(?:\.\d+)?)_cap_(\d+(?:\.\d+)?)$/))return {type:'magicDef525',step:Math.max(1,+m[1]),n:+m[2],cap:Math.min(90,+m[3])};
+ if(m=key.match(/^fx_dual_attack_per_enemy_burning_(\d+(?:\.\d+)?)$/))return {type:'burningDual525',n:+m[1]};
+ return null;
+}
+function incomingCritChance525_(chance,keys){return Math.max(0,Math.min(100,Number(chance)||0)-fxSum_(keys,'critResist525'))/100;}
+function magicDefenseDamage525_(amount,keys,def){
+ let pct=0;for(const key of keys){const f=fxParse_(key);if(f?.type==='magicDef525')pct+=Math.min(f.cap,Math.floor(Math.max(0,Number(def)||0)/f.step)*f.n);}
+ return Math.max(0,Math.trunc(amount*(100-Math.min(90,pct))/100+1e-8));
+}
 function fxParse_(key){
+ const gem525=gemParse525_(key);if(gem525)return gem525;
  const equipment462=equipmentParse462_(key);if(equipment462)return equipment462;
  const chaos=typeof chaosFxParse332_==='function'?chaosFxParse332_(key):null;if(chaos)return chaos;
  let m;
@@ -10867,13 +10899,14 @@ function fxCondition_(condition,ctx={}){
 }
 function fxMainContext_(maxHp){
  const b=state.currentBattle;if(!b)return {hp:maxHp,maxHp,hasBuff:false,enemyDebuff:false};
- return {hp:b.playerHp,maxHp,hasBuff:emptyMirrorPlayerHasBuff_(),enemyDebuff:enemyHasAnyDebuff_(),enemyHp:b.enemyHp,enemyMaxHp:battleEnemy(b)?.hp||1};
+ return {hp:b.playerHp,maxHp,hasBuff:emptyMirrorPlayerHasBuff_(),enemyDebuff:enemyHasAnyDebuff_(),enemyHp:b.enemyHp,enemyMaxHp:battleEnemy(b)?.hp||1,enemyBurning:Math.max(0,Number(b.enemyBurning)||0)};
 }
-function fxArenaContext_(actor,target){return {hp:actor.hp,maxHp:actor.maxHp,hasBuff:emptyMirrorArenaHasBuff_(actor),enemyHp:target?.hp,enemyMaxHp:target?.maxHp,enemyDebuff:Object.entries(target?.status||{}).some(([id,v])=>v.turns>0&&statusDef_(id)?.category==='debuff')}}
+function fxArenaContext_(actor,target){return {hp:actor.hp,maxHp:actor.maxHp,hasBuff:emptyMirrorArenaHasBuff_(actor),enemyHp:target?.hp,enemyMaxHp:target?.maxHp,enemyBurning:target?.status?.burning?.turns>0?Math.max(0,Number(target.status.burning.stacks)||0):0,enemyDebuff:Object.entries(target?.status||{}).some(([id,v])=>v.turns>0&&statusDef_(id)?.category==='debuff')}}
 function fxStats_(stats,keys,ctx,conditional=false){
  const before={...stats},flat={},pct={};
+ if(conditional){const bonus=fxSum_(keys,'burningDual525')*Math.max(0,Number(ctx?.enemyBurning)||0);pct.patk=bonus;pct.matk=bonus;}
  for(const key of keys){const f=fxParse_(key);if(f?.type!=='stat'||(f.condition!=='always')!==conditional||!fxCondition_(f.condition,ctx))continue;const a=f.mode==='flat'?flat:pct;a[f.stat]=(a[f.stat]||0)+f.n;}
- for(const stat of Object.keys(before))stats[stat]=Math.trunc(((Number(before[stat])||0)+(flat[stat]||0))*Math.max(0,1+(pct[stat]||0)/100));
+ for(const stat of Object.keys(before))stats[stat]=Math.trunc(((Number(before[stat])||0)+(flat[stat]||0))*Math.max(0,1+(pct[stat]||0)/100)+1e-8);
  stats.hp=Math.max(1,stats.hp);stats.crit=Math.max(0,Math.min(100,stats.crit||0));return stats;
 }
 function fxDamage_(amount,kind,keys,ctx){let pct=0;for(const key of keys){const f=fxParse_(key);if(f?.type==='damage'&&(f.kind==='all'||f.kind===kind)&&fxCondition_(f.condition,ctx))pct+=f.n;}return Math.max(0,Math.trunc(amount*Math.max(0,(100+pct)/100)));}
@@ -10958,8 +10991,9 @@ async function fxEvent_(event,actor=null,target=null,extra=[]){
  await chaosFxEvent332_(event,actor,target,extra);
  const keys=[...(arena?fxArenaKeys_(actor):fxMainKeys_()),...extra],hp=arena?actor.hp:b.playerHp;
  if(hp<=0)return 0;let damage=0;
+ const eventContext525=arena?fxArenaContext_(actor,target):fxMainContext_(battlePlayerStats().hp);
  for(const key of keys){
-  const f=fxParse_(key);if(!f||f.event!==event)continue; if((arena?actor.hp:b.playerHp)<=0)break;
+  const f=fxParse_(key);if(!f||f.event!==event||!fxCondition_(f.condition||'always',eventContext525))continue; if((arena?actor.hp:b.playerHp)<=0)break;
   const max=arena?actor.maxHp:battlePlayerStats().hp;
   const reportBefore=effectSnapshot44_(actor);let reportApplied=false;
   if(f.type==='cooldown'&&arena&&f.target==='enemy')reportBefore.cd={...(target?.cooldowns||{})};
@@ -11035,6 +11069,9 @@ function fxExpireArenaBuff_(x,key){
 }
 function fxDescription_(key){
  const f=fxParse_(key);if(!f)return '';
+ if(f.type==='critResist525')return `受到爆擊機率 -${f.n} 個百分點（最低 0%）。`;
+ if(f.type==='magicDef525')return `每滿 ${f.step} 防禦，受到魔法傷害 -${f.n}%（最高 ${f.cap}%）。`;
+ if(f.type==='burningDual525')return `敵人每有 1 層【燃燒】，自身物攻與魔攻 +${f.n}%（隨當前層數變動）。`;
  if(f.type==='critMaxHp462')return `每次造成爆擊傷害時，${f.chance*100}% 機率額外造成敵人最大 HP ${f.n}% 的物理傷害；自身 HP 低於 ${f.threshold*100}% 時，機率提升至 ${f.lowChance*100}%。`;
  if(f.type==='critGrowth462')return `每次造成爆擊傷害，物攻提升 ${f.n}%（本場戰鬥內持續累積，採加算，結束重置）。`;
  if(f.type==='noCooldown462')return `每次施放技能時，${f.chance*100}% 機率該技能不進冷卻。`;
@@ -11050,7 +11087,7 @@ function fxDescription_(key){
  if(f.type==='tick')return `每次自然 CD 倒數額外 ${f.n>=0?'+':''}${f.n} 回合（麻痺時不倒數）`;
  const simple={lifesteal:'主動造成有效傷害的',healing_gain:'恢復量 +',shield_gain:'護盾量 +',reward_gold:'主線通關金幣 +',reward_exp:'主線通關經驗 +'};
  if(simple[f.type])return `${simple[f.type]}${f.n}%${f.type==='lifesteal'?'轉為自身恢復（上限100%）':''}`;
- if(f.type==='heal')return `${event[f.event]}恢復最大 HP ${f.n}%`;
+ if(f.type==='heal')return `${event[f.event]}${f.condition==='enemy_debuff'?'若敵人身上有 Debuff，':''}恢復最大 HP ${f.n}%`;
  if(f.type==='shield')return `${event[f.event]}獲得最大 HP ${f.n}% 護盾，持續 ${f.duration} 回合`;
  if(f.type==='status')return `${event[f.event]}${Math.round(f.chance*100)}% 機率使${f.target==='self'?'自身':'敵人'}獲得【${statusDef_(f.status)?.name||f.status}】${f.status==='block'?'（不隨回合到期，觸發後消耗，最多持有一個）':statusDef_(f.status)?.durationType==='stacks'?`${f.stacks}層`:`${f.duration}回合`}`;
  if(f.type==='cooldown')return `${event[f.event]}${f.target==='self'?'自身':'敵人'}已有 CD 的技能${f.mode==='reduce'?'縮短':'延長'} ${f.n} 回合${f.target==='enemy'?'（敵方 CD 僅競技場有作用）':''}`;
@@ -11215,7 +11252,7 @@ async function triHit117_(b,e,kind,raw,name){
  const magic=kind==='magic',s=battlePlayerStats();
  const dmg=raw<=0?0:magic?Math.max(0,Math.trunc(raw)):physicalDamage(Math.trunc(raw),s.def);
  playSfx(kind);bossAttackFx55_(document.getElementById('enemyCombatant'),document.getElementById('playerCombatant'),kind);await wait(300);
- const before=Math.max(0,b.playerHp),got=await applyIncomingDamage(dmg,name,true);
+ const before=Math.max(0,b.playerHp),got=await applyIncomingDamage(dmg,name,true,kind);
  // applyIncomingDamage may return overkill; cap it to the HP available before this hit.
  const actual=Math.max(0,Math.min(before,Number(got)||0));
  log(`【${name}】${magic?'魔法':'物理'}傷害 ${actual}。`);battleEffectText55_('player',`-${actual}`,magic?'magic':'damage');updateBattleNumbers();await wait(220);return actual;
@@ -11358,7 +11395,7 @@ async function phantomFlushLegacy127_(b=state.currentBattle){
   while((b.phRetaliate122||[]).length){
    const raw=b.phRetaliate122.shift();if(b.playerHp<=0)continue;
    playSfx('magic',{side:'enemy'});bossAttackFx55_(document.getElementById('enemyCombatant'),document.getElementById('playerCombatant'),'magic');
-   const before=b.playerHp,taken=await applyIncomingDamage(raw,'幻影．魔力光盾反擊',false);
+   const before=b.playerHp,taken=await applyIncomingDamage(raw,'幻影．魔力光盾反擊',false,'magic');
    const actual=Math.max(0,Math.min(before,Number(taken)||0));
    battleEffectText55_('player',`-${actual} 光盾反擊`,'magic');log(`【幻影．魔力光盾】擊破反擊 ${raw} 魔法傷害，實際 HP 傷害 ${actual}。`);updateBattleNumbers();
   }
@@ -11414,10 +11451,10 @@ async function performPhantom122_(b,e){
  }
  b.phStep122=step%4+1;updateBattleNumbers();return true;
 }
-async function applyIncomingDamage(dmg,source='攻擊',allowReflect=true){
+async function applyIncomingDamage(dmg,source='攻擊',allowReflect=true,damageKind='damage'){
  const b=state.currentBattle;if(b)b.playerDodged241=false;
  const evade241=b&&allowReflect&&dmg>0&&!(b.invincibleTurns>0)?attackEvasion281_():null;if(evade241){playSfx('evasion323');b.playerDodged241=true;log(`【${evade241.name}】迴避${source}。`);floatText(document.getElementById('playerFx'),'迴避！','buff');return 0;}
- const result=await applyIncomingDamageLegacy122_(dmg,source,allowReflect);
+ const result=await applyIncomingDamageLegacy122_(dmg,source,allowReflect,damageKind);
  await phantomFlush122_(b);return result;
 }
 async function applyDirectDamageToEnemy_(amount,kind='physical',source='玩家攻擊'){
@@ -11513,7 +11550,7 @@ async function gamblerReact141_(b,damage){
   battleEffectText55_('enemy',magic?'偶數！魔法反擊×3':'奇數！物理反擊×1','status');
   for(let i=0;i<hits&&b.playerHp>0&&b.enemyHp>0;i++){
    const s=battlePlayerStats(),raw=magic?Math.max(0,e.matk):physicalDamage(Math.max(0,e.patk),s.def);
-   worldHitFx141_(magic);await wait(180);const taken=await applyIncomingDamage(raw,magic?'偶數魔法反擊':'奇數物理反擊',false);
+   worldHitFx141_(magic);await wait(180);const taken=await applyIncomingDamage(raw,magic?'偶數魔法反擊':'奇數物理反擊',false,magic?'magic':'physical');
    worldHitFx141_(magic,taken);log(`【狂暴賭徒】受到${damage}點${magic?'偶':'奇'}數HP傷害，第${i+1}次反擊造成${taken}點${magic?'魔法':'物理'}傷害。`);
    if(magic&&b.playerHp>0&&(b.invincibleTurns||0)<=0&&Math.random()<.5)applyBattleStatus_('player',['weakness','suppression','stun'][i],{duration:1,meta:{skipNextTick47:true}});
    updateBattleNumbers();
@@ -11523,7 +11560,7 @@ async function gamblerReact141_(b,damage){
 async function treeAttack141_(b,e){
  const magic=b.turn%2===0,s=battlePlayerStats(),damage=magic?Math.max(0,e.matk):physicalDamage(Math.max(0,e.patk),s.def);
  battleEffectText55_('enemy','黑暗根襲','status');worldHitFx141_(magic);await wait(250);
- const taken=await applyIncomingDamage(damage,'黑暗根襲',true);worldHitFx141_(magic,taken);log(`【黑暗根襲】造成${taken}點${magic?'魔法':'物理'}傷害。`);
+ const taken=await applyIncomingDamage(damage,'黑暗根襲',true,magic?'magic':'physical');worldHitFx141_(magic,taken);log(`【黑暗根襲】造成${taken}點${magic?'魔法':'物理'}傷害。`);
  if(b.playerHp>0&&b.enemyHp>0&&(b.invincibleTurns||0)<=0){applyBattleStatus_('player','dark_erosion',{stacks:1});const stacks=Math.max(0,Number(b.statuses?.player?.dark_erosion?.stacks||0)),raw=Math.trunc(e.hp*stacks*.01);triHeal117_(b,e,raw,'暗蝕汲生');}
  updateBattleNumbers();
 }
@@ -11784,7 +11821,7 @@ async function relicEnemyAttack144_(b,e){
  if(choices.length){choices[Math.floor(Math.random()*choices.length)]();applyBattleStatus_('enemy','block',{duration:1});battleEffectText55_('enemy','竊恩！獲得格擋','buff');}
  }
  const magic=['curse','thief','countdown'].includes(id)||['warden','growth','puppet','dragon'].includes(id)&&n%2===0,hits=id==='dragon'?(b.enemyHp<e.hp*.5?2:1):id==='hound'&&b.relicHealedTurn144===n||id==='berserk'&&b.relicEnrage144?2:id==='countdown'&&n%3===0?3:1;
- for(let i=0;i<hits&&b.playerHp>0&&b.enemyHp>0;i++){battleEffectText55_('enemy',`${id==='dragon'?(magic?'熔金吐息':'金牙撕咬'):e.name} ${i+1}/${hits}`,'status');worldHitFx141_(magic);await wait(280);const got=await applyIncomingDamage(magic?matk:physicalDamage(patk,battlePlayerStats().def),e.name,true);worldHitFx141_(magic,got);if(id==='vampire')triHeal117_(b,e,got,'噬血');if(b.playerHp>0&&(b.invincibleTurns||0)<=0){if(id==='curse'){applyBattleStatus_('player','curse',{duration:2,meta:{skipNextTick47:true}});applyBattleStatus_('player','forget',{duration:1,meta:{skipNextTick47:true}});}if(id==='dragon')applyBattleStatus_('player',magic?'burning':'bleed',magic?{stacks:1}:{duration:1,meta:{skipNextTick47:true}});}await wait(180);}
+ for(let i=0;i<hits&&b.playerHp>0&&b.enemyHp>0;i++){battleEffectText55_('enemy',`${id==='dragon'?(magic?'熔金吐息':'金牙撕咬'):e.name} ${i+1}/${hits}`,'status');worldHitFx141_(magic);await wait(280);const got=await applyIncomingDamage(magic?matk:physicalDamage(patk,battlePlayerStats().def),e.name,true,magic?'magic':'physical');worldHitFx141_(magic,got);if(id==='vampire')triHeal117_(b,e,got,'噬血');if(b.playerHp>0&&(b.invincibleTurns||0)<=0){if(id==='curse'){applyBattleStatus_('player','curse',{duration:2,meta:{skipNextTick47:true}});applyBattleStatus_('player','forget',{duration:1,meta:{skipNextTick47:true}});}if(id==='dragon')applyBattleStatus_('player',magic?'burning':'bleed',magic?{stacks:1}:{duration:1,meta:{skipNextTick47:true}});}await wait(180);}
  if(id==='guard'&&n%2===0)applyBattleStatus_('enemy','block',{duration:1});
  if(id==='warden'&&n%3===0)applyBattleStatus_('player','enhancement_lock',{duration:2,meta:{skipNextTick47:true}});
  if(id==='seal'&&n%2===0)applyBattleStatus_('player','seal',{duration:1,meta:{skipNextTick47:true}});return true;
@@ -11816,7 +11853,7 @@ async function orderFlush127_(b=state.currentBattle){
  if(!orderBoss127_(b)||b.orderFlushing127)return;b.orderFlushing127=true;
  try{while((b.orderReturns127||[]).length){const raw=b.orderReturns127.shift();if(b.playerHp<=0)continue;
   bossAttackFx55_(document.getElementById('enemyCombatant'),document.getElementById('playerCombatant'),'magic');
-  const before=b.playerHp,taken=await applyIncomingDamage(raw,'秩序法則・溢出返還',false),actual=Math.min(before,Math.max(0,Number(taken)||0));
+  const before=b.playerHp,taken=await applyIncomingDamage(raw,'秩序法則・溢出返還',false,'magic'),actual=Math.min(before,Math.max(0,Number(taken)||0));
   battleEffectText55_('player',`-${actual} 秩序返還`,'magic');log(`【秩序法則】返還 ${raw} 魔法傷害，玩家實際損失 ${actual} HP。`);updateBattleNumbers();await wait(240);
  }}finally{b.orderFlushing127=false;}
 }
@@ -11938,7 +11975,7 @@ async function performOrion108_(b,e,s,pc,ec){
   if(step===3)atk*=radiance108_(b);
   const dmg=magic?Math.max(0,Math.trunc(atk)):physicalDamage(Math.trunc(atk),battlePlayerStats().def);
   setBattleVisual(name,`${e.name} 發動${magic?'魔法':'物理'}攻擊。`,'enemy');playSfx(magic?'magic':'physical');bossAttackFx55_(ec,pc,magic?'magic':'physical','light111');orionFx111_(step===1?'spear':step===3?'judgment':'radiance','player');await wait(320);
-  const actual=await applyIncomingDamage(dmg,name,true);b.lastEnemyAttackDamage=actual;
+  const actual=await applyIncomingDamage(dmg,name,true,magic?'magic':'physical');b.lastEnemyAttackDamage=actual;
   log(`【${name}】第 ${i+1}/${hits} 擊造成 ${actual} 傷害。`);
   if(actual>0){hitFx(pc);floatText(document.getElementById('playerFx'),`-${actual}`,magic?'magic':'damage');}
   if(b.playerHp>0&&(b.invincibleTurns||0)<=0&&x.statusId&&Math.random()<Math.max(0,Math.min(1,x.chance))){const applied=applyBattleStatus_('player',x.statusId,{duration:x.duration,meta:{skipNextTick47:true}});battleEffectText55_('player',`${statusDef_(x.statusId).name||x.statusId}${applied?` ${x.duration}R`:'：免疫／抵消'}`,applied?'status':'buff');}
@@ -13818,9 +13855,9 @@ function enemyHasAnyDebuff_(){
   return Object.keys(stores?.enemy||{}).some(id=>statusDef_(id).category==='debuff'&&hasBattleStatus('enemy',id));
 }
 function noBuffDamageMultiplier_(keys){
-  let multiplier=1;
-  for(const key of keys||[]){const m=String(key).match(/^no_buff_damage_reduction_(\d+(?:\.\d+)?)$/i);if(m)multiplier*=1-Math.min(100,Math.max(0,Number(m[1])))/100;}
-  return Math.max(0,multiplier);
+  let percent=0;
+  for(const key of keys||[]){const m=String(key).match(/^no_buff_damage_reduction_(\d+(?:\.\d+)?)$/i);if(m)percent+=Math.max(0,Number(m[1]));}
+  return (100-Math.min(90,percent))/100;
 }
 function equippedNoBuffDamageMultiplier_(){
   const keys=[];
@@ -14112,7 +14149,7 @@ function effectDescriptionLegacy163_(effect=''){  if(effect==='first_below_hp_30
     cm=key.match(/^balanced_dual_attack_(\d+(?:\.\d+)?)$/i);if(cm)return `物攻與魔攻差距不超過 20% 時，物攻與魔攻各 +${Number(cm[1])}%`;
     cm=key.match(/^lethal_guard_shield_(\d+(?:\.\d+)?)$/i);if(cm)return `每場首次受到致命傷害時保留 1 HP，並獲得最大 HP ${Number(cm[1])}% 護盾`;
     cm=key.match(/^first_debuff_duration_minus_(\d+)$/i);if(cm)return `每場第一次受到有回合數的 Debuff 時，持續時間 -${Number(cm[1])} 回合`;
-    cm=key.match(/^no_buff_damage_reduction_(\d+(?:\.\d+)?)$/i);if(cm)return `自身若沒有裝備免疫之外的 BUFF 時，受到的傷害 -${Number(cm[1])}%`;
+    cm=key.match(/^no_buff_damage_reduction_(\d+(?:\.\d+)?)$/i);if(cm)return `自身若沒有裝備免疫之外的 BUFF 時，受到的傷害 -${Number(cm[1])}%（多件採加算，合計最高90%）`;
     cm=key.match(/^fullhp_critdamage_(\d+(?:\.\d+)?)$/i);if(cm)return `HP 100% 時，爆擊傷害 +${Number(cm[1])}%`;
     cm=key.match(/^chance_immune_stun_(\d+(?:\.\d+)?)$/i);if(cm)return `每顆獨立 ${Number(cm[1])}% 機率免疫暈眩`;
     cm=key.match(/^turn_regen_maxhp_(\d+(?:\.\d+)?)$/i);if(cm)return `每回合開始恢復最大 HP ${Number(cm[1])}%`;
@@ -15320,7 +15357,7 @@ async function runInventoryActionCore93_(operation,label='裝備操作',options=
     // HTTP 400/401/403/404 indicates a rejected transaction, not an uncertain timeout.
     // A successful but unverified response keeps the pending request for recovery.
     if(err.code!=='REQUEST_RETIRED_RELOAD_REQUIRED'&&!committed&&requestSent&&[400,401,403,404,409,422].includes(err.httpStatus))localStorage.removeItem(key);
-    const errors={INSUFFICIENT_HAMMERS:'傳說之鎚不足。',SOCKET_LIMIT_REACHED:'2 孔裝備不能使用傳說之鎚。',SOCKET_SCHEMA_INVALID:'裝備鑲孔資料異常，操作已停止。',INSUFFICIENT_GOLD:'金幣不足。',SHOP_ENTRY_LOCKED:'此商品尚未解鎖。',SHOP_ENTRY_DISABLED:'此商品已下架，請更新遊戲資料。',SKILL_PREREQUISITE_REQUIRED:'需先擁有前置技能。',SKILL_ALREADY_OWNED:'已擁有此技能。',SKILL_ALREADY_UPGRADED:'已擁有此技能的升級版本。',REMOVE_GEMS_BEFORE_SALE:'請先拆卸裝備上的寶石，再出售裝備。',EQUIPPED_ITEM_CANNOT_SELL:'裝備中物品不能出售。',FAVORITE_ITEM_CANNOT_SELL:'收藏裝備不能出售。'};
+    const errors={INSUFFICIENT_POWDER:'寶石粉末不足。',EXCHANGE_NOT_OPEN:'交換所尚未開放。',EXCHANGE_RECIPE_DISABLED:'此交換項目已下架，請更新企劃資料。',GEM_PROTECTED:'已鎖定或收藏的寶石無法消耗。',GEM_SOCKETED:'請先拆卸寶石。',EXCHANGE_GEM_MISMATCH:'選取的寶石與交換條件不符。',INVALID_GEM_SELECTION:'寶石選取已變動，請重新選擇。',INSUFFICIENT_HAMMERS:'傳說之鎚不足。',SOCKET_LIMIT_REACHED:'2 孔裝備不能使用傳說之鎚。',SOCKET_SCHEMA_INVALID:'裝備鑲孔資料異常，操作已停止。',INSUFFICIENT_GOLD:'金幣不足。',SHOP_ENTRY_LOCKED:'此商品尚未解鎖。',SHOP_ENTRY_DISABLED:'此商品已下架，請更新遊戲資料。',SKILL_PREREQUISITE_REQUIRED:'需先擁有前置技能。',SKILL_ALREADY_OWNED:'已擁有此技能。',SKILL_ALREADY_UPGRADED:'已擁有此技能的升級版本。',REMOVE_GEMS_BEFORE_SALE:'請先拆卸裝備上的寶石，再出售裝備。',EQUIPPED_ITEM_CANNOT_SELL:'裝備中物品不能出售。',FAVORITE_ITEM_CANNOT_SELL:'收藏裝備不能出售。'};
     options.failure345=Object.assign(new Error(errors[err.code]||err.message||String(err)),{code:err.code,httpStatus:err.httpStatus});return false;
   }finally{if(!light345)hideGlobalLoading();endServerMutation_();}
 }
@@ -15525,7 +15562,7 @@ async function openStagePicker(){return openStory349_(false);}
 
 async function openChallengePicker47_(){return openStory349_(true);}
 
-async function openDungeonLobby25_(){if(!requireModeUnlocked258_('dungeon'))return;return withPlanningEntry142_(()=>openDungeonLobbyLocal142_());}
+function openDungeonLobby25_(){return retiredDungeon525_();}
 
 function openStagePickerLocal142_(){
   if(state.maxCleared<10)return;
@@ -17810,6 +17847,7 @@ function gameFilterBag_(list,query){
 document.addEventListener('keydown',e=>{const button=e.target.closest?.('[data-loadout-tab]');if(!button||!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const tabs=[...button.parentElement.children],i=tabs.indexOf(button),next=e.key==='Home'?0:e.key==='End'?2:(i+(e.key==='ArrowRight'?1:2))%3;setGameLoadoutTab_(tabs[next].dataset.loadoutTab);tabs[next].focus()});
 
 function setPage(p,resetEntrance355=false){
+  if(p==='dungeon')p='worldboss';
 
   if(loginRequiredActive_()){
     enforceLoginRequired_();
@@ -17898,8 +17936,8 @@ function modeUnlockFloor258_(mode){
  if(value==null||value==='')return null;
  const n=Number(value);return Number.isSafeInteger(n)&&n>=0?n:null;
 }
-function modeUnlocked258_(mode){const required=modeUnlockFloor258_(mode);return planningReady412_()&&required!=null&&Math.max(0,Number(state.maxCleared)||0)>=required;}
-function modeUnlockMessage258_(mode){const required=modeUnlockFloor258_(mode);if(!planningReady412_()||required==null)return '企劃資料尚未就緒';return required===0?'可由第 1 關開始挑戰':`主線通關第 ${required} 層後解鎖`;}
+function modeUnlocked258_(mode){if(mode==='dungeon')return false;const required=modeUnlockFloor258_(mode);return planningReady412_()&&required!=null&&Math.max(0,Number(state.maxCleared)||0)>=required;}
+function modeUnlockMessage258_(mode){if(mode==='dungeon')return '副本已移至世界 BOSS';const required=modeUnlockFloor258_(mode);if(!planningReady412_()||required==null)return '企劃資料尚未就緒';return required===0?'可由第 1 關開始挑戰':`主線通關第 ${required} 層後解鎖`;}
 function entryLockedAttrs508_(locked,message=''){return 'data-entry-locked508="'+locked+'" aria-disabled="'+locked+'"'+(locked?' disabled title="'+escapeAttr(message)+'"':'');}
 function modeEntryAttrs508_(mode){return entryLockedAttrs508_(!modeUnlocked258_(mode),modeUnlockMessage258_(mode));}
 function requireModeUnlocked258_(mode){if(modeUnlocked258_(mode))return true;toast(modeUnlockMessage258_(mode));return false;}
@@ -17981,7 +18019,7 @@ function dropFrame353_(r){
  const fx=itemBorderProfile_(rarity,0);
  return `data-item-rarity="${fx.rarity}" data-item-flow="${fx.flow}" style="--item-fx-color:${fx.color};--item-fx-base:${fx.base};--item-fx-speed:${fx.speed}s;--item-fx-glow:${fx.glow}px"`;
 }
-const battleTabs349_=[['main','主線'],['worldboss','特殊模式'],['dungeon','副本'],['arena','競技模式']];
+const battleTabs349_=[['main','主線'],['worldboss','特殊模式'],['dungeon','探索'],['arena','競技模式']];
 function battleIcon349_(name){
  const p={lock:'M6 10V7a6 6 0 0 1 12 0v3M5 10h14v12H5zM12 14v4',check:'m4 12 5 5L21 5',back:'m14 4-8 8 8 8',boss:'m3 5 4 5 5-7 5 7 4-5-2 14H5z',story:'m3 5 9 3 9-3v15l-9 3-9-3zM12 8v15',special:'M12 2v20M2 12h20M5 5l14 14M5 19 19 5',dungeon:'M3 21V6h5V3h8v3h5v15M8 21v-9h8v9',arena:'m3 3 18 18M3 21 21 3M3 16l5 5M16 3l5 5'};
  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${(p[name]||p.story).split('M').filter(Boolean).map((x,i)=>`<path d="${i===0&&x.startsWith('m')?x:'M'+x}"/>`).join('')}</svg>`;
@@ -17996,7 +18034,7 @@ function battleModeCards349_(group=mobilePrepareModeTab_){
  const cards={
  main:[{id:'story',title:'主線關卡',note:'10 章・第 1–50 關',status:`已通關 ${Math.min(50,max)} / 50`,art:1,icon:'story',action:'openStory349_(false)'},{id:'challenge',title:'挑戰關卡',note:'第 51 關起・BOSS 挑戰',status:max>=50?`已通關 ${Math.min(total,Math.max(0,max-50))} / ${total}`:'通關第 50 關後開放',art:9,icon:'boss',action:'openStory349_(true)'}],
  worldboss:[{id:'worldboss',title:'世界 BOSS',note:'全服共同討伐',status:'查看討伐狀態與獎勵',art:3,icon:'boss',action:'openWorldBoss_()'},{id:'extreme',title:'極限挑戰',note:'無限試煉・挑戰排行',status:'挑戰你的最高紀錄',art:8,icon:'special',action:'openExtreme130()'}],
- dungeon:[{id:'dungeon',title:'副本關卡',note:'限時討伐・特殊規則',status:'選擇難度與副本',art:5,icon:'dungeon',action:'openDungeonLobby25_()'},{id:'relic',title:'遺物探險',note:'單人探索・隨機事件',status:'深入遺跡或帶走戰利品',art:6,icon:'story',action:'openRelic144_()'}],
+ dungeon:[{id:'relic',title:'遺物探險',note:'單人探索・隨機事件',status:'深入遺跡或帶走戰利品',art:6,icon:'story',action:'openRelic144_()'}],
  arena:[{id:'arena',title:'競技場',note:'玩家幻影・賽季競技',status:'查看配對與防守配置',art:7,icon:'arena',action:'openArena_()'},{id:'mist',title:'迷霧戰境（測試階段）',note:'探索・奪旗・生存競技',status:Number(state.maxCleared||0)>=1?'全新戰境・查看模式':'通關主線第 1 層開放',art:6,icon:'arena',action:'openMist465_()'}]
  };
  return cards[group]||cards.main;
@@ -18234,7 +18272,7 @@ async function goToBattle(targetFloor=null){
  const floor=targetFloor==null?mainStageEntryFloor_():Number(targetFloor);if(floor==null)return goToBattleConfirmed24_(targetFloor);
  return requestReadyRoom24_('main',`第 ${floor} 關`,()=>goToBattleConfirmed24_(floor));
 }
-function startDungeonChallenge_(){if(entryLoading228_('dungeon')||!entryReady228_('dungeon')){syncEntryButtons228_();return;}const b=dungeonBoss_();return requestReadyRoom24_('dungeon',b?.name||'副本挑戰',()=>startDungeonConfirmed24_())}
+function startDungeonChallenge_(){return retiredDungeon525_();}
 
 function startWorldBossChallenge(){if(entryLoading228_('worldboss')||!entryReady228_('worldboss')){syncEntryButtons228_();return;}return requestReadyRoom24_('worldboss',worldBossCache?.boss?.name||'世界 BOSS',()=>startWorldBossConfirmed24_())}
 function arenaStartSession_(source){
@@ -18290,9 +18328,9 @@ function desktopTrading32_(html,kind){
  return root.outerHTML;
 }
 let dungeonStep25_=1;
-function openDungeonLobbyLocal142_(){dungeonStep25_=1;state.page='dungeon';save();render()}
+function openDungeonLobbyLocal142_(){return retiredDungeon525_();}
 function backDungeon25_(){if(dungeonStep25_>1){dungeonStep25_--;render()}else{setPage('combatHub')}}
-const modeNames406_={dungeon:'副本關卡',worldboss:'世界 BOSS',extreme:'極限挑戰',relic:'遺物探險',arena:'幻影競技場'};
+const modeNames406_={worldboss:'世界 BOSS',extreme:'極限挑戰',relic:'遺物探險',arena:'幻影競技場'};
 function returnPortal406_(){
  if(activeBattleNow()||arenaBattle_&&!arenaBattle_.finished||defeatResultSnapshot_)return;
  const last=state.page;
@@ -18638,7 +18676,7 @@ function shopUnlockList264_(cleared){
 }
 function syncUnlockNotices264_(){
  const r=unlockNotice264_(),floor=Number(state.maxCleared)||0;if(floor<=r.floor)return;
- for(const mode of ['worldboss','dungeon','arena'])if(r.floor<modeUnlockFloor258_(mode)&&floor>=modeUnlockFloor258_(mode)&&!r.modes.includes(mode))r.modes.push(mode);
+ for(const mode of ['worldboss','arena'])if(r.floor<modeUnlockFloor258_(mode)&&floor>=modeUnlockFloor258_(mode)&&!r.modes.includes(mode))r.modes.push(mode);
  const previous=shopUnlockList264_(r.floor),current=shopUnlockList264_(floor);for(const [id,meta]of Object.entries(current))if(!previous[id])r.shop[id]=meta;
  r.floor=floor;storeUnlockNotice264_();
 }
@@ -18836,6 +18874,7 @@ function maybeSyncAvatar294_(){
 }
 
 function render(){
+ if(state.page==='dungeon')state.page='worldboss';
  const feedSnapshot408=captureBattleFeed408_();
  hideItem404_();
  const commandGrid363=document.querySelector('.battle-command-grid'),commandSnapshot363=commandGrid363&&commandGrid363.battleOwner363_===pixelCurrentBattle192_()&&pixelCurrentBattle192_()?{grid:commandGrid363,battle:pixelCurrentBattle192_(),page:state.page}:null;
@@ -20147,11 +20186,7 @@ function catalogSourceIndex463_(boot=bootstrapDataCache||dataLoadManager.getPers
   const detail=`${tier.Name||tier.TierID}獎項｜此級距機率 ${pct(tier.Probability)}（非單件機率）${kind==='EQUIPMENT'?`｜${Number(r.Sockets)||0} 洞`:''}${shop?`｜商店解鎖關卡 ${Number(shop.UnlockFloor)||1}`:'｜販售／發放依當期公告'}`;
   for(const id of String(r.ContentIDs||'').split(',').map(x=>x.trim()).filter(Boolean))add(kind,id,'寶盒抽取｜'+(box.Name||box.BoxID),detail,'shop',String(box.BoxID));
  }
- for(const r of rows('DungeonBosses')){
-  const diffs=rows('DungeonDifficulties').filter(x=>x.BossID===r.BossID&&Number(x.DropRate)>0);
-  if(!diffs.length)continue;
-  add('EQUIPMENT',r.RewardEquipmentID,'副本｜'+(r.Name||r.BossID),'','dungeon');
- }
+ for(const r of rows('ExchangeRecipes')){add(r.RewardType,r.RewardID,'交換所',`${r.CostType==='POWDER'?'寶石粉末':gemTemplates[r.CostID]?.name||r.CostID} ×${r.CostQuantity}`,'exchange');}
  for(const r of rows('WorldBossPool')){if(r.Weight!=null&&!(Number(r.Weight)>0))continue;add('GEM',r.RewardGemID,'世界 BOSS｜'+(r.Name||r.BossID),'討伐獎勵寶箱，領取資格與機率依當期設定');add('EQUIPMENT',r.RewardEquipmentID,'世界 BOSS｜'+(r.Name||r.BossID),'討伐獎勵，依當期設定');}
  const relicEnabled=(boot.RelicConfig||[]).find(x=>x.Key==='Enabled');
  for(const r of rows('RelicPools')){
@@ -20179,14 +20214,15 @@ function catalogSourceHtml463_(sources){
 }
 function catalogSourceActions463_(sources){
  const seen=new Set();return '<div class="catalog-actions">'+sources.filter(s=>{const key=s.route==='shop'?'shop':s.route+':'+s.target;if(!s.route||seen.has(key))return false;seen.add(key);return true;}).map(s=>{
-  const label=({shop:'前往商店',relic:'前往遺物探險',dungeon:'進副本大廳'})[s.route]||`前往 ${s.target}F`;
+  const label=({shop:'前往商店',relic:'前往遺物探險',exchange:'前往交換所'})[s.route]||`前往 ${s.target}F`;
   return `<button type="button" onclick="catalogTravel463_(${escapeAttr(JSON.stringify(s.route))},${escapeAttr(JSON.stringify(s.target||''))})">${label}</button>`;
  }).join('')+'</div>';
 }
 async function catalogTravel463_(route,target=''){
- if(!['main','shop','relic','dungeon'].includes(route))return;
+ if(!['main','shop','relic','exchange'].includes(route))return;
  if(loginRequiredActive_()){enforceLoginRequired_();return;}
  if(activeBattleNow()||state.currentBattle&&!state.currentBattle.lost||defeatResultSnapshot_||arenaBattle_&&!arenaBattle_.finished){toast('戰鬥尚未結束，請先確認戰鬥結果。');return;}
+ if(route==='exchange'){closeModal();return openExchange525_();}
  if(route==='main')return catalogGoFloor_(Number(target));
  if(['relic','dungeon'].includes(route)&&!requireModeUnlocked258_(route))return;
  closeModal();prepareTooltipHide_();hideItem404_();
@@ -20808,7 +20844,7 @@ async function advanceExtreme130(){
 async function extremeAttack130(b,e){
  const n=b.extremeCycle130++%3;if(n===2){b.enemyMirrorShieldHp=Math.floor(Math.max(0,b.enemyHp)*b.extremeConfig130.shieldRate);b.enemyMirrorShieldMax=b.enemyMirrorShieldHp;b.enemyMirrorShieldTurns=2;log(`【硬化！】獲得 ${b.enemyMirrorShieldHp} 護盾，持續2個玩家回合。`);battleEffectText55_('enemy','硬化！護盾','buff');return true;}
  const magic=n===0,raw=magic?e.matk:physicalDamage(e.patk,battlePlayerStats().def);battleEffectText55_('enemy',magic?'跳一下！':'再一下！','status');
- await applyIncomingDamage(raw,magic?'跳一下！':'再一下！');
+ await applyIncomingDamage(raw,magic?'跳一下！':'再一下！',true,magic?'magic':'physical');
  if(magic&&b.playerHp>0&&!b.extremeDefeated130)applyBattleStatus_('player','dark_erosion',{stacks:1});
  return true;
 }
@@ -20883,7 +20919,7 @@ function renderPrepareLayout24_(){
   return `<div class="prepare-2x2" data-mobile-active-manage="${mobilePrepareManageTab_}">
     <div class="prepare-mode-area battle-folder-shell">
       <div class="battle-folder-tabs" role="tablist" aria-label="戰鬥模式">
-        ${[['main','⚔ 主線'],['worldboss','🌐 特殊模式'],['dungeon','🏰 副本'],['arena','⚔ 競技模式']].map(([id,label])=>`<button class="battle-folder-tab ${mobilePrepareModeTab_===id?'active':''}" data-mode="${id}" onclick="setMobilePrepareModeTab_('${id}')">${label}</button>`).join('')}
+        ${[['main','⚔ 主線'],['worldboss','🌐 特殊模式'],['dungeon','✦ 探索'],['arena','⚔ 競技模式']].map(([id,label])=>`<button class="battle-folder-tab ${mobilePrepareModeTab_===id?'active':''}" data-mode="${id}" onclick="setMobilePrepareModeTab_('${id}')">${label}</button>`).join('')}
       </div>
       <div class="battle-folder-content" data-active-mode="${mobilePrepareModeTab_}">
         <div class="battle-folder-panel ${mobilePrepareModeTab_==='main'?'active':''}" data-mode="main">
@@ -20891,23 +20927,7 @@ function renderPrepareLayout24_(){
         </div>
 
         <div class="battle-folder-panel competition-stack122 ${mobilePrepareModeTab_==='worldboss'?'active':''}" data-mode="worldboss">
-          <div class="special-mode-card mode-entry-card62">
-            ${modeEntryArt62_('worldboss')}
-            <div class="between"><div><strong>🌐 世界 BOSS</strong><div class="small">${escapeHtml(worldBossCache?.boss?.name||'讀取中…')}｜全服共同討伐</div></div><span class="badge">每日 ${worldBossCache?.attemptsMax??'--'} 次</span></div>
-            <div class="small" style="margin-top:8px">限回合共同討伐，依總傷害計算貢獻排行。</div>
-            <button class="danger mode-enter" onclick="openWorldBoss_()">前往世界 BOSS</button>
-          </div>
-          <div class="special-mode-card trial mode-entry-card62">${extremeArt130()}<div class="between"><strong>◆ 極限挑戰</strong><span class="badge">無限挑戰</span></div><div class="small" style="margin-top:8px">黑暗史萊姆王不斷升階，挑戰死亡前的總傷害紀錄。</div><button class="primary mode-enter" onclick="openExtreme130()">前往極限挑戰</button></div>
-        </div>
-
-        <div class="battle-folder-panel competition-stack122 ${mobilePrepareModeTab_==='dungeon'?'active':''}" data-mode="dungeon">
-          <div class="special-mode-card mode-entry-card62 dungeon-route151">
-            ${modeEntryArt62_('dungeon')}
-            <div class="between"><strong>🏰 副本關卡</strong><span class="badge dungeon-live-badge">OPEN</span></div>
-            <div class="small">挑戰初、中、高難度副本，在回合限制內擊敗強敵，取得限定傳說裝備。</div>
-            <div class="dungeon-entry-preview"><div class="dungeon-preview-node"><b aria-hidden="true">⚔</b><span>限時討伐</span></div><div class="dungeon-preview-node"><b aria-hidden="true">◆</b><span>特殊規則</span></div><div class="dungeon-preview-node"><b aria-hidden="true">★</b><span>傳說掉落</span></div></div>
-            <button class="primary mode-enter" onclick="openDungeonLobby25_()">進入副本大廳</button>
-          </div><div class="special-mode-card mode-entry-card62">${modeEntryArt62_('dungeon')}<div class="between"><strong>✦ 遺物探險</strong><span class="badge">單人・10層</span></div><div class="small" style="margin-top:8px">隨機守衛與詛咒寶箱，選擇撤離或深入寶庫。</div><button class="primary mode-enter" onclick="openRelic144_()">進入遺物探險</button></div>
+          <div class="special-mode-card mode-entry-card62">${modeEntryArt62_('dungeon')}<div class="between"><strong>✦ 遺物探險</strong><span class="badge">單人・10層</span></div><div class="small" style="margin-top:8px">隨機守衛與詛咒寶箱，選擇撤離或深入寶庫。</div><button class="primary mode-enter" onclick="openRelic144_()">進入遺物探險</button></div>
         </div>
 
         <div class="battle-folder-panel competition-stack122 ${mobilePrepareModeTab_==='arena'?'active':''}" data-mode="arena">
@@ -21073,9 +21093,9 @@ function markNewAcquired_(obj){if(obj&&typeof obj==='object')obj.acquiredAt=new 
 function isNewAcquired_(obj){const ts=new Date(obj?.acquiredAt||0).getTime();return Number.isFinite(ts)&&ts>0&&(Date.now()-ts)<NEW_ITEM_BADGE_MS_}
 function newItemBadgeHtml_(obj){return isNewAcquired_(obj)?'<span class="new-item-badge">NEW</span>':''}
 function setInventorySlotFilter_(slot){inventorySlotFilter=slot;render();}
-function setInventoryConsumableSubTab_(tab){inventoryConsumableSubTab_=['battle','enhancement','gift'].includes(tab)?tab:'battle';render();}
+function setInventoryConsumableSubTab_(tab){inventoryConsumableSubTab_=['battle','enhancement','gift','other'].includes(tab)?tab:'battle';render();}
 function setShopConsumableSubTab_(tab){shopConsumableSubTab_=['battle','enhancement','gift'].includes(tab)?tab:'battle';render();}
-function consumableSubTabsHtml_(selected,handler){return `<div class="shop-subtabs consumable-subtabs" role="group" aria-label="消耗品分類">${[['battle','戰鬥'],['enhancement','強化'],['gift','禮盒']].map(([id,label])=>`<button class="shop-subtab-btn ${selected===id?'active':''}" aria-pressed="${selected===id}" onclick="${handler}('${id}')">${label}</button>`).join('')}</div>`;}
+function consumableSubTabsHtml_(selected,handler){return `<div class="shop-subtabs consumable-subtabs" role="group" aria-label="消耗品分類">${[['battle','戰鬥'],['enhancement','強化'],['gift','禮盒'],...(handler==='setInventoryConsumableSubTab_'?[['other','其他']]:[])].map(([id,label])=>`<button class="shop-subtab-btn ${selected===id?'active':''}" aria-pressed="${selected===id}" onclick="${handler}('${id}')">${label}</button>`).join('')}</div>`;}
 function inventoryEnhancementItemsHtml_(){
  const stones=Math.max(0,Number(state.stones)||0),hammer=socketHammerCount_(),misplaced=Math.max(0,Number(state.consumables?.legendaryHammer)||0);
  return `<div class="item-card"><b>${objectArt202_('stonePack10','item')}強化石</b> <span class="item-count-badge">×${stones.toLocaleString()}</span><div class="small">用於裝備強化。使用位置：裝備的管理頁面。</div></div><div class="item-card"><b class="rarity-legendary">${objectArt202_('legendaryHammer','item')}傳說之鎚</b> <span class="item-count-badge">×${hammer.toLocaleString()}</span><div class="small">有機率增加裝備鑲孔。0 → 1 孔：15%；1 → 2 孔：5%；2 孔裝備無法使用。<br>使用位置：裝備的管理頁面。${misplaced>0?`<br>另有 ${misplaced} 個舊序號道具待轉入，轉入後即可使用。`:''}</div></div>`;
@@ -21305,6 +21325,7 @@ async function forgePerform173_(it,sourceId,field){
 }
 
 function inventoryConsumableCards407_(){
+ if(inventoryConsumableSubTab_==='other')return exchangeOtherItems525_();
   const ids=viewMode_==='desktop'?Object.keys(state.consumables||{}).filter(id=>skillTemplates[id]?.type==='item'):['redPotion','eyeDrops','sacrificeGoat','poisonItem'];
   const consumables=ids.filter(id=>(state.consumables[id]||0)>0).map(id=>{
     const s=skillTemplates[id];
@@ -21340,7 +21361,7 @@ function renderInventory(){
       <div class="inventory-main-tabs">${[['equipment','裝備'],['consumable','消耗品'],['gem','寶石']].map(([id,n])=>`<button class="${inventoryMainTab_===id?'active':''}" onclick="setInventoryMainTab_('${id}')">${n}</button>`).join('')}</div>
       ${inventoryMainTab_==='equipment'?`${inventorySlotTabs_()}<div class="bag-list">${items||'<div class="empty">此分類沒有裝備</div>'}</div>`:''}
       ${inventoryMainTab_==='consumable'?`${consumableSubTabsHtml_(inventoryConsumableSubTab_,'setInventoryConsumableSubTab_')}<div class="bag-list">${inventoryConsumableCards407_()}</div>`:''}
-      ${inventoryMainTab_==='gem'?`<div class="bag-list">${gems||'<div class="empty">尚未取得寶石</div>'}</div>`:''}
+      ${inventoryMainTab_==='gem'?`<button onclick="openExchange525_('dismantle')">分解寶石</button><div class="bag-list">${gems||'<div class="empty">尚未取得寶石</div>'}</div>`:''}
     </div>
   </div>`;
 }
@@ -21490,7 +21511,8 @@ function renderDungeonLegacy25_(){
   <aside class="dungeon-reward-card"><div class="reward-glow"></div><div class="reward-kicker">LEGENDARY DROP</div><div class="reward-stars">✦ ✦ ✦</div><div class="reward-icon">${objectArt202_(boss.rewardId,'equipment')||escapeHtml(String(reward?.iconSymbol||reward?.IconSymbol||'◇'))}</div><h2>${escapeHtml(reward?.name||boss.rewardId)}</h2><div class="reward-rarity">傳說限定裝備</div><div class="reward-stats">${escapeHtml(dungeonRewardDesc_(boss.rewardId))}</div><div class="reward-rate"><span>本難度掉落率</span><b>${(diff.dropRate*100).toFixed(0)}%</b></div><div class="socket-rate"><span>0洞 95%</span><span>1洞 4%</span><span>2洞 1%</span></div><button class="dungeon-challenge-btn" onclick="startDungeonChallenge_()">⚔ 挑戰${DUNGEON_DIFF_LABEL[dungeonUi.difficulty]}副本</button></aside>
   </div></div>`;
 }
-function startDungeonLocal78_(){
+function startDungeonLocal78_(){return retiredDungeon525_();}
+function legacyDungeonLocal78_(){
  const boss=dungeonBoss_(),d=dungeonDiff_();if(!boss||!d)return;const av=dungeonAvailability_(boss);if(!av.open){toast(av.status==='upcoming'?'此副本尚未開放。':'此副本活動已結束。');render();return;}
  const s=totalStats();state.currentHp=s.hp;
  state.currentBattle={floor:0,training:false,enemyKey:`dungeon_${boss.id}`,enemyData:{name:boss.name,hp:d.hp,patk:d.patk,matk:d.matk,def:d.def,boss:true,skill:boss.skill,scaleMultiplier:1},dungeonBattle:true,dungeonBossId:boss.id,dungeonDifficulty:dungeonUi.difficulty,dungeonSpecial:boss.special,dungeonCyberSkills:(String(boss.skill||'').includes('防火牆')&&String(boss.skill||'').includes('防毒軟體')&&String(boss.skill||'').includes('木馬程式')),dungeonTurnLimit:d.turnLimit,dungeonTurnsLeft:d.turnLimit,dungeonExpMin:d.expMin,dungeonExpMax:d.expMax,dungeonDropRate:d.dropRate,dungeonRewardId:boss.rewardId,twilightEnraged:false,twilightBasePatk:d.patk,twilightBaseMatk:d.matk,playerHp:s.hp,enemyHp:d.hp,turn:1,poison:0,burning:0,enemyBurning:0,enemyPoison:0,enemyPatkDownTurns:0,enemyPatkDownRate:0,healBlockTurns:0,stunTurns:0,invincibleTurns:0,statuses:{player:{},enemy:{}},magicShield:{hp:0,max:0,turns:0,breakMatk:0},enemyBonusPatk:0,enemyMirrorShieldHp:0,enemyMirrorShieldMax:0,enemyMirrorShieldTurns:0,playerTurnDirectDamage:0,firstDebuffDurationReduced:false,lethalGuardUsed:false,gutsUsedThisTurn:false,phasePatkMult:1,phaseMatkMult:1,phaseDefMult:1,activePhase:'',behaviorTriggered:{},revivedOnce:false,cooldowns:{},won:false,lost:false};
@@ -21673,7 +21695,7 @@ async function openBattle78_(selection,localStart,seriesGuard391=null){
    return false;}finally{battleStartBusy78_=false;hideGlobalLoading();}
 }
 async function startBattle(seriesGuard391=null){if(seriesGuard391&&!battleSeriesLive391_(seriesGuard391))return;if(cloudMeta.authProvider!=='supabase')return startBattleLocal78_();return openBattle78_({mode:'main',floor:Number(state.pendingBattleFloor||state.floor),training:!!state.pendingBattleTraining},startBattleLocal78_,seriesGuard391);}
-async function startDungeonConfirmed24_(seriesGuard391=null){if(seriesGuard391&&!battleSeriesLive391_(seriesGuard391))return;if(cloudMeta.authProvider!=='supabase')return startDungeonLocal78_();const boss=dungeonBoss_();if(!boss)return;return openBattle78_({mode:'dungeon',bossId:boss.id,difficulty:dungeonUi.difficulty},startDungeonLocal78_,seriesGuard391);}
+function startDungeonConfirmed24_(){return retiredDungeon525_();}
 async function retryConsumable79_(){
  if(serverMutationLock_&&serverMutationLabel_==='帳號手動存檔')return false;
  const f=consumeFlight79_;if(!f)return checkRecovery79_();if(f.sending)return f.sending;
@@ -22559,7 +22581,7 @@ async function applyDirectDamageToEnemyLegacy122_(amount,kind='physical',source=
   const reflectRate=b.worldBoss&&String(b.worldBossSkillKey)==='ancient_xuanwu'?.35:enemyReflectRate_(b);
   if(actual>0&&reflectRate>0){
     const reflected=Math.max(1,Math.trunc(actual*reflectRate));
-    const taken=await applyIncomingDamage(reflected,`${source}反傷`,false);
+    const taken=await applyIncomingDamage(reflected,`${source}反傷`,false,'magic');
     if(taken>0){reflectAttackFx56_(document.getElementById('enemyCombatant'),document.getElementById('playerCombatant'));floatText(document.getElementById('playerFx'),`-${taken} 反傷`,'magic');log(`【魔力反射】反射本次實際傷害 ${actual} × ${Math.round(reflectRate*100)}% = ${taken} 魔法傷害。`);}
   }
   return actual;
@@ -22715,7 +22737,7 @@ function zeroParadoxArena395_(target,before){
   return true;
 }
 
-async function applyIncomingDamageLegacy122_(dmg,source='攻擊',allowReflect=true){
+async function applyIncomingDamageLegacy122_(dmg,source='攻擊',allowReflect=true,damageKind='damage'){
   const b=state.currentBattle,e=battleEnemy(b);
   if((b.invincibleTurns||0)>0){
     log(`【無敵】免疫了 ${source} 的 ${dmg} 傷害。`);
@@ -22724,6 +22746,7 @@ async function applyIncomingDamageLegacy122_(dmg,source='攻擊',allowReflect=tr
   }
 
   if(hasBattleStatus('player','brand'))dmg=Math.trunc(dmg*Number(statusDef_('brand').value??1.5));
+  if(damageKind==='magic')dmg=magicDefenseDamage525_(dmg,fxMainKeys_(),battlePlayerStats().def);
   const hpBefore=Math.max(0,b.playerHp);
   let remaining=fxReduce_(Math.max(0,dmg),fxMainKeys_(),fxMainContext_(battlePlayerStats().hp));
   effectModifierReport44_(fxMainKeys_(),'reduce',null,Math.max(0,dmg),remaining,fxMainContext_(battlePlayerStats().hp));
@@ -23747,7 +23770,7 @@ async function performMirrorDamageAttack_(x,b,e,s,pc,ec){
   if(recorded<=0)return false;
   const dmg=Math.max(1,Math.trunc(recorded*Math.max(0,Number(x.param1||1))));
   setBattleVisual('傷害倒影',`映照玩家上一回合主動造成的 ${recorded} 傷害 × ${Math.round(Number(x.param1||1)*100)}% = <strong>${dmg}</strong> 魔法傷害。`,'enemy');
-  playSfx('magic',{side:'enemy'});drawRay(ec,pc,'enemy');await wait(400);const actual=await applyIncomingDamage(dmg,`${e.name}傷害倒影`,true);
+  playSfx('magic',{side:'enemy'});drawRay(ec,pc,'enemy');await wait(400);const actual=await applyIncomingDamage(dmg,`${e.name}傷害倒影`,true,'magic');
   if(actual>0){hitFx(pc);floatText(document.getElementById('playerFx'),`-${actual} 倒影`,'magic');}log(`【傷害倒影】造成 ${actual} 魔法傷害。`);await wait(450);return true;
 }
 
@@ -23816,7 +23839,7 @@ async function performWindAttack69_(x,b,e,s,pc,ec){
  for(let hit=1;hit<=hits&&b.playerHp>0&&b.enemyHp>0;hit++){
   const stats=battleEnemyStats_(),raw=magic?stats.matk:stats.patk,dmg=Math.max(1,Math.trunc((magic?raw:physicalDamage(raw,battlePlayerStats().def))*enemyDamageMultiplier_(b)));
   setBattleVisual(`${title}・第 ${hit}/${hits} 擊`,`${magic?'魔攻':'物攻'}×100%，${magic?'魔法':'物理'}傷害；異常持續${duration}回合。`,'enemy');playSfx(magic?'magic':'physical');bossAttackFx55_(ec,pc,magic?'magic':'physical','wind');await wait(250);
-  const actual=await applyIncomingDamage(dmg,title,true);b.lastEnemyAttackDamage=actual;
+  const actual=await applyIncomingDamage(dmg,title,true,magic?'magic':'physical');b.lastEnemyAttackDamage=actual;
   if(actual>0){hitFx(pc);floatText(document.getElementById('playerFx'),`-${actual}`,magic?'magic':'damage');}
   log(`【${title}】第${hit}/${hits}擊造成${actual}${magic?'魔法':'物理'}傷害。`);
   if(b.playerHp>0&&b.enemyHp>0&&(b.invincibleTurns||0)<=0){for(const id of magic?['armor_break','paralysis']:[x.statusId])if(Math.random()<x.chance){const ok=applyBattleStatus_('player',id,{duration,meta:{skipNextTick47:true}});log(`【${title}】【${statusDef_(id).name}】${duration}回合${ok?'':'，被免疫或抵消'}。`);if(ok)battleEffectText55_('player',`${statusDef_(id).name} ${duration}R`,'status');}}
@@ -23858,11 +23881,11 @@ async function performShadowAttack77_(x,b,e,s,pc,ec){
  if(execute)shadowCritAdd77_(b,10);
  const stats=battleEnemyStats_(),layers=Math.max(0,Number(genericStatus_('player','dark_erosion')?.stacks)||0),missing=Math.max(0,battlePlayerStats().hp-Math.max(0,b.playerHp));
  const raw=finale?stats.matk*layers:magic?stats.matk:execute?stats.patk*2+missing:stats.patk;
- const crit=!magic&&Math.random()<Math.min(100,b.shadowCrit77||0)/100;
+ const crit=!magic&&Math.random()<incomingCritChance525_(b.shadowCrit77||0,fxMainKeys_());
  const base=raw>0?(magic?raw:physicalDamage(raw,battlePlayerStats().def)):0;
  const dmg=Math.max(0,Math.trunc(base*enemyDamageMultiplier_(b)*(crit?2:1)));
  setBattleVisual(title,`${magic?'魔法':'物理'}傷害 ${dmg}${crit?'（爆擊×2）':''}${finale?`；暗蝕${layers}層，消耗${Math.ceil(layers/2)}層`:''}。`,'enemy');playSfx(crit?'crit':magic?'magic':'physical');bossAttackFx55_(ec,pc,magic?'magic':'physical','shadow');await wait(300);
- const actual=await applyIncomingDamage(dmg,title,true);b.lastEnemyAttackDamage=actual;
+ const actual=await applyIncomingDamage(dmg,title,true,magic?'magic':'physical');b.lastEnemyAttackDamage=actual;
  if(actual>0){hitFx(pc);floatText(document.getElementById('playerFx'),`-${actual}${crit?' 爆擊!':''}`,magic?'magic':'damage');}
  log(`【${title}】造成${actual}${magic?'魔法':'物理'}傷害${crit?'（爆擊）':''}。`);
  if(b.playerHp>0&&b.enemyHp>0&&(b.invincibleTurns||0)<=0){
@@ -23963,7 +23986,7 @@ async function performRockCycleAttack_(x,b,e,s,pc,ec){
    setBattleVisual(`${title}・第 ${hit}/${hits} 擊`,`${crash&&hit===1?'防禦':magic?'魔攻':'物攻'} ${Math.trunc(atk)} × ${Math.round(mult*100)}%，本擊預計 ${dmg} ${magic?'魔法':'物理'}傷害。`,'enemy');playSfx(kind);bossAttackFx55_(ec,pc,kind,'rock');
    if(quake){const stage=document.getElementById('battleStage');stage?.classList.remove('boss-quake55');if(stage){void stage.offsetWidth;stage.classList.add('boss-quake55');setTimeout(()=>stage.classList.remove('boss-quake55'),battleDelay(500));}}
    await wait(250);
-   const actual=await applyIncomingDamage(dmg,title,true);b.lastEnemyAttackDamage=actual;
+   const actual=await applyIncomingDamage(dmg,title,true,magic?'magic':'physical');b.lastEnemyAttackDamage=actual;
    log(`【${title}】第 ${hit}/${hits} 擊：${crash&&hit===1?'防禦':'攻擊'} × ${Math.round(mult*100)}%，造成 ${actual} ${magic?'魔法':'物理'}傷害。`);
    if(actual>0){hitFx(pc);floatText(document.getElementById('playerFx'),`-${actual}`,magic?'magic':'damage');}
    if(b.playerHp>0&&(b.invincibleTurns||0)<=0){
@@ -24038,7 +24061,7 @@ async function performFireCycleAttack_(x,b,e,s,pc,ec){
    const dmg=Math.max(1,Math.trunc((magic?atk:physicalDamage(Math.trunc(atk),battlePlayerStats().def))*enemyDamageMultiplier_(b)*mult));
    setBattleVisual(`${title}・第 ${hit}/${hits} 擊`,`${e.name} 發動${magic?'魔法':'物理'}攻擊。`,'enemy');
    playSfx(magic?'magic':'physical');bossAttackFx55_(ec,pc,magic?'magic':'physical','fire');await wait(320);
-   const actual=await applyIncomingDamage(dmg,title,true);b.lastEnemyAttackDamage=actual;
+   const actual=await applyIncomingDamage(dmg,title,true,magic?'magic':'physical');b.lastEnemyAttackDamage=actual;
    log(`【${title}】第 ${hit}/${hits} 擊造成 ${actual} ${magic?'魔法':'物理'}傷害。`);
    if(actual>0){hitFx(pc);floatText(document.getElementById('playerFx'),`-${actual}`,magic?'magic':'damage');}
    if(b.playerHp>0&&(b.invincibleTurns||0)<=0){
@@ -24085,7 +24108,7 @@ async function performCycleAttack47_(x,b,e,s,pc,ec){
   if(!magic&&b.enemyPatkDownTurns>0)atk*=1-(b.enemyPatkDownRate||0);atk=questStatusAtk368_(atk,magic?'matk':'patk',b);
   const dmg=Math.max(1,Math.trunc((magic?atk:physicalDamage(Math.trunc(atk),battlePlayerStats().def))*out*Math.max(0,x.param1||1)));
   setBattleVisual(x.message||'BOSS 攻擊',`${e.name} 發動${magic?'魔法':'物理'}攻擊。`,'enemy');playSfx(kind);drawRay(ec,pc,'enemy');await wait(320);
-  const actual=await applyIncomingDamage(dmg,`${e.name}${magic?'魔法':'物理'}攻擊`,true);b.lastEnemyAttackDamage=actual;
+  const actual=await applyIncomingDamage(dmg,`${e.name}${magic?'魔法':'物理'}攻擊`,true,magic?'magic':'physical');b.lastEnemyAttackDamage=actual;
   log(`${e.name} ${magic?'魔法':'物理'}攻擊造成 ${actual} 傷害。`);if(actual>0){hitFx(pc);floatText(document.getElementById('playerFx'),`-${actual}`,magic?'magic':'damage')}
   if(b.playerHp>0&&(b.invincibleTurns||0)<=0&&x.statusId&&Math.random()<x.chance){
    const ok=applyBattleStatus_('player',x.statusId,{duration:x.duration||1,stacks:1,meta:{skipNextTick47:true}});
@@ -24135,7 +24158,7 @@ async function performConfiguredEnemyAttack_(b,e,s,pc,ec){
     drawRay(ec,pc,'enemy');
     await wait(320);
 
-    const actual=await applyIncomingDamage(dmg,`${e.name}第${hit}擊`,true);
+    const actual=await applyIncomingDamage(dmg,`${e.name}第${hit}擊`,true,useMagic?'magic':'physical');
     if(actual>0){
       hitFx(pc);
       floatText(document.getElementById('playerFx'),`-${actual}`,'damage');
@@ -24314,9 +24337,9 @@ async function enemyTurnVisualLegacy130(){
        log(`【審判增幅】${e.name} 物攻 / 魔攻再提升基礎值 5%（目前物攻 ${patkNow} / 魔攻 ${matkNow}）。`);
        await wait(420);
      }
-     setBattleVisual('光之審判',`${e.name} 第 ${b.turn} 回合，${magic?'魔法':'物理'}攻擊強度已提升 ${Math.max(0,b.turn-1)*5}%，造成 <strong>${dmg}</strong> 傷害。`,'enemy');playSfx(magic?'magic':'physical');drawRay(ec,pc,'enemy');await wait(300);actual=await applyIncomingDamage(dmg,'光之審判',true);if(actual>0){hitFx(pc);floatText(document.getElementById('playerFx'),`-${actual}`,'damage');}log(`${e.name} 造成 ${actual} ${magic?'魔法':'物理'}傷害。`);await wait(350);usedConfiguredAttack=true;
+     setBattleVisual('光之審判',`${e.name} 第 ${b.turn} 回合，${magic?'魔法':'物理'}攻擊強度已提升 ${Math.max(0,b.turn-1)*5}%，造成 <strong>${dmg}</strong> 傷害。`,'enemy');playSfx(magic?'magic':'physical');drawRay(ec,pc,'enemy');await wait(300);actual=await applyIncomingDamage(dmg,'光之審判',true,magic?'magic':'physical');if(actual>0){hitFx(pc);floatText(document.getElementById('playerFx'),`-${actual}`,'damage');}log(`${e.name} 造成 ${actual} ${magic?'魔法':'物理'}傷害。`);await wait(350);usedConfiguredAttack=true;
    }else if(b.dungeonBossId==='darkWitch'){
-     const hits=1+Math.floor(Math.max(0,b.turn-1)/3);let total=0;for(let i=0;i<hits&&b.playerHp>0;i++){const dmg=Math.max(1,Math.trunc(questStatusAtk368_(e.matk||e.patk,e.matk?'matk':'patk',b)));setBattleVisual('魔巫連擊',`${e.name} 發動第 ${i+1}/${hits} 擊，造成 <strong>${dmg}</strong> 魔法傷害。`,'enemy');playSfx('magic',{side:'enemy'});drawRay(ec,pc,'enemy');await wait(180);const a=await applyIncomingDamage(dmg,'暗之魔巫攻擊',true);total+=a;darkWitchStatus285_(b);if(a>0){hitFx(pc);floatText(document.getElementById('playerFx'),`-${a}`,'damage');}await wait(180);}actual=total;log(`${e.name} 發動 ${hits} 連擊，共造成 ${total} 傷害。`);if(b.playerHp>0){const heal=Math.max(1,Math.trunc(e.hp*.02));const before=b.enemyHp;b.enemyHp=Math.min(e.hp,b.enemyHp+heal);const got=b.enemyHp-before;if(got>0){updateBattleNumbers();setBattleVisual('黑暗再生',`${e.name} 回復最大 HP 的 <strong>2%</strong>，恢復 <strong>${got} HP</strong>。`,'enemy');playSfx('heal');healFx(ec);floatText(document.getElementById('enemyFx'),`+${got} HP`,'heal');log(`【黑暗再生】${e.name} 恢復最大 HP 2%（${got} HP）。`);await wait(500);}}usedConfiguredAttack=true;
+     const hits=1+Math.floor(Math.max(0,b.turn-1)/3);let total=0;for(let i=0;i<hits&&b.playerHp>0;i++){const dmg=Math.max(1,Math.trunc(questStatusAtk368_(e.matk||e.patk,e.matk?'matk':'patk',b)));setBattleVisual('魔巫連擊',`${e.name} 發動第 ${i+1}/${hits} 擊，造成 <strong>${dmg}</strong> 魔法傷害。`,'enemy');playSfx('magic',{side:'enemy'});drawRay(ec,pc,'enemy');await wait(180);const a=await applyIncomingDamage(dmg,'暗之魔巫攻擊',true,'magic');total+=a;darkWitchStatus285_(b);if(a>0){hitFx(pc);floatText(document.getElementById('playerFx'),`-${a}`,'damage');}await wait(180);}actual=total;log(`${e.name} 發動 ${hits} 連擊，共造成 ${total} 傷害。`);if(b.playerHp>0){const heal=Math.max(1,Math.trunc(e.hp*.02));const before=b.enemyHp;b.enemyHp=Math.min(e.hp,b.enemyHp+heal);const got=b.enemyHp-before;if(got>0){updateBattleNumbers();setBattleVisual('黑暗再生',`${e.name} 回復最大 HP 的 <strong>2%</strong>，恢復 <strong>${got} HP</strong>。`,'enemy');playSfx('heal');healFx(ec);floatText(document.getElementById('enemyFx'),`+${got} HP`,'heal');log(`【黑暗再生】${e.name} 恢復最大 HP 2%（${got} HP）。`);await wait(500);}}usedConfiguredAttack=true;
    }else if(b.dungeonBossId==='twilightDragon'){
      if(!b.twilightEnraged && b.enemyHp<=e.hp*.5){
        b.twilightEnraged=true;
@@ -24349,7 +24372,7 @@ async function enemyTurnVisualLegacy130(){
        showCyberSkillFx_('twilightburst','暮光爆炎',`${stacks} 層燃燒・倍率 ×${mult.toFixed(2)}・預計傷害 ${burst}`);
        setBattleVisual('暮光爆炎',`${e.name} 引爆暮光龍焰：MATK ${e.matk} × ${mult.toFixed(2)}（基礎 1.50 × 燃燒增幅），造成 <strong>${burst}</strong> 魔法傷害。`,'enemy');
        playSfx('magic',{side:'enemy'});drawRay(ec,pc,'enemy');await wait(420);
-       const burstActual=await applyIncomingDamage(burst,'暮光爆炎',true);
+       const burstActual=await applyIncomingDamage(burst,'暮光爆炎',true,'magic');
        actual+=burstActual;
        if(burstActual>0){hitFx(pc);floatText(document.getElementById('playerFx'),`-${burstActual} 爆炎`,'damage');}
        log(`【暮光爆炎】燃燒 ${stacks} 層，造成 ${burstActual} 魔法傷害。`);
@@ -24362,11 +24385,13 @@ async function enemyTurnVisualLegacy130(){
      const dmg=Math.max(1,Math.trunc(base*mult));
      setBattleVisual('系統攻擊',`${e.name} 發動系統攻擊${mult>1?`，防火牆增幅 <strong>${Math.round((mult-1)*100)}%</strong>`:''}，造成 <strong>${dmg}</strong> 魔法傷害。`,'enemy');
      playSfx('magic',{side:'enemy'});drawRay(ec,pc,'enemy');await wait(300);
-     actual=await applyIncomingDamage(dmg,'系統攻擊',true);
+     actual=await applyIncomingDamage(dmg,'系統攻擊',true,'magic');
      if(actual>0){hitFx(pc);floatText(document.getElementById('playerFx'),`-${actual}`,'damage');}
      log(`${e.name} 的系統攻擊造成 ${actual} 魔法傷害。`);
      await wait(350);usedConfiguredAttack=true;
    }
+ }else if(!gotoEnemyTurnEnd_ && b.worldBoss && b.worldBossSkillKey==='world_raid525'){
+   actual=await performWorldRaid525_(b,e,s,pc,ec);usedConfiguredAttack=true;
  }else if(!gotoEnemyTurnEnd_ && b.worldBoss){
    const key=String(b.worldBossSkillKey||'berserk_giant'),params=b.worldBossSkillParams||{};
    if(key==='isekai_great_spirit'){
@@ -24383,7 +24408,7 @@ async function enemyTurnVisualLegacy130(){
      if(b.playerHp>0){
        setBattleVisual(`${e.name}雙重猛擊`,`第二擊｜魔攻 ${matk}，造成 <strong>${matk}</strong> 魔法傷害。`,'enemy');
        playSfx('magic',{side:'enemy'});drawRay(ec,pc,'enemy');await wait(260);
-       const mTaken=await applyIncomingDamage(matk,`${e.name}魔法攻擊`,true);actual+=mTaken;
+       const mTaken=await applyIncomingDamage(matk,`${e.name}魔法攻擊`,true,'magic');actual+=mTaken;
        if(mTaken>0){hitFx(pc);floatText(document.getElementById('playerFx'),`-${mTaken} 魔法`,'magic');log(`【狂暴雙擊】${e.name} 造成 ${mTaken} 魔法傷害。`);}
      }
      await wait(220);
@@ -24393,10 +24418,10 @@ async function enemyTurnVisualLegacy130(){
    for(let hit=1;hit<=hits && b.playerHp>0;hit++){
      const magic=(b.turn%2===0),atk=Math.trunc(questStatusAtk368_(magic?e.matk:e.patk,magic?'matk':'patk',b));
      let dmg=magic?Math.max(1,atk):physicalDamage(atk,s.def),crit=false;
-     if(key==='undead_dark_knight'&&Math.random()<.30){crit=true;const cd=(Number(b.enemyHp)<=Number(e.hp)*.5)?2.5:2.0;dmg=Math.max(1,Math.trunc(dmg*cd));}
+     if(key==='undead_dark_knight'&&Math.random()<incomingCritChance525_(30,fxMainKeys_())){crit=true;const cd=(Number(b.enemyHp)<=Number(e.hp)*.5)?2.5:2.0;dmg=Math.max(1,Math.trunc(dmg*cd));}
      setBattleVisual(`${e.name}攻擊`,`${hits>1?`第 ${hit}/${hits} 擊｜`:''}${magic?'魔法':'物理'}傷害 <strong>${dmg}</strong>${crit?'（暴擊）':''}。`,'enemy');
      playSfx(crit?'crit':(magic?'magic':'physical'));drawRay(ec,pc,'enemy');await wait(280);
-     actual=await applyIncomingDamage(dmg,`${e.name}攻擊`,true);
+     actual=await applyIncomingDamage(dmg,`${e.name}攻擊`,true,magic?'magic':'physical');
      if(actual>0){hitFx(pc);floatText(document.getElementById('playerFx'),`-${actual}${crit?' 暴擊!':''}`,'damage');log(`${e.name} 第 ${hit} 擊造成 ${actual} ${magic?'魔法':'物理'}傷害${crit?'（暴擊）':''}。`);}
      if((b.invincibleTurns||0)<=0){
        if(key==='poison_dragon'&&applyBattleStatus_('player','poison',{stacks:1})){floatText(document.getElementById('playerFx'),'中毒 +1','status');log('【劇毒龍息】中毒 +1 層。');}
@@ -24426,7 +24451,7 @@ async function enemyTurnVisualLegacy130(){
    const dmg=phaseMatk>0?Math.max(1,Math.trunc(phaseMatk*outMult)):Math.max(1,Math.trunc(physicalDamage(atk,s.def)*outMult));
    setBattleVisual('敵人攻擊',phaseMatk>0?`${e.name} 魔攻 ${phaseMatk}，造成 <strong>${dmg}</strong> 魔法傷害。`:`${e.name} 物攻 ${atk} − 玩家防禦 ${s.def} = <strong>${dmg}</strong> 物理傷害。`,'enemy');
    playSfx(e.matk>0?'magic':'physical');drawRay(ec,pc,'enemy');await wait(400);
-   actual=await applyIncomingDamage(dmg,`${e.name}攻擊`,true);
+   actual=await applyIncomingDamage(dmg,`${e.name}攻擊`,true,phaseMatk>0?'magic':'physical');
    if(actual>0){hitFx(pc);floatText(document.getElementById('playerFx'),`-${actual}`,'damage');log(`${e.name} 攻擊造成 ${actual} ${phaseMatk>0?'魔法':'物理'}傷害。`);}
    await wait(500);
  }
@@ -24436,6 +24461,7 @@ async function enemyTurnVisualLegacy130(){
  // 先結算上一輪既有的回合型異常，再讓本回合敵人附加新的異常。
  // 這樣 Duration=1 才會真正影響玩家下一個行動，不會剛附加就被同回合扣掉。
  tickGenericPlayerStatuses_('debuff');
+ flushWorldRaidStatuses525_(b);
 
  if((b.invincibleTurns||0)<=0){
    if(dungeonCyberSkillBoss_(b)&&!gotoEnemyTurnEnd_){
@@ -26770,8 +26796,9 @@ function arenaResult59_(b){
  if(b.attacker.hp<=0)return 'DEFENDER_WIN';
  const ar=b.attacker.hp/b.attacker.maxHp,dr=b.defender.hp/b.defender.maxHp;return Math.abs(ar-dr)<=1e-9?'DRAW':ar>dr?'ATTACKER_WIN':'DEFENDER_WIN';
 }
-function arenaTakeDamage_(target,amount,kind='damage',source=null){
+function arenaTakeDamage_(target,amount,kind='damage',source=null,damageKind='damage'){
  if(!target||target.hp<=0)return 0;
+ if(damageKind==='magic'||kind==='shieldReflect'){arenaRefreshConditionalStats_(target);const def=Number(target.stats.def||0)*(target.status?.armor_break?.turns>0?Number(statusDef_('armor_break').value??.2):1);amount=magicDefenseDamage525_(amount,fxArenaKeys_(target),def);}
  let dmg=fxReduce_(Math.max(0,Math.trunc(Number(amount)||0)),fxArenaKeys_(target),fxArenaContext_(target,source));
  if(target.status.invincible?.turns>0){arenaLog_(`${target.name} 的【無敵】免疫 ${dmg} 傷害。`);arenaVisual_(target,source||target,'buff','無敵');return 0}
  effectModifierReport44_(fxArenaKeys_(target),'reduce',target,Math.max(0,Math.trunc(Number(amount)||0)),dmg,fxArenaContext_(target,source));
@@ -26837,7 +26864,7 @@ async function arenaHit_(actor,target,amount,visualKind='physical',text=''){
  amount=fxDamage_(amount,visualKind==='magic'?'magic':'physical',keys,fxArenaContext_(actor,target));if(text)text=text.replace(/^-\d+/,`-${amount}`);
  await arenaVisual_(actor,target,visualKind,text||`-${Math.max(0,Math.trunc(amount))}`);
  effectModifierReport44_(keys,'damage',actor,modifierBefore44,amount,fxArenaContext_(actor,target),visualKind==='magic'?'magic':'physical');
- const got=arenaTakeDamage_(target,amount,'damage',actor);let extraDamage462=0;
+ const got=arenaTakeDamage_(target,amount,'damage',actor,visualKind==='magic'?'magic':'physical');let extraDamage462=0;
  chaosBreakHeal332_(shield144,arenaShieldTotal60_(target),actor);
  if(got>0||shield144>(target.shields||[]).reduce((n,s)=>n+s.hp,0))goldenHeal144_(golden144,actor);
  if(got<=0&&shield144>arenaShieldTotal60_(target)&&!actor.attackMissed241)await chaosFxEvent332_('onhit',actor,target,fxSkillKeys_(actor.fxActiveSkillId));
@@ -26869,7 +26896,7 @@ async function arenaUseLegacy127_(actor,target,id){
  let dmg=0,crit=false,heal=0,total=0;
  const arenaPassiveMult=(damageKind)=>{const p=actor.passive,s=actor.stats;if(p==='adventurerAptitude')return damageKind==='physical'?(s.patk>=s.matk?1.05:1):(s.matk>=s.patk?1.05:1);if(p==='mageAptitude'&&damageKind==='magic'&&s.matk>=25)return 1.10;if(p==='mageAptitudeII'&&damageKind==='magic'&&arenaMageAptitudeIIActive_(actor))return (s.matk>=300?1.15:1)*Number(actor.arcaneCastMultiplier||1);return 1};
  const effectiveDef=()=>Number(target.stats.def||0)*(target.status.armor_break?.turns>0?.7:1);
- const phys=(mult=Number(sk.mult??1))=>{arenaRefreshPair46_(actor,target);let n=Math.max(1,Math.trunc(questArenaAtk368_(actor,'patk')*mult-effectiveDef()));crit=Math.random()<Math.max(0,Math.min(1,Number(actor.stats.crit||0)/100));actor.lastPhysicalCrit462=crit;if(crit)n=Math.max(1,Math.trunc(n*(1+Number(actor.stats.critDamage||100)/100)));return Math.max(1,Math.trunc(n*arenaPassiveMult('physical')))};
+ const phys=(mult=Number(sk.mult??1))=>{arenaRefreshPair46_(actor,target);let n=Math.max(1,Math.trunc(questArenaAtk368_(actor,'patk')*mult-effectiveDef()));crit=Math.random()<incomingCritChance525_(actor.stats.crit,fxArenaKeys_(target));actor.lastPhysicalCrit462=crit;if(crit)n=Math.max(1,Math.trunc(n*(1+Number(actor.stats.critDamage||100)/100)));return Math.max(1,Math.trunc(n*arenaPassiveMult('physical')))};
  const mag=(mult=Number(sk.mult??1))=>{arenaRefreshPair46_(actor,target);return Math.max(1,Math.trunc(questArenaAtk368_(actor,'matk')*mult*arenaPassiveMult('magic')))};
  actor.chaosBlockAction332=false;actor.attackMissed241=false;actor.fxActiveSkillId=id;
  if(['godspeedSlash','heavenlyThunder','enchantedBlade'].includes(kind)){total=await questArenaSkill368_(actor,target,id,sk,phys,mag);
@@ -26922,7 +26949,7 @@ async function arenaUseLegacy127_(actor,target,id){
    if(crit&&total>0&&actor.hp>0){let shield=Math.max(1,Math.trunc(total*Number(sk.shieldMult??.15)));{const rawShield44=shield;shield=Math.trunc(shield*(1+(arenaEffectNumber_(actor,'shield_gain_',0)+fxSum_(fxArenaKeys_(actor),'shield_gain'))/100));effectGainReport44_(actor,'shield_gain','shield_gain_',rawShield44,shield,'護盾量');}arenaAddShield60_(actor,{id:'magicSlashII',name,hp:shield,turns:Math.max(1,Number(sk.duration)||1)});arenaLog_(`${actor.name} 的【${name}】獲得 ${shield} 護盾。`);arenaEffectText_(actor,`護盾 +${shield}`,'buff',80);render();await wait(420)}
    arenaLog_(`${actor.name} 使用【${name}】共造成 ${total} 傷害。`);
  }else if(kind==='magicSlash'){
-   const c=Math.random()<Math.max(0,Math.min(1,Number(actor.stats.crit||0)/100));
+   const c=Math.random()<incomingCritChance525_(actor.stats.crit,fxArenaKeys_(target));
    let p=Math.max(1,Math.trunc(questArenaAtk368_(actor,'patk')*Number(sk.physicalMult??.3)-effectiveDef()));
    if(c)p=Math.max(1,Math.trunc(p*(1+Number(actor.stats.critDamage||100)/100)));
    total+=await arenaHit_(actor,target,p,c?'crit':'physical',`-${p}${c?' 魔劍爆擊!':''}`);
@@ -30207,7 +30234,7 @@ html.desktop-ui body #relicOverlay144.relic-ui413,html.desktop-ui body #relicOve
 html.desktop-ui body #relicOverlay144.relic-ui413 #relicCard413{background:linear-gradient(125deg,#2b2e35,#1b1e23 65%)!important}
 html.desktop-ui body #relicOverlay144.relic-ui413 #relicCard413 .relic-effect413 .effect-icon398{width:24px!important;height:24px!important;display:block!important}
 </style><script id="mode-hubs413">/* Desktop immersive mode hubs. Presentation only; existing server actions own all mutations. */
-const hubModes413_=['worldboss','extreme','dungeon','relic','arena'];
+const hubModes413_=['worldboss','extreme','relic','arena'];
 const hubNpcs413_=[{"id":"hub_worldboss_413","name":"討伐軍需官","mode":"worldboss","role":"軍需","column":0,"art":"assets/images/characters/npcs/mode-npcs413.webp","frame":{"x":0,"y":145,"width":362,"height":452},"interactionEnabled":false,"dialogueEnabled":false,"questEnabled":false,"dialogueId":null,"questIds":[]},{"id":"hub_extreme_413","name":"試煉監察員","mode":"extreme","role":"試煉","column":1,"art":"assets/images/characters/npcs/mode-npcs413.webp","frame":{"x":362,"y":145,"width":362,"height":452},"interactionEnabled":false,"dialogueEnabled":false,"questEnabled":false,"dialogueId":null,"questIds":[]},{"id":"hub_dungeon_413","name":"副本接待員","mode":"dungeon","role":"接待","column":2,"art":"assets/images/characters/npcs/mode-npcs413.webp","frame":{"x":724,"y":145,"width":362,"height":452},"interactionEnabled":false,"dialogueEnabled":false,"questEnabled":false,"dialogueId":null,"questIds":[]},{"id":"hub_relic_413","name":"遺跡考古員","mode":"relic","role":"考古","column":3,"art":"assets/images/characters/npcs/mode-npcs413.webp","frame":{"x":1086,"y":145,"width":362,"height":452},"interactionEnabled":false,"dialogueEnabled":false,"questEnabled":false,"dialogueId":null,"questIds":[]},{"id":"hub_arena_413","name":"競技技師","mode":"arena","role":"維護","column":4,"art":"assets/images/characters/npcs/mode-npcs413.webp","frame":{"x":1448,"y":145,"width":362,"height":452},"interactionEnabled":false,"dialogueEnabled":false,"questEnabled":false,"dialogueId":null,"questIds":[]}]; // Authored static NPC catalog. No quests, dialogue, or click handlers.
 const hubLayout413_={
  worldboss:{label:'討伐號角',ground:660/828,exitX:0.16,exitY:0.6,x:.44,height:.48,tabs:{challenge:'討伐情報',ranking:'貢獻排行',rewards:'討伐獎勵'}},
@@ -33176,5 +33203,154 @@ html body #app #page .mist465 .mist-entry-side465{max-width:300px!important}
 }
 </style>
 
+<style data-exchange525>
+/* Exchange uses existing item cards, gem abilities, art and modal controls. */
+#modal:has(#exchange525) .modal-box{width:min(920px,calc(100vw - 24px));max-height:90dvh}
+#exchange525{height:min(660px,72dvh);display:flex;flex-direction:column;min-height:0;gap:10px}
+#exchange525 .exchange-head525{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border:1px solid #77613d;background:linear-gradient(120deg,#302b20,#161c20);border-radius:6px}
+.exchange-head525>span{display:flex;align-items:center;gap:10px}.exchange-head525 strong{display:block;font-size:24px;color:#f2d486}.exchange-head525 p{font-size:12px;color:#c5bca9;margin:0}
+.powder-icon525{display:inline-flex;position:relative;align-items:center;justify-content:center;width:34px;height:34px;color:#a8dce9;vertical-align:middle}.powder-icon525 svg{width:26px;height:26px}.powder-icon525 i{position:absolute;bottom:-2px;right:0;color:#e8c975;font-style:normal;font-size:18px}
+.exchange-toolbar525{display:flex;align-items:center;gap:12px}.exchange-toolbar525 input{min-width:0;flex:1}.exchange-toolbar525>span{font-size:12px;color:#bdb6a5}
+#exchange525 .exchange-scroll525{overflow:auto;overscroll-behavior:contain;min-height:0;flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-content:start;padding:2px 3px 8px}
+#exchange525 .exchange-scroll525:has(.exchange-gem525){grid-template-columns:1fr}
+#exchange525 .exchange-recipe525{display:flex;flex-direction:column;gap:9px;margin:0;padding:12px;min-width:0;background:linear-gradient(135deg,#24282c,#15191d);border-color:#65553a}
+#exchange525 [hidden]{display:none!important}.exchange-reward525{display:flex;align-items:center;gap:10px}.exchange-reward525 b{display:block;color:#eed398}.exchange-reward525 small{color:#aaa28e}.exchange-reward525 em{font-style:normal;color:#fff}
+#exchange525 .exchange-art525{width:56px;height:56px;flex:0 0 56px;display:grid;place-items:center;background:#10151a;border:1px solid #816e48;border-radius:4px;overflow:hidden}#exchange525 .exchange-art525 :is(img,svg){width:100%!important;height:100%!important;object-fit:contain}
+#exchange525 .exchange-info525{font-size:12px;line-height:1.6;flex:1;color:#c7c5ba}.exchange-info525 p{margin:2px 0}
+.exchange-cost525{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:9px;border-top:1px solid #65553a}.exchange-cost525 span{font-size:12px}.exchange-cost525 b,.exchange-cost525 small{display:block}.exchange-cost525 small{color:#ada899}.exchange-cost525 button{min-width:78px;white-space:nowrap}
+#exchange525 .exchange-gem525{display:grid;grid-template-columns:22px 56px minmax(0,1fr);align-items:center;gap:12px;cursor:pointer;margin:0;padding:10px}.exchange-gem525 input{width:20px;height:20px;accent-color:#d6b369}.exchange-gem525:has(input:checked){border-color:#efd188;background:#3b3323}.exchange-gem525>span:last-child{min-width:0}.exchange-gem525 .gem-list-head317 img{display:none}
+.exchange-footer525{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid #73603e;padding-top:10px;min-height:40px}.exchange-footer525 small{display:block;color:#bfb7a7}.exchange-footer525 .danger{background:#5b2424;border-color:#b65c56;color:#ffe2dc;white-space:nowrap}
+@media(max-width:700px){#exchange525{height:72dvh;gap:8px}#exchange525 .exchange-scroll525{grid-template-columns:1fr;gap:9px}#exchange525 .exchange-head525{padding:8px 10px}.exchange-head525 p{max-width:120px;font-size:11px}.exchange-toolbar525>span{max-width:100px;font-size:11px}.exchange-toolbar525 input{width:50%}.exchange-footer525{font-size:12px}.exchange-cost525 button{min-height:42px}}
+
+</style>
+<script data-exchange525>
+function validateExchangePlanning525_(data){
+ if(!data.ExchangeConfig&&!data.ExchangeRecipes)return; // compatibility with pre-release packages
+ const yes=v=>v===true||['true','1'].includes(String(v).toLowerCase()),integer=(v,min,max)=>v!==''&&v!=null&&Number.isSafeInteger(Number(v))&&Number(v)>=min&&Number(v)<=max;
+ const unique=(rows,key)=>{if(!Array.isArray(rows))throw Error('缺少企劃表：'+key);const seen=new Set();for(const r of rows){if(!r[key]||seen.has(String(r[key])))throw Error('交換所企劃 ID 空白或重複：'+key);seen.add(String(r[key]));}};
+ unique(data.ExchangeConfig,'Key');unique(data.ExchangeRecipes,'RecipeID');
+ const cfg=Object.fromEntries(data.ExchangeConfig.map(r=>[r.Key,r.Value]));
+ if(!integer(cfg.PowderMin,1,100)||!integer(cfg.PowderMax,Number(cfg.PowderMin),100))throw Error('寶石粉末產量設定無效');
+ if(!integer(cfg.WorldBossPowderMin,1,100)||!integer(cfg.WorldBossPowderMax,Number(cfg.WorldBossPowderMin),100))throw Error('世界 BOSS 寶石粉末產量設定無效');
+ const table={GEM:['Gems','GemID'],EQUIPMENT:['Equipment','ItemID'],CONSUMABLE:['Consumables','ContentID']};
+ const find=(kind,id)=>{const [t,k]=table[kind]||[];return (data[t]||[]).filter(r=>r[k]===id&&r.Enabled!==false&&String(r.Enabled).toLowerCase()!=='false');};
+ for(const r of data.ExchangeRecipes){
+  if(!yes(r.Enabled))continue;
+  if(!['POWDER','GEM'].includes(r.CostType)||!integer(r.CostQuantity,1,1000000)||!integer(r.RewardQuantity,1,99)||!table[r.RewardType]||find(r.RewardType,r.RewardID).length!==1||['gmsword','gemPowder'].includes(r.RewardID))throw Error('交換配方無效：'+r.RecipeID);
+  if(r.CostType==='POWDER'&&r.CostID!=='gemPowder'||r.CostType==='GEM'&&(find('GEM',r.CostID).length!==1||Number(r.CostQuantity)>100))throw Error('交換材料無效：'+r.RecipeID);
+ }
+ if(yes(cfg.Enabled)&&find('CONSUMABLE','gemPowder').length!==1)throw Error('缺少寶石粉末消耗品設定');
+ for(const row of data.WorldBossPool||[]){
+  if(row.SkillKey!=='world_raid525')continue;
+  let p;try{p=JSON.parse(row.SkillParams)}catch(_){throw Error('世界 BOSS 招式參數格式無效：'+row.BossID)}
+  const positive=v=>v!==null&&v!==''&&Number.isFinite(Number(v))&&Number(v)>0,turns=v=>Array.isArray(v)&&v.every(n=>integer(n,1,99));
+  if(!p||!['physical','magic'].includes(p.attackKind)||!positive(p.multiplier)||!p.name
+   ||p.extraHitsPerTurn!=null&&!integer(p.extraHitsPerTurn,0,10)
+   ||p.missingHpDamageScale!=null&&(!Number.isFinite(Number(p.missingHpDamageScale))||Number(p.missingHpDamageScale)<0)
+   ||p.burstTurns&&(!turns(p.burstTurns)||!['physical','magic'].includes(p.burstKind)||!positive(p.burstMultiplier)||!p.burstName)
+   ||p.status&&(!['poison','burning','armor_break'].includes(p.status.id)||!integer(p.status.stacks,1,99)||p.status.duration!=null&&!integer(p.status.duration,1,99)||p.status.turns&&!turns(p.status.turns)))throw Error('世界 BOSS 招式設定無效：'+row.BossID);
+ }
+}
+
+// 525: town exchange uses the existing inventory transaction and confirmation UI.
+let exchangeTab525_='trade',exchangeBusy525_=false,exchangeQuery525_='',exchangeSelected525_=new Set();
+function exchangeConfig525_(){return Object.fromEntries((bootstrapDataCache?.ExchangeConfig||[]).map(r=>[r.Key,r.Value]));}
+function exchangeEnabled525_(){return ['true','1'].includes(String(exchangeConfig525_().Enabled).toLowerCase());}
+function exchangePowder525_(){return Math.max(0,Number(state.consumables?.gemPowder)||0);}
+function gemPowderRange525_(gem){const c=exchangeConfig525_(),boss=(bootstrapDataCache?.WorldBossPool||[]).some(r=>r.RewardGemID===gem.template);return {min:Number(c[boss?'WorldBossPowderMin':'PowderMin']),max:Number(c[boss?'WorldBossPowderMax':'PowderMax']),boss};}
+function selectedPowderRange525_(gems=exchangeGems525_().filter(g=>exchangeSelected525_.has(g.id))){return gems.reduce((sum,g)=>{const r=gemPowderRange525_(g);sum.min+=r.min;sum.max+=r.max;return sum},{min:0,max:0});}
+function exchangeGems525_(){return (state.gems||[]).filter(g=>!g.locked&&!g.favorite&&!(state.favoriteGemIds||[]).includes(g.id)&&!(state.lockedGemIds||[]).includes(g.id)&&!state.inventory.some(it=>(it.gems||[]).some(x=>x?.id===g.id)));}
+function exchangeName525_(kind,id){return kind==='GEM'?gemTemplates[id]?.name||id:kind==='EQUIPMENT'?itemTemplates[id]?.name||id:(bootstrapDataCache?.Consumables||[]).find(r=>r.ContentID===id)?.Name||id;}
+function powderIcon525_(){return '<span class="powder-icon525" aria-hidden="true">'+icon402_('gem')+'<i>✦</i></span>';}
+function exchangeOtherItems525_(){return `<div class="item-card"><b>${powderIcon525_()}寶石粉末</b><span class="item-count-badge">×${exchangePowder525_().toLocaleString()}</span><div class="small">分解寶石取得的交換材料，可在交換所換取寶石、裝備或消耗品。</div><button onclick="openExchange525_()">前往交換所</button></div>`;}
+function openExchange525_(tab='trade'){
+ if(activeBattleNow()){toast('請先結束戰鬥。');return;}
+ if(cloudMeta.authProvider!=='supabase'){toast('請先登入雲端帳號使用交換所。');return;}
+ exchangeTab525_=tab==='dismantle'?'dismantle':'trade';exchangeSelected525_.clear();exchangeQuery525_='';
+ document.getElementById('modalTitle').textContent='交換所';drawExchange525_();document.getElementById('modal').classList.add('open');
+ queueMicrotask(()=>document.querySelector('#exchange525 [role=tab][aria-selected=true]')?.focus({preventScroll:true}));
+}
+function exchangeTabSet525_(tab){if(exchangeBusy525_)return;exchangeTab525_=tab;exchangeSelected525_.clear();exchangeQuery525_='';drawExchange525_();}
+function drawExchange525_(){
+ const cfg=exchangeConfig525_(),enabled=exchangeEnabled525_();
+ document.getElementById('modalBody').innerHTML=`<section id="exchange525" aria-busy="${exchangeBusy525_}"><header class="exchange-head525"><span>${powderIcon525_()}<span>寶石粉末<strong>${exchangePowder525_().toLocaleString()}</strong></span></span><p>讓收藏之外的寶石，再次派上用場。</p></header><div class="shop-subtabs" role="tablist" aria-label="交換所分類">${[['trade','交換物品'],['dismantle','分解寶石']].map(([id,label])=>`<button role="tab" aria-selected="${id===exchangeTab525_}" class="shop-subtab-btn ${id===exchangeTab525_?'active':''}" ${exchangeBusy525_?'disabled':''} onclick="exchangeTabSet525_('${id}')">${label}</button>`).join('')}</div>${!enabled?'<div class="empty">交換所準備中。</div>':`<div class="exchange-toolbar525"><input type="search" aria-label="搜尋交換所" placeholder="搜尋名稱或能力" value="${escapeAttr(exchangeQuery525_)}" oninput="exchangeQuery525_=this.value;filterExchange525_()">${exchangeTab525_==='dismantle'?`<span>一般 ${Number(cfg.PowderMin)}～${Number(cfg.PowderMax)}<br>世界 BOSS ${Number(cfg.WorldBossPowderMin)}～${Number(cfg.WorldBossPowderMax)}</span>`:'<span>材料不足時無法交換</span>'}</div><div class="exchange-scroll525" id="exchangeRows525">${exchangeTab525_==='trade'?exchangeRecipesHtml525_():exchangeGemsHtml525_()}</div><footer class="exchange-footer525" id="exchangeFooter525"></footer>`}</section>`;
+ filterExchange525_();exchangeFooter525_();
+}
+function exchangeRecipesHtml525_(){
+ return (bootstrapDataCache?.ExchangeRecipes||[]).filter(r=>['true','1'].includes(String(r.Enabled).toLowerCase())).sort((a,b)=>Number(a.DisplayOrder)-Number(b.DisplayOrder)).map(r=>{
+ const name=exchangeName525_(r.RewardType,r.RewardID),costName=r.CostType==='POWDER'?'寶石粉末':exchangeName525_('GEM',r.CostID),owned=r.CostType==='POWDER'?exchangePowder525_():exchangeGems525_().filter(g=>g.template===r.CostID).length;
+ const gem=r.RewardType==='GEM'?{...gemTemplates[r.RewardID],template:r.RewardID}:null,gear=r.RewardType==='EQUIPMENT'?itemTemplates[r.RewardID]:null;
+ const info=gem?gemDetails317_(gem):gear?`<p>${escapeHtml(statText(gear.stats||{}))}</p><p>${escapeHtml(effectDescription_(gear.effect||''))}</p>`:`<p>${escapeHtml((bootstrapDataCache?.Consumables||[]).find(x=>x.ContentID===r.RewardID)?.Description||'')}</p>`;
+ const art=objectArt202_(gem||r.RewardID,gem?'gem':gear?'equipment':'item');
+ return `<article class="item-card exchange-recipe525" data-exchange-search="${escapeAttr(name+' '+costName+' '+info.replace(/<[^>]+>/g,' '))}"><div class="exchange-reward525"><span class="exchange-art525">${art}</span><div><small>${({GEM:'寶石',EQUIPMENT:'裝備',CONSUMABLE:'消耗品'})[r.RewardType]}</small><b>${escapeHtml(name)} <em>×${Number(r.RewardQuantity)}</em></b></div></div><div class="exchange-info525">${info}</div><div class="exchange-cost525"><span>需要 <b>${escapeHtml(costName)} ×${Number(r.CostQuantity)}</b><small>可用 ${owned}</small></span><button class="primary" ${exchangeBusy525_||owned<Number(r.CostQuantity)?'disabled':''} onclick="exchangeBuy525_(${escapeAttr(JSON.stringify(r.RecipeID))})">${owned<Number(r.CostQuantity)?'材料不足':'交換'}</button></div></article>`;
+ }).join('')||'<div class="empty">目前沒有開放的交換項目。</div>';
+}
+function exchangeGemsHtml525_(){return exchangeGems525_().map(g=>`<label class="item-card exchange-gem525" data-exchange-search="${escapeAttr(gemDisplayName(g)+' '+gemStatsText(g)+' '+effectDescription_(gemResolved_(g).effect||''))}"><input type="checkbox" value="${escapeAttr(g.id)}" ${exchangeSelected525_.has(g.id)?'checked':''} ${exchangeBusy525_?'disabled':''} onchange="exchangeSelect525_(this)"><span class="exchange-art525">${objectArt202_(g,'gem')}</span><span><b class="gem-name" style="${gemNameStyle_(g)}">${escapeHtml(gemDisplayName(g))}</b>${gemDetails317_(g)}<small class="exchange-yield525">${gemPowderRange525_(g).boss?'世界 BOSS · ':''}粉末 ${gemPowderRange525_(g).min}～${gemPowderRange525_(g).max}</small></span></label>`).join('')||'<div class="empty">沒有可分解的寶石。已鑲嵌或受保護的寶石不會列入。</div>';}
+function exchangeSelect525_(input){if(exchangeBusy525_){input.checked=exchangeSelected525_.has(input.value);return;}if(input.checked&&exchangeSelected525_.size>=100){input.checked=false;toast('每次最多分解 100 顆。');return;}input.checked?exchangeSelected525_.add(input.value):exchangeSelected525_.delete(input.value);exchangeFooter525_();}
+function filterExchange525_(){const q=exchangeQuery525_.trim().toLocaleLowerCase();document.querySelectorAll('#exchange525 [data-exchange-search]').forEach(el=>el.hidden=!el.dataset.exchangeSearch.toLocaleLowerCase().includes(q));}
+function exchangeFooter525_(){const el=document.getElementById('exchangeFooter525');if(!el)return;const n=exchangeSelected525_.size,range=selectedPowderRange525_();el.innerHTML=exchangeTab525_==='dismantle'?`<span>已選 <b>${n}</b> 顆<small>預計取得 ${range.min}～${range.max} 份粉末</small></span><button class="danger" ${!n||exchangeBusy525_?'disabled':''} onclick="exchangeDismantle525_()">分解已選</button>`:'<small>交換完成後，物品會直接放入背包。</small>';}
+async function exchangeBuy525_(id){
+ if(exchangeBusy525_)return;
+ const r=(bootstrapDataCache?.ExchangeRecipes||[]).find(x=>x.RecipeID===id);if(!r||!exchangeEnabled525_())return;
+ const ids=r.CostType==='GEM'?exchangeGems525_().filter(g=>g.template===r.CostID).slice(0,Number(r.CostQuantity)).map(g=>g.id):[];
+ const available=r.CostType==='GEM'?ids.length:exchangePowder525_();if(available<Number(r.CostQuantity)){toast('交換材料不足。');return;}
+ const name=exchangeName525_(r.RewardType,r.RewardID),cost=r.CostType==='GEM'?exchangeName525_('GEM',r.CostID):'寶石粉末';
+ exchangeBusy525_=true;
+ try{
+  if(!await gameConfirm_(`消耗：${cost} ×${r.CostQuantity}\n獲得：${name} ×${r.RewardQuantity}\n確認後會立即扣除材料，無法復原。`,'確認交換','確認交換'))return;
+  const ok=await runInventoryAction_({action:'exchange',recipeId:id,quantity:1,...(r.CostType==='GEM'?{ids}:{})},'交換',{silentSuccess:true});
+  if(ok){openExchange525_('trade');await gameAlert_(`已獲得 ${name} ×${r.RewardQuantity}\n物品已放入背包。`,'交換完成');}
+ }finally{exchangeBusy525_=false;if(document.getElementById('exchange525'))drawExchange525_();}
+}
+async function exchangeDismantle525_(){
+ if(exchangeBusy525_||!exchangeSelected525_.size)return;
+ const gems=exchangeGems525_().filter(g=>exchangeSelected525_.has(g.id)),cfg=exchangeConfig525_(),counts=new Map(),range=selectedPowderRange525_(gems);for(const g of gems)counts.set(gemDisplayName(g),(counts.get(gemDisplayName(g))||0)+1);
+ exchangeBusy525_=true;
+ try{
+  if(!await gameConfirm_([...counts].map(([name,n])=>`${name} ×${n}`).join('\n')+`\n\n合計 ${gems.length} 顆，預計 ${range.min}～${range.max} 份粉末。\n分解後寶石消失，無法復原。`,'確認分解寶石','確認分解'))return;
+  const before=exchangePowder525_(),ok=await runInventoryAction_({action:'dismantleGem',ids:gems.map(g=>g.id)},'分解寶石',{silentSuccess:true});
+  if(ok){const gained=exchangePowder525_()-before;exchangeSelected525_.clear();openExchange525_('dismantle');await gameAlert_(`獲得寶石粉末 ×${gained}\n目前持有 ${exchangePowder525_()} 份。`,'分解完成');}
+ }finally{exchangeBusy525_=false;if(document.getElementById('exchange525'))drawExchange525_();}
+}
+function worldRaidPlan525_(b,e){
+ const p=b.worldBossSkillParams||{},turn=Math.max(1,Math.trunc(b.turn||1)),burst=(p.burstTurns||[]).includes(turn);
+ const kind=burst?p.burstKind:p.attackKind,missing=Math.max(0,Math.min(1,1-Number(b.enemyHp)/Math.max(1,Number(e.hp))));
+ return {kind,name:burst?p.burstName:p.name,mult:Number(burst?p.burstMultiplier:p.multiplier),damageBonus:1+missing*Number(p.missingHpDamageScale||0),hits:Math.max(1,1+(turn-1)*Math.max(0,Math.trunc(p.extraHitsPerTurn||0))),status:p.status&&(!p.status.turns||p.status.turns.includes(turn))?p.status:null,statusName:p.statusName};
+}
+async function performWorldRaid525_(b,e,s,pc,ec){
+ const plan=worldRaidPlan525_(b,e);b.raidStatuses525=[];let total=0;
+ for(let i=1;i<=plan.hits&&b.playerHp>0&&b.enemyHp>0;i++){
+  const atk=questStatusAtk368_(Number(plan.kind==='magic'?e.matk:e.patk)*plan.mult,plan.kind==='magic'?'matk':'patk',b);
+  const base=plan.kind==='magic'?Math.max(1,Math.trunc(atk)):physicalDamage(Math.trunc(atk),s.def);
+  const damage=Math.max(1,Math.trunc(base*plan.damageBonus+1e-8));
+  setBattleVisual(plan.name,`${e.name}｜${plan.hits>1?`第 ${i}/${plan.hits} 擊｜`:''}${plan.kind==='magic'?'魔法':'物理'}傷害 <strong>${damage}</strong>。`,'enemy');
+  playSfx(plan.kind==='magic'?'magic':'physical',{side:'enemy'});drawRay(ec,pc,'enemy');await wait(280);
+  const got=await applyIncomingDamage(damage,plan.name,true,plan.kind);total+=got;
+  if(got>0){hitFx(pc);floatText(document.getElementById('playerFx'),`-${got}`,plan.kind==='magic'?'magic':'damage');}
+  log(`【${plan.name}】${plan.hits>1?`第 ${i}/${plan.hits} 擊，`:''}造成 ${got} ${plan.kind==='magic'?'魔法':'物理'}傷害。`);
+  if(plan.status&&b.playerHp>0&&!b.playerDodged241&&!(b.invincibleTurns>0))b.raidStatuses525.push({...plan.status,name:plan.statusName||plan.name});
+  await wait(220);
+ }
+ return total;
+}
+function flushWorldRaidStatuses525_(b){
+ const queued=b.raidStatuses525||[];delete b.raidStatuses525;
+ if(!queued.length||b.playerHp<=0)return;
+ // Hit eligibility is captured per strike; a later dodge must not erase earlier hits.
+ const dodged=b.playerDodged241;b.playerDodged241=false;
+ try{for(const status of queued){if(applyBattleStatus_('player',status.id,{stacks:status.stacks,duration:status.duration})){
+  const name=statusDef_(status.id)?.name||status.id,label=status.duration?`${name} ${status.duration} 回合`:`${name} +${status.stacks}`;
+  floatText(document.getElementById('playerFx'),label,'status');log(`【${status.name}】附加${label}。`);
+ }}}finally{b.playerDodged241=dodged;}
+ updateBattleNumbers();
+}
+function retiredDungeon525_(){toast('副本模式已移除，原首領已移至世界 BOSS。');return false;}
+
+// Reuse the current gem art language in this review build.
+for(const [id,source] of Object.entries({judgmentPrism:'gloryGemIII',witchHexGem:'chaosMagicStone',cyberCoreGem:'chaosBarrierStone',twilightDragonHeart:'cfiredragon',phantomHeroGem:'starterGem'})){PIXEL_ART202_['gem_'+id]=PIXEL_ART202_['gem_'+source];if(ART_RECTS206_['gem_'+source])ART_RECTS206_['gem_'+id]=ART_RECTS206_['gem_'+source];}
+// Art aliases deliberately retain the five existing boss sprites and animations.
+for(const id of ['lightJudge','darkWitch','cyberSentinel','twilightDragon','phantomLegend']){const old='dungeon_'+id;ENEMY_ART_MAP202_['world_'+id]={...ENEMY_ART_MAP202_[old]};PIXEL_ART202_['world_'+id]=PIXEL_ART202_[old];}
+
+</script>
 </body>
 </html>

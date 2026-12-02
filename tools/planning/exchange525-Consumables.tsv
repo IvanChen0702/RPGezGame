@@ -1,0 +1,2 @@
+ContentID	Name	Kind	Price	Enabled	ShopEnabled	AutoUse	Description
+gemPowder	寶石粉末	other	0	True	False	False	分解寶石取得，用於交換所兌換物品。一般寶石每顆 2～5 份；世界 BOSS 來源寶石每顆 20～50 份。

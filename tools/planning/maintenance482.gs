@@ -1,15 +1,15 @@
 /**
- * RPGezGame — Apps Script 完整整理版 maintenance465（含核准的裝備 Lv 464）
+ * RPGezGame — Apps Script 完整整理版 maintenance525（交換所／副本首領遷移）
  * 來源：使用者提供的「貼上的文字.txt」；整理日期 2026-11-15。
  *
  * 用途：企劃驗證／發布／回讀核對、定期快照、既有過期資料清理、舊 API 相容。
  * 保留 doGet / doPost：外部呼叫尚未確認，依使用者要求保留必要依賴。
  * 移除：歷史建表／種子填表、Supabase 遷移、Shadow 測試／測試資料及一次性修復。
- * 本次唯一企劃回填：applyEquipmentLevels464（206 件；只填 Equipment.等級）。
+ * 本次新增：previewExchange525 / applyExchange525（先確認寶石與交換價格，再手動套用）。
  *
  * 使用方式：以此完整檔取代原主程式，不要與原完整 .gs 或獨立 Lv helper 重複載入。
  * 沿用原 Apps Script 專案、試算表、Script Properties 與現有觸發器；不重新初始化。
- * 先執行 checkMaintenanceStatus465（只讀）→ applyEquipmentLevels464 → 驗證 → 發布 → 回讀核對。
+ * 先執行 checkMaintenanceStatus465（只讀）→ previewExchange525 → applyExchange525 → 驗證 → 發布 → 回讀核對。
  * 備份／清理沿用原 handler 名稱；不需重裝觸發器，不會在載入本檔時自動執行。
  * 部署版本型 Web App 若要使用本版，須在原部署更新版本、維持原網址與存取設定。
  * 金鑰維持 Script Properties；本檔沒有內嵌憑證或玩家資料。
@@ -31,7 +31,7 @@ const DB = {
   REDEEM_CODES: 'RedeemCodes_SCHEMA',
   REDEEM_REWARDS: 'RedeemCodeRewards_SCHEMA',
   REDEEM_CLAIMS: 'RedeemCodeClaims_SCHEMA',
-  PUBLIC_SHEETS: ["RelicConfig","RelicEnemies","RelicCurses","RelicPools","GameConfig","Equipment","Skills","Consumables","Gems","Enemies","ShopEntries","Enhancement","StatusEffects","EnemyBehaviors","BossPhases","Titles","Achievements","DungeonBosses","DungeonDifficulties","WorldBoss_SCHEMA","WorldBossPool","ArenaConfig","ArenaRewards","ExtremeConfig","ExtremeStageRewards","ExtremeRankRewards","ArenaNPC","GiftBoxes","GiftBoxTiers","GiftBoxRewards","PetConfig","PetTrainingCosts","PetQualities","PetSpecies","PetTraits","QuestNPCs","Quests","QuestObjectives","QuestRewards","QuestDialogues","EnemyModules",'MistRankRewards']
+  PUBLIC_SHEETS: ["RelicConfig","RelicEnemies","RelicCurses","RelicPools","GameConfig","Equipment","Skills","Consumables","Gems","Enemies","ShopEntries","Enhancement","StatusEffects","EnemyBehaviors","BossPhases","Titles","Achievements","DungeonBosses","DungeonDifficulties","WorldBoss_SCHEMA","WorldBossPool","ExchangeConfig","ExchangeRecipes","ArenaConfig","ArenaRewards","ExtremeConfig","ExtremeStageRewards","ExtremeRankRewards","ArenaNPC","GiftBoxes","GiftBoxTiers","GiftBoxRewards","PetConfig","PetTrainingCosts","PetQualities","PetSpecies","PetTraits","QuestNPCs","Quests","QuestObjectives","QuestRewards","QuestDialogues","EnemyModules",'MistRankRewards']
 };
 
 const TOKEN_TTL_SEC = 60 * 60 * 24 * 30;
@@ -151,6 +151,8 @@ function planningValidationLog103_(ctx,check){
 function onOpen(){
   try{
     SpreadsheetApp.getUi().createMenu('🚀 遊戲資料')
+      .addItem('預覽交換所新增內容','previewExchange525')
+      .addItem('套用已確認的交換所內容','applyExchange525')
       .addItem('驗證企劃資料','validatePlanningDataForPublish')
       .addItem('發布正式資料','publishPlanningDataToGameServer')
       .addSeparator()
@@ -4378,8 +4380,9 @@ try{relicPlanning144_();return [];}catch(e){return ['遺物探險：'+e.message]
 const epoch=411,enabled=r=>r.Enabled!==false&&String(r.Enabled).toLowerCase()!=='false';
 const cfg=(d,k,f)=>{const r=(d.GameConfig||[]).find(r=>r.Key===k);return r?r.Value:f};
 function validate(d){
+ validateExchangePlanning525_(d);
  if(Number(cfg(d,'MainProgressEpoch',0))!==epoch)throw Error('企劃資料尚未升級至411，請完成發布後重新整理。');
- for(const key of ['MainRecordStartFloor','MainStoryEndFloor','WorldBossUnlockFloor','ExtremeUnlockFloor','DungeonUnlockFloor','RelicUnlockFloor','ArenaUnlockFloor','ChallengeUnlockFloor'])if(!Number.isFinite(Number(cfg(d,key,undefined))))throw Error('缺少遊戲設定：'+key);
+ for(const key of ['MainRecordStartFloor','MainStoryEndFloor','WorldBossUnlockFloor','ExtremeUnlockFloor','RelicUnlockFloor','ArenaUnlockFloor','ChallengeUnlockFloor'])if(!Number.isFinite(Number(cfg(d,key,undefined))))throw Error('缺少遊戲設定：'+key);
  for(const k of ['Enemies','EnemyBehaviors','EnemyModules','BossPhases','Skills','Equipment','Gems','RelicConfig'])if(!Array.isArray(d[k]))throw Error('缺少企劃表：'+k);
  const rows=d.Enemies.filter(enabled),floors=rows.map(r=>Number(r.Floor));
  if(rows.length!==65||new Set(floors).size!==65||floors.some(f=>!Number.isInteger(f)||f<1||f>65)||new Set(rows.map(r=>r.EnemyID)).size!==65)throw Error('主線必須為不重複的1～65關。');
@@ -5367,4 +5370,66 @@ function syncMistCapacity499(){
  if(missing.length)sh.getRange(sh.getLastRow()+1,1,missing.length,headers.length).setValues(missing.map(r=>headers.map(h=>r[h]??'')));
  const updated=[];for(const row of rows){const index=values.findIndex((r,i)=>i>0&&String(r[ki])===row.Key);if(index>0&&String(values[index][vi])!==String(row.Value)){sh.getRange(index+1,vi+1).setValue(row.Value);updated.push(row.Key);}}
  SpreadsheetApp.flush();return {ok:true,added:missing.map(r=>r.Key),updated,published:false};
+}
+
+function validateExchangePlanning525_(data){
+ if(!data.ExchangeConfig&&!data.ExchangeRecipes)return; // compatibility with pre-release packages
+ const yes=v=>v===true||['true','1'].includes(String(v).toLowerCase()),integer=(v,min,max)=>v!==''&&v!=null&&Number.isSafeInteger(Number(v))&&Number(v)>=min&&Number(v)<=max;
+ const unique=(rows,key)=>{if(!Array.isArray(rows))throw Error('缺少企劃表：'+key);const seen=new Set();for(const r of rows){if(!r[key]||seen.has(String(r[key])))throw Error('交換所企劃 ID 空白或重複：'+key);seen.add(String(r[key]));}};
+ unique(data.ExchangeConfig,'Key');unique(data.ExchangeRecipes,'RecipeID');
+ const cfg=Object.fromEntries(data.ExchangeConfig.map(r=>[r.Key,r.Value]));
+ if(!integer(cfg.PowderMin,1,100)||!integer(cfg.PowderMax,Number(cfg.PowderMin),100))throw Error('寶石粉末產量設定無效');
+ if(!integer(cfg.WorldBossPowderMin,1,100)||!integer(cfg.WorldBossPowderMax,Number(cfg.WorldBossPowderMin),100))throw Error('世界 BOSS 寶石粉末產量設定無效');
+ const table={GEM:['Gems','GemID'],EQUIPMENT:['Equipment','ItemID'],CONSUMABLE:['Consumables','ContentID']};
+ const find=(kind,id)=>{const [t,k]=table[kind]||[];return (data[t]||[]).filter(r=>r[k]===id&&r.Enabled!==false&&String(r.Enabled).toLowerCase()!=='false');};
+ for(const r of data.ExchangeRecipes){
+  if(!yes(r.Enabled))continue;
+  if(!['POWDER','GEM'].includes(r.CostType)||!integer(r.CostQuantity,1,1000000)||!integer(r.RewardQuantity,1,99)||!table[r.RewardType]||find(r.RewardType,r.RewardID).length!==1||['gmsword','gemPowder'].includes(r.RewardID))throw Error('交換配方無效：'+r.RecipeID);
+  if(r.CostType==='POWDER'&&r.CostID!=='gemPowder'||r.CostType==='GEM'&&(find('GEM',r.CostID).length!==1||Number(r.CostQuantity)>100))throw Error('交換材料無效：'+r.RecipeID);
+ }
+ if(yes(cfg.Enabled)&&find('CONSUMABLE','gemPowder').length!==1)throw Error('缺少寶石粉末消耗品設定');
+ for(const row of data.WorldBossPool||[]){
+  if(row.SkillKey!=='world_raid525')continue;
+  let p;try{p=JSON.parse(row.SkillParams)}catch(_){throw Error('世界 BOSS 招式參數格式無效：'+row.BossID)}
+  const positive=v=>v!==null&&v!==''&&Number.isFinite(Number(v))&&Number(v)>0,turns=v=>Array.isArray(v)&&v.every(n=>integer(n,1,99));
+  if(!p||!['physical','magic'].includes(p.attackKind)||!positive(p.multiplier)||!p.name
+   ||p.extraHitsPerTurn!=null&&!integer(p.extraHitsPerTurn,0,10)
+   ||p.missingHpDamageScale!=null&&(!Number.isFinite(Number(p.missingHpDamageScale))||Number(p.missingHpDamageScale)<0)
+   ||p.burstTurns&&(!turns(p.burstTurns)||!['physical','magic'].includes(p.burstKind)||!positive(p.burstMultiplier)||!p.burstName)
+   ||p.status&&(!['poison','burning','armor_break'].includes(p.status.id)||!integer(p.status.stacks,1,99)||p.status.duration!=null&&!integer(p.status.duration,1,99)||p.status.turns&&!turns(p.status.turns)))throw Error('世界 BOSS 招式設定無效：'+row.BossID);
+ }
+}
+
+
+// 525 exchange planning installer. Draft values require review before running.
+// Never publishes automatically; existing prices/abilities are not overwritten.
+const EXCHANGE_DRAFT525_ = {"ExchangeConfig":[{"Key":"Enabled","Value":true},{"Key":"PowderMin","Value":2},{"Key":"PowderMax","Value":5},{"Key":"WorldBossPowderMin","Value":20},{"Key":"WorldBossPowderMax","Value":50}],"ExchangeRecipes":[{"RecipeID":"powder_judgmentPrism","Enabled":true,"DisplayOrder":1,"CostType":"POWDER","CostID":"gemPowder","CostQuantity":80,"RewardType":"GEM","RewardID":"judgmentPrism","RewardQuantity":1},{"RecipeID":"powder_judgment","Enabled":true,"DisplayOrder":2,"CostType":"POWDER","CostID":"gemPowder","CostQuantity":200,"RewardType":"EQUIPMENT","RewardID":"judgment","RewardQuantity":1},{"RecipeID":"gem_judgment","Enabled":true,"DisplayOrder":3,"CostType":"GEM","CostID":"judgmentPrism","CostQuantity":1,"RewardType":"EQUIPMENT","RewardID":"judgment","RewardQuantity":1},{"RecipeID":"powder_witchHexGem","Enabled":true,"DisplayOrder":4,"CostType":"POWDER","CostID":"gemPowder","CostQuantity":80,"RewardType":"GEM","RewardID":"witchHexGem","RewardQuantity":1},{"RecipeID":"powder_lichRing","Enabled":true,"DisplayOrder":5,"CostType":"POWDER","CostID":"gemPowder","CostQuantity":160,"RewardType":"EQUIPMENT","RewardID":"lichRing","RewardQuantity":1},{"RecipeID":"gem_lichRing","Enabled":true,"DisplayOrder":6,"CostType":"GEM","CostID":"witchHexGem","CostQuantity":1,"RewardType":"EQUIPMENT","RewardID":"lichRing","RewardQuantity":1},{"RecipeID":"powder_cyberCoreGem","Enabled":true,"DisplayOrder":7,"CostType":"POWDER","CostID":"gemPowder","CostQuantity":80,"RewardType":"GEM","RewardID":"cyberCoreGem","RewardQuantity":1},{"RecipeID":"powder_coreOverclockPlugin","Enabled":true,"DisplayOrder":8,"CostType":"POWDER","CostID":"gemPowder","CostQuantity":200,"RewardType":"EQUIPMENT","RewardID":"coreOverclockPlugin","RewardQuantity":1},{"RecipeID":"gem_coreOverclockPlugin","Enabled":true,"DisplayOrder":9,"CostType":"GEM","CostID":"cyberCoreGem","CostQuantity":1,"RewardType":"EQUIPMENT","RewardID":"coreOverclockPlugin","RewardQuantity":1},{"RecipeID":"powder_twilightDragonHeart","Enabled":true,"DisplayOrder":10,"CostType":"POWDER","CostID":"gemPowder","CostQuantity":80,"RewardType":"GEM","RewardID":"twilightDragonHeart","RewardQuantity":1},{"RecipeID":"powder_twilightSword","Enabled":true,"DisplayOrder":11,"CostType":"POWDER","CostID":"gemPowder","CostQuantity":200,"RewardType":"EQUIPMENT","RewardID":"twilightSword","RewardQuantity":1},{"RecipeID":"gem_twilightSword","Enabled":true,"DisplayOrder":12,"CostType":"GEM","CostID":"twilightDragonHeart","CostQuantity":1,"RewardType":"EQUIPMENT","RewardID":"twilightSword","RewardQuantity":1},{"RecipeID":"powder_phantomHeroGem","Enabled":true,"DisplayOrder":13,"CostType":"POWDER","CostID":"gemPowder","CostQuantity":80,"RewardType":"GEM","RewardID":"phantomHeroGem","RewardQuantity":1},{"RecipeID":"powder_phantomLegendCloak","Enabled":true,"DisplayOrder":14,"CostType":"POWDER","CostID":"gemPowder","CostQuantity":240,"RewardType":"EQUIPMENT","RewardID":"phantomLegendCloak","RewardQuantity":1},{"RecipeID":"gem_phantomLegendCloak","Enabled":true,"DisplayOrder":15,"CostType":"GEM","CostID":"phantomHeroGem","CostQuantity":1,"RewardType":"EQUIPMENT","RewardID":"phantomLegendCloak","RewardQuantity":1},{"RecipeID":"powder_potion","Enabled":true,"DisplayOrder":16,"CostType":"POWDER","CostID":"gemPowder","CostQuantity":5,"RewardType":"CONSUMABLE","RewardID":"redPotion","RewardQuantity":1},{"RecipeID":"powder_petExp","Enabled":true,"DisplayOrder":17,"CostType":"POWDER","CostID":"gemPowder","CostQuantity":10,"RewardType":"CONSUMABLE","RewardID":"petExpPotion","RewardQuantity":1},{"RecipeID":"powder_hammer","Enabled":true,"DisplayOrder":18,"CostType":"POWDER","CostID":"gemPowder","CostQuantity":200,"RewardType":"CONSUMABLE","RewardID":"legendaryHammer","RewardQuantity":1}],"Gems":[{"GemID":"judgmentPrism","Name":"審判稜晶","HP":0,"DEF":0,"PATK":18,"MATK":18,"Crit":0,"CritDamage":0,"EffectKey":"fx_incoming_crit_minus_10","VisualColor":"gold","Price":100,"BossOnly":true},{"GemID":"witchHexGem","Name":"魔巫咒晶","HP":50,"DEF":0,"PATK":0,"MATK":25,"Crit":0,"CritDamage":0,"EffectKey":"fx_cast_heal_maxhp_5_enemy_debuff","VisualColor":"purple","Price":100,"BossOnly":true},{"GemID":"cyberCoreGem","Name":"賽博核心","HP":0,"DEF":50,"PATK":0,"MATK":0,"Crit":0,"CritDamage":0,"EffectKey":"fx_magic_reduce_per_def_100_percent_5_cap_90","VisualColor":"cyan","Price":100,"BossOnly":true},{"GemID":"twilightDragonHeart","Name":"薄暮龍心","HP":0,"DEF":0,"PATK":20,"MATK":20,"Crit":0,"CritDamage":0,"EffectKey":"fx_dual_attack_per_enemy_burning_8","VisualColor":"orange","Price":100,"BossOnly":true},{"GemID":"phantomHeroGem","Name":"幻影英魂","HP":60,"DEF":0,"PATK":15,"MATK":15,"Crit":0,"CritDamage":0,"EffectKey":"fx_oncrit_status_enemy_stun_8_1_1","VisualColor":"white","Price":100,"BossOnly":true}],"WorldBossPool":[{"BossID":"lightJudge","Name":"光之審判主","Icon":"☀️","Enabled":true,"Weight":100,"SkillKey":"world_raid525","SkillParams":"{\"attackKind\":\"physical\",\"multiplier\":1,\"name\":\"審判之擊\",\"burstTurns\":[3,5],\"burstKind\":\"magic\",\"burstMultiplier\":2,\"burstName\":\"聖光裁決\"}","SkillDescription":"每回合物攻100%物理攻擊1次；第3、5回合改為【聖光裁決】，魔攻200%魔法攻擊1次。","RewardGemID":"judgmentPrism"},{"BossID":"darkWitch","Name":"暗之魔巫","Icon":"🌑","Enabled":true,"Weight":100,"SkillKey":"world_raid525","SkillParams":"{\"attackKind\":\"magic\",\"multiplier\":1,\"name\":\"魔巫連擊\",\"extraHitsPerTurn\":1,\"status\":{\"id\":\"poison\",\"stacks\":1,\"turns\":[2,4]},\"statusName\":\"腐蝕咒術\"}","SkillDescription":"每擊造成魔攻100%魔法傷害；第1～5回合分別攻擊1～5次。第2、4回合每次命中後附加中毒1層。","RewardGemID":"witchHexGem"},{"BossID":"cyberSentinel","Name":"賽博典獄長","Icon":"🤖","Enabled":true,"Weight":100,"SkillKey":"world_raid525","SkillParams":"{\"attackKind\":\"physical\",\"multiplier\":1,\"name\":\"裝甲破解\",\"status\":{\"id\":\"armor_break\",\"duration\":2,\"stacks\":1}}","SkillDescription":"每回合物攻100%物理攻擊1次；每次命中後附加破防2回合，防禦降低比例沿用狀態設定。","RewardGemID":"cyberCoreGem"},{"BossID":"twilightDragon","Name":"薄暮巨龍","Icon":"🐉","Enabled":true,"Weight":100,"SkillKey":"world_raid525","SkillParams":"{\"attackKind\":\"magic\",\"multiplier\":1,\"name\":\"薄暮龍焰\",\"burstTurns\":[5],\"burstKind\":\"magic\",\"burstMultiplier\":2,\"burstName\":\"暮光吐息\",\"status\":{\"id\":\"burning\",\"stacks\":1}}","SkillDescription":"每回合魔攻100%魔法攻擊1次，命中後附加燃燒1層；第5回合改為【暮光吐息】，魔攻200%魔法攻擊1次，仍附加燃燒。","RewardGemID":"twilightDragonHeart"},{"BossID":"phantomLegend","Name":"幻影．傳說冒險者","Icon":"🎭","Enabled":true,"Weight":100,"SkillKey":"world_raid525","SkillParams":"{\"attackKind\":\"physical\",\"multiplier\":1,\"name\":\"英雄終擊\",\"missingHpDamageScale\":1}","SkillDescription":"每回合物攻100%物理攻擊1次；依BOSS目前已損失HP比例等量增加傷害。損失40%HP時，攻擊傷害提高40%；每次攻擊重新計算。","RewardGemID":"phantomHeroGem"}],"Consumables":[{"ContentID":"gemPowder","Name":"寶石粉末","Kind":"other","Price":0,"Enabled":true,"ShopEnabled":false,"AutoUse":false,"Description":"分解寶石取得，用於交換所兌換物品。一般寶石每顆 2～5 份；世界 BOSS 來源寶石每顆 20～50 份。"}]};
+function previewExchange525(){
+ const book=ss_(),keyFor={ExchangeConfig:'Key',ExchangeRecipes:'RecipeID',Gems:'GemID',WorldBossPool:'BossID',Consumables:'ContentID'},changes=[];
+ for(const name of Object.keys(EXCHANGE_DRAFT525_)){
+  const sh=book.getSheetByName(name),values=sh?sh.getDataRange().getValues():[],headers=values[0]||[],key=keyFor[name],ki=headers.indexOf(key);
+  if(sh&&ki<0)throw Error(name+' 缺少 '+key+' 欄位，未修改。');
+  const ids=values.slice(1).map(row=>String(row[ki]));if(new Set(ids.filter(Boolean)).size!==ids.filter(Boolean).length)throw Error(name+' 有重複 ID，未修改。');
+  changes.push({sheet:name,add:EXCHANGE_DRAFT525_[name].filter(row=>!ids.includes(String(row[key]))).map(row=>row[key]),create:!sh});
+ }
+ for(const name of ['DungeonBosses','DungeonDifficulties']){const sh=book.getSheetByName(name);if(sh&&sh.getDataRange().getValues()[0].indexOf('Enabled')<0)throw Error(name+' 缺少 Enabled 欄位，未修改。');}
+ return {changes,disable:['DungeonBosses','DungeonDifficulties'],published:false};
+}
+function applyExchange525(){
+ const lock=LockService.getScriptLock();if(!lock.tryLock(1000))throw Error('另一個企劃操作尚未完成');
+ try{
+  const preview=previewExchange525(),book=ss_(),backupSuffix=Utilities.formatDate(new Date(),'Asia/Taipei','MMddHHmmss'),keys={ExchangeConfig:'Key',ExchangeRecipes:'RecipeID',Gems:'GemID',WorldBossPool:'BossID',Consumables:'ContentID'};
+  for(const name of [...Object.keys(EXCHANGE_DRAFT525_),'DungeonBosses','DungeonDifficulties']){const sh=book.getSheetByName(name);if(sh)sh.copyTo(book).setName(name+'_bak525_'+backupSuffix);}
+  for(const [name,rows] of Object.entries(EXCHANGE_DRAFT525_)){
+   let sh=book.getSheetByName(name);if(!sh)sh=book.insertSheet(name);
+   let values=sh.getLastRow()?sh.getDataRange().getValues():[],headers=values[0]||[];
+   for(const h of Object.keys(rows[0]))if(!headers.includes(h))headers.push(h);
+   sh.getRange(1,1,1,headers.length).setValues([headers]);
+   const key=keys[name],ki=headers.indexOf(key),ids=new Set(values.slice(1).map(row=>String(row[ki])));
+   const missing=rows.filter(row=>!ids.has(String(row[key])));
+   if(missing.length)sh.getRange(Math.max(2,sh.getLastRow()+1),1,missing.length,headers.length).setValues(missing.map(row=>headers.map(h=>row[h]??'')));
+  }
+  for(const name of ['DungeonBosses','DungeonDifficulties']){const sh=book.getSheetByName(name);if(!sh)continue;const values=sh.getDataRange().getValues(),col=values[0].indexOf('Enabled');if(col<0)throw Error(name+' 缺少 Enabled 欄位');for(let i=1;i<values.length;i++)if(values[i].some(v=>v!==''))sh.getRange(i+1,col+1).setValue(false);}
+  SpreadsheetApp.flush();return {...preview,applied:true,published:false};
+ }finally{lock.releaseLock();}
 }

@@ -1,0 +1,36 @@
+import {PGlite} from '@electric-sql/pglite';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import assert from 'node:assert/strict';
+const draft=JSON.parse(fs.readFileSync('tools/planning/exchange525-draft.json'));
+const data=JSON.parse(fs.readFileSync('tools/tests/exchange525-planning.json'));
+const source=fs.readFileSync('tools/planning/maintenance482.gs','utf8');
+new vm.Script(source);
+const sheets=new Map();let stamp=0,released=0;
+function sheet(name,rows){const s={rows:structuredClone(rows),getDataRange(){return {getValues:()=>structuredClone(this.rows)}},getLastRow(){return this.rows.length},getRange(r,c,n=1,m=1){return {setValues:values=>{for(let i=0;i<n;i++){s.rows[r-1+i]??=[];for(let j=0;j<m;j++)s.rows[r-1+i][c-1+j]=values[i][j]}},setValue:value=>{s.rows[r-1][c-1]=value}}},copyTo(){return sheet('copy-'+(++stamp),this.rows)},setName(next){sheets.delete(name);name=next;sheets.set(name,this);return this}};sheets.set(name,s);return s}
+for(const name of ['Gems','Consumables','WorldBossPool','DungeonBosses','DungeonDifficulties']){const keys=Object.keys(data[name][0]);sheet(name,[keys,...data[name].map(row=>keys.map(k=>row[k]??''))])}
+sheet('ExchangeRecipes',[Object.keys(draft.ExchangeRecipes[0]),Object.values({...draft.ExchangeRecipes[0],CostQuantity:123})]);
+const ctx=vm.createContext({ss_:()=>({getSheetByName:name=>sheets.get(name),insertSheet:name=>sheet(name,[])}),LockService:{getScriptLock:()=>({tryLock:()=>true,releaseLock:()=>released++})},Utilities:{formatDate:()=>String(++stamp)},SpreadsheetApp:{flush(){}}});
+vm.runInContext(source.slice(source.indexOf('function validateExchangePlanning525_')),ctx);
+vm.runInContext('previewExchange525()',ctx);assert.equal(sheets.size,6);
+vm.runInContext('applyExchange525()',ctx);assert.equal(released,1);
+const rows=name=>{const [h,...r]=sheets.get(name).rows;return r.map(v=>Object.fromEntries(h.map((k,i)=>[k,v[i]])))};
+assert.equal(rows('ExchangeRecipes')[0].CostQuantity,123);
+assert.equal(rows('ExchangeRecipes').length,18);
+assert(rows('DungeonBosses').every(r=>r.Enabled===false));
+const length=rows('Gems').length;vm.runInContext('applyExchange525()',ctx);assert.equal(rows('Gems').length,length);
+assert([...sheets.keys()].some(k=>k.startsWith('Gems_bak525_')));
+ctx.data={...data,...Object.fromEntries(Object.keys(draft).map(k=>[k,rows(k)]))};vm.runInContext('validateExchangePlanning525_(data)',ctx);
+sheets.get('DungeonBosses').rows[0]=['BossID'];const before=sheets.size;assert.throws(()=>vm.runInContext('applyExchange525()',ctx),/Enabled/);assert.equal(sheets.size,before);
+console.log('PASS .gs syntax, planning validation, backups, existing custom price retained, repeat-safe, preflight before writes');
+const db=new PGlite();
+await db.exec('create table "GameDataCurrent"(channel text primary key,version text,published_at timestamptz,data_json jsonb);create table "GameDataVersions"(version text primary key,published_at timestamptz,published_by text,data_json jsonb);');
+await db.query('insert into "GameDataCurrent" values($1,$2,now(),$3)',['production','before525',{data}]);
+const sql=fs.readFileSync('tools/planning/publish_exchange525.sql','utf8');await db.exec(sql);
+let result=(await db.query('select data_json from "GameDataCurrent"')).rows[0].data_json;
+assert.equal(result.data.ExchangeRecipes.length,18);assert(result.data.DungeonBosses.every(r=>r.Enabled===false));
+await db.exec(sql);assert.equal((await db.query('select count(*)::int n from "GameDataVersions"')).rows[0].n,2);
+result.data.ExchangeRecipes[0].CostQuantity=321;await db.query('update "GameDataCurrent" set data_json=$1',[result]);
+await assert.rejects(db.exec(sql),/PLANNING_CONFLICT/);await db.exec('rollback');
+assert.equal((await db.query('select data_json from "GameDataCurrent"')).rows[0].data_json.data.ExchangeRecipes[0].CostQuantity,321);
+console.log('PASS publication backup, idempotence and conflict rollback');await db.close();
