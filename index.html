@@ -6956,8 +6956,9 @@ function openFacility402_(route){
  facilityMode402_='buy';marketKey402_='';portalChoice402_='story';priceOrder402_='';keeperMood402_=0;
  if(route==='shop'){refreshShop();if(!shopBulkSellBusy61_){shopBulkSellMode_=false;shopBulkSellSelected_.clear()}}
  if(route==='combatHub')battleView349_.story=false;
- openTownPage396_(route);
+ const opened=openTownPage396_(route);
  if(route==='auction'&&isCloudLoggedIn()&&!applyAuctionCachedPage_())void loadAuctionPage_(false);
+ return opened;
 }
 function keeper402_(mood){
  keeperMood402_=mood;const el=document.querySelector('.keeper402');if(el){el.dataset.face=mood;el.querySelector('p').textContent=keeperLines402_[mood]}
@@ -7504,8 +7505,12 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&townRun31
 window.addEventListener('pagehide',stopTown311_);
 window.addEventListener('pageshow',()=>{if(state.page==='town')mountTown311_();});
 function openTownAchievements311_(){openTownPage396_('achievements');}
-function openTownPage396_(route){
+function openTownPage396_(route,planningChecked528_=false){
  if(typeof hubActive413_==='function'&&hubActive413_())return hubQuick413_(route);
+ if(route==='combatHub'&&viewMode_==='desktop'&&!planningChecked528_){
+  if(!townCanAct311_())return;
+  return withPlanningEntry142_(()=>openTownPage396_(route,true));
+ }
  const pages={achievements:['成就','medal'],catalog:['圖鑑','book'],prepare:['整備','shield'],shop:['旅人商店','shop'],auction:['拍賣場','auction'],combatHub:['戰鬥傳送門','portal'],leaderboard:['排行榜','rank']};
  if(!Object.hasOwn(pages,route))return;
  const [label,icon]=pages[route];
