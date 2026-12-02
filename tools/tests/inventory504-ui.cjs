@@ -2,14 +2,14 @@ const {chromium,webkit}=require('/opt/codex/runtimes/codex-primary-runtime/depen
 const fs=require('fs'),assert=require('assert/strict');
 async function flipView(p){if(await p.locator('.mobile-picker509').count()){await p.locator('.mobile-picker509 .view-control204 summary').click();await p.locator('.mobile-picker509 .view-control204 button[aria-pressed=false]').click()}else await p.locator('[aria-label="切換檢視方式"]').click()}
 (async()=>{
- const data=JSON.parse(fs.readFileSync('supabase/tests/fixtures/mist468-planning.json'));
+ const data=JSON.parse(fs.readFileSync('supabase/tests/fixtures/game-planning529.json'));
  const engine=process.env.BROWSER||'chromium',browser=await(engine==='webkit'?webkit.launch():chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']}));
  fs.mkdirSync('/workspace/outputs/ui504',{recursive:true});
  try{for(const [view,width,height]of [['desktop',1440,900],['mobile',390,844],['mobile',320,568],['mobile',844,390]]){
   const p=await browser.newPage({viewport:{width,height}}),errors=[];p.on('pageerror',e=>{if(!e.message.startsWith('ResizeObserver'))errors.push(e.message)});
-  await p.route('**/*',r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.continue():r.abort());await p.goto('http://127.0.0.1:8443/',{waitUntil:'networkidle'});await p.addScriptTag({content:fs.readFileSync('tools/tests/mist465-preview-fixture.js','utf8')});
+  await p.route('**/*',r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.continue():r.abort());await p.goto('http://127.0.0.1:8443/',{waitUntil:'networkidle'});await p.addScriptTag({content:fs.readFileSync('tools/tests/game-preview529.js','utf8')});
   await p.evaluate(({data,view})=>{
-   installMistPreview465({data},view);loginRequiredActive_=()=>false;applyGameConfigRows_(data.GameConfig);applyEquipmentRows_(data.Equipment);applyGemRows_(data.Gems);applyEnhancementRows_(data.Enhancement);render=previewOriginalRender465;initialEntryShown45_=true;
+   installGamePreview529({data},view);loginRequiredActive_=()=>false;applyGameConfigRows_(data.GameConfig);applyEquipmentRows_(data.Equipment);applyGemRows_(data.Gems);applyEnhancementRows_(data.Enhancement);render=previewOriginalRender529;initialEntryShown45_=true;
    const make=(id,template)=>({...itemTemplates[template],id,template,kind:'equipment',enhance:0,sockets:1,gems:[null]});
    const templates=Object.keys(itemTemplates).filter(k=>itemTemplates[k].slot==='weapon').slice(0,8);window.items504=templates.map((t,i)=>make('item504-'+i,t));items504[0].name='測試武器甲';items504[1].name='測試武器乙';
    const rings=Object.keys(itemTemplates).filter(k=>itemTemplates[k].slot==='ring').slice(0,2);itemTemplates[rings[0]].equipmentLevel464=20;itemTemplates[rings[1]].equipmentLevel464=90;
@@ -47,28 +47,6 @@ async function flipView(p){if(await p.locator('.mobile-picker509').count()){awai
    const gem=p.locator('.gem-pick-card:visible').first(),chosen=await gem.getAttribute('data-gem-index');await gem.evaluate(el=>{const e=new Event('touchstart',{bubbles:true});Object.defineProperty(e,'touches',{value:[{clientX:100,clientY:200}]});el.dispatchEvent(e)});await p.waitForTimeout(470);await gem.dispatchEvent('touchend',{});await gem.click();assert.equal(await p.evaluate(()=>equipCalls504.length),1,'long press must not socket');await gem.click();assert.equal(await p.evaluate(()=>equipCalls504.at(-1)[2]),Number(chosen));
    await p.evaluate(()=>openPrepareEquipPicker('weapon'));await p.locator('[aria-label="搜尋物品"]').fill('不存在的裝備XYZ');assert.equal(await p.locator('.quick-option:visible').count(),0);assert(await p.locator('.mobile-picker-empty509').isVisible());await p.evaluate(()=>closeQuickPicker());
   }
-  await p.evaluate(()=>{
-   state.page='mist';state.currentBattle=null;mist465_.preview=false;mist465_.tab='map';const d=mist465_.data;d.inventory={equipment:[...items504,{...rings504[0],id:'bagRing'}],gems:gems504,chests:[]};d.equipment={weapon:{...items504[0],id:'wornWeapon'},ring1:rings504[0],ring2:rings504[1]};d.skills={active:['slash'],passive:null};d.ownedSkills=['slash'];d.stats={hp:1000,patk:100,matk:50,def:40,crit:10,critDamage:100};d.pendingLoot=[];d.starter=null;d.chestReveals471=[];mist465_.pending=null;mist465_.loading=false;window.discards504=[];mistDo469_=async(a,p)=>discards504.push({a,p});render();mistOpenPrep474_('bag');
-  });
-  const first=p.locator('.cell402').first();await first.click();
-  const discard=p.locator(view==='mobile'?'#modal .mist-discard504':'#mistPrep474 .detail402 .mist-discard504');assert.equal(await discard.innerText(),'丟棄');
-  const color=await discard.evaluate(e=>getComputedStyle(e).borderColor);assert.equal(color,'rgb(189, 100, 100)');
-  await discard.click();await p.waitForSelector('#uiConfirmOverlay');assert.equal(await p.evaluate(()=>discards504.length),0);await p.getByRole('button',{name:'取消',exact:true}).last().click();assert.equal(await p.evaluate(()=>discards504.length),0);
-  await discard.click();await p.locator('#uiConfirmOverlay .primary').click();await p.waitForTimeout(30);assert.equal(await p.evaluate(()=>discards504.length),1);
-  // Switching accounts while the confirmation is open must not discard another account's item.
-  await discard.click();await p.waitForSelector('#uiConfirmOverlay');await p.evaluate(()=>cloudMeta.accountId='changed504');await p.locator('#uiConfirmOverlay .primary').click();await p.waitForTimeout(30);assert.equal(await p.evaluate(()=>discards504.length),1);await p.evaluate(()=>{cloudMeta.accountId='preview-adventurer';closeModal()});
-  if(view==='desktop'){
-   const ring=p.locator('.cell402').filter({has:p.locator('[data-unused]')});
-   await p.evaluate(()=>{const i=marketRows402_.findIndex(r=>r.key==='bagRing');showItem404_(document.querySelector('[data-market-index404="'+i+'"]'),marketRows402_[i]);});
-   assert.equal(await p.locator('#itemTip404.mist-compare504').count(),1);assert.match(await p.locator('#itemTip404>section').nth(1).innerText(),/Lv.90/);
-   const box=await p.locator('#itemTip404').boundingBox();assert(box.x>=0&&box.x+box.width<=width&&box.y+box.height<=height+1,JSON.stringify(box));
-   await p.screenshot({path:'/workspace/outputs/ui504/compare-desktop.png'});
-   await p.evaluate(()=>{hideItem404_();mistClosePrep474_(false);state.page='prepare';render();openPrepareEquipPicker('weapon');const e=document.querySelector('.pick-tile401[data-pick-index504="1"]');showItem404_(e,e.detailRow404_());});assert.equal(await p.locator('.mist-compare504').count(),0);
-  }
-  if(view==='mobile'){
-   await p.evaluate(()=>{mistClosePrep474_(false);mistEquipPicker469_('weapon')});assert.equal(await p.locator('.picker401').count(),0);await p.locator('[aria-label="搜尋物品"]').fill('測試武器乙');await p.locator('.quick-option:visible .quick-option-actions button:visible,.quick-option:visible .picker-tile510:visible').click();assert.equal(await p.evaluate(()=>discards504.at(-1).a),'equip');assert.equal(await p.evaluate(()=>discards504.at(-1).p.itemId),'item504-1');
-   await p.evaluate(()=>{closeQuickPicker();mistGemPicker469_('wornWeapon')});await p.locator('.gem-pick-card').first().click();assert.equal(await p.evaluate(()=>discards504.at(-1).a),'gem/insert');const before=await p.evaluate(()=>discards504.length);await p.evaluate(()=>cloudMeta.accountId='changed509');await p.locator('.gem-pick-card').first().click();assert.equal(await p.evaluate(()=>discards504.length),before);assert.equal(await p.locator('#quickPicker').count(),0);
-  }
-  assert.deepEqual(errors,[]);console.log(engine,width,'picker filtering/layout/original IDs and Mist discard confirmation/account guard/comparison PASS');await p.close();
+  assert.deepEqual(errors,[]);console.log(engine,width,'picker filtering/layout/original IDs PASS');await p.close();
  }}finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -7,7 +7,7 @@ const dir=new URL('../functions/game-api/',import.meta.url);
 const lease=await import('data:text/javascript;base64,'+Buffer.from(fs.readFileSync(new URL('lease446.ts',dir),'utf8')).toString('base64'));
 let src=fs.readFileSync(new URL('index.ts',dir),'utf8');src=src.slice(0,src.indexOf('// Log interrupted phases')).replace(/^import .*;\n/gm,'').replaceAll('export function ','function ');
 const ctx={crypto:webcrypto,TextEncoder,TextDecoder,Uint8Array,Uint32Array,URL,Response,Request,AbortSignal,setTimeout,clearTimeout,console:{info(){},error(){}},...lease};vm.createContext(ctx);vm.runInContext(src+'\nthis.profile=publicProfile518;this.api=makeGameApi;this.stats=secureStats78;',ctx);
-const planning=JSON.parse(fs.readFileSync(new URL('./fixtures/mist468-planning.json',import.meta.url)));
+const planning=JSON.parse(fs.readFileSync(new URL('./fixtures/game-planning529.json',import.meta.url)));
 const save={nickname:'測試玩家',level:10,base:{},talentSpent:{},inventory:[{id:'private-item-id',template:'starterBlade1',name:'啟程之刃',slot:'weapon',enhance:3,stats:{patk:10},gems:[],private:'secret-inventory'}],equipment:{weapon:'private-item-id',rings:[]},equippedSkills:['slash'],passive:['adventurerAptitude'],skillsOwned:['slash'],mainProgressEpoch:411,maxCleared:55,gold:123456,credentials:'PRIVATE_SECRET',pets297:[{id:'private-pet',species:'spiritDeer',level:5,traits:[]}],equippedPet297:'private-pet'};
 const id='11111111-2222-3333-4444-555555555555';
 test('public profile uses authoritative stats, equipment and explicit public fields without mutating save',()=>{

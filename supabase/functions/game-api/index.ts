@@ -1,5 +1,4 @@
 // @ts-nocheck
-import { handleMist468 } from './mist-api468.js';
 import { createGameLease446, retainGameRequest446 } from './lease446.ts';
 /* Shared planning compiler and migration. No game-content fallback. */
 (function(g){
@@ -5530,7 +5529,7 @@ export function publicProfile518(save, rules, presence, avatarId) {
 // v453: full dependency audit and response-parity tests; writes remain serialized.
 const readOnlyActions453 = new Set(['arena/ranking','arena/revenge/list','arena/reports','worldboss/ranking','auction/my-sales']);
 const readActions446 = new Set(['battle/status', 'quest/status', 'chaos/catalog', ...readOnlyActions453]);
-const traceActions446 = new Set(['health','leaderboard','data/version','data/bootstrap','profile/public','profile/avatar/get','profile/avatar/set','profile/nickname','save/get','save/set','auction/list','auction/create','auction/cancel','auction/buy','auction/my-sales','auction/claim','battle/status','battle/cancel','battle/start','battle/finish','worldboss/status','worldboss/ranking','worldboss/reward/check','worldboss/start','worldboss/submit','worldboss/chest/open','redeem/claim','login-gift/status','login-gift/checkin','login-gift/ack','mist/status','mist/join','mist/respawn','mist/move','mist/flag','mist/unflag','mist/hide','mist/chest/open','mist/chest/confirm','mist/loot/take','mist/loot/discard','mist/equip','mist/unequip','mist/discard','mist/gem/insert','mist/gem/remove','mist/skills','mist/forge','mist/supply','mist/resource/claim','mist/road-chest/open','mist/reports/read','mist/battle/start','mist/battle/turn','mist/battle/leave','mist/reward/claim','achievement/claim','arena/status','arena/defense/upload','arena/matches','arena/battle/start','arena/battle/submit','arena/revenge/list','arena/reports','arena/ranking','arena/reward/claim','quest/status','quest/activity','quest/openEgg','quest/seen','quest/accept','quest/claim','chaos/catalog','chaos/open','system/tick','pet/buy','pet/equip','pet/lock','pet/meta','pet/open','pet/potion','pet/recover-buy','pet/release','pet/train','extreme/status','extreme/start','extreme/progress','extreme/claim','relic/status','relic/start','relic/equip','relic/battle','relic/progress','relic/victory','relic/death','relic/choose','relic/reveal','relic/advance','relic/camp','relic/retreat']);
+const traceActions446 = new Set(['health','leaderboard','data/version','data/bootstrap','profile/public','profile/avatar/get','profile/avatar/set','profile/nickname','save/get','save/set','auction/list','auction/create','auction/cancel','auction/buy','auction/my-sales','auction/claim','battle/status','battle/cancel','battle/start','battle/finish','worldboss/status','worldboss/ranking','worldboss/reward/check','worldboss/start','worldboss/submit','worldboss/chest/open','redeem/claim','login-gift/status','login-gift/checkin','login-gift/ack','achievement/claim','arena/status','arena/defense/upload','arena/matches','arena/battle/start','arena/battle/submit','arena/revenge/list','arena/reports','arena/ranking','arena/reward/claim','quest/status','quest/activity','quest/openEgg','quest/seen','quest/accept','quest/claim','chaos/catalog','chaos/open','system/tick','pet/buy','pet/equip','pet/lock','pet/meta','pet/open','pet/potion','pet/recover-buy','pet/release','pet/train','extreme/status','extreme/start','extreme/progress','extreme/claim','relic/status','relic/start','relic/equip','relic/battle','relic/progress','relic/victory','relic/death','relic/choose','relic/reveal','relic/advance','relic/camp','relic/retreat']);
 const activeRequests446 = new Map();
 export function makeGameApi(env,fetcher=fetch){return async req=>{
  const owner=crypto.randomUUID(),started=Date.now();
@@ -5608,29 +5607,6 @@ export function makeGameApi(env,fetcher=fetch){return async req=>{
    if(body.action==='profile/avatar/set'&&!present)return reply(503,{ok:false,error:'AVATAR_PROFILE_WRITE_FAILED'});
    return reply(200,{ok:true,accountId:String(actor.accountId),avatarId:present?value:1,avatarSet:present});
   }
-  if(body.action.startsWith('mist/')&&env('MIST_RUNTIME468_ENABLED')!=='false'){
-   if(body.action==='mist/reward/claim')return reply(200,await rpc('game_mist_reward_claim468',{p_account:actor.accountId,p_season:String(body.seasonId||''),p_expected_revision:Number(body.expectedSaveRevision)||null}));
-   return reply(200,await handleMist468(rpc,actor.accountId,body));
-  }
-  // Run mode housekeeping outside the legacy mutation lease; no player save is touched.
-  if(cron&&body.action==='system/tick'&&env('MIST_RUNTIME468_ENABLED')!=='false'){
-   phase='mist_housekeeping';try{const result=await handleMist468(rpc,null,{action:'system/mistTick'});if(!result.ok)trace('mist_tick_retry');}catch(_){trace('mist_tick_failed');}
-  }
-  // v465: independent service-only read; never acquires the global mutation lease.
-  // Exploration RPCs remain internal until combat/loot/settlement are complete.
-  if(body.action==='mist/status'){
-   let data;
-   if(env('MIST_SCHEMA465_READY')==='true')data=await rpc('game_mist_observe465',{p_account:actor.accountId});
-   else{
-    // The preparing entrance can ship before the independent exploration schema.
-    // Project only progress fields; never download or expose the full save here.
-    const saves=await remote('/rest/v1/PlayerSaves?account_id=eq.'+encodeURIComponent(actor.accountId)+'&select=progress:save_json-%3EmaxCleared,epoch:save_json-%3EmainProgressEpoch');
-    const unlocked=saves.length===1&&Number(saves[0].progress)>=1&&Number(saves[0].epoch)===411;
-    data=unlocked?{ok:true,self:null,cells:[],ranking:[],reports:[]}:{ok:false,error:'MIST_NOT_UNLOCKED'};
-   }
-   return reply(200,{...data,ready:false,message:data.ok?'戰境準備中。正式開放後即可參加，不會預先消耗體力。':'通關主線第 1 層後開放。'});
-  }
-  if(body.action.startsWith('mist/'))return reply(200,{ok:false,error:'MIST_NOT_OPEN',message:'戰境尚未開放參賽。'});
   // Recovery reads keep their SQL save-row lock, authentication and owner filter.
   phase='read';
   if(body.action==='battle/status')return reply(200,await rpc('game_battle_status79',{p_account:actor.accountId,p_battle:body.battleId||null,p_request:body.requestId||null,p_consume:body.consumeRequestId||null}));

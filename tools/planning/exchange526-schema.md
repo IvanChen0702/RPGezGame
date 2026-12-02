@@ -15,7 +15,6 @@
 | WorldBossPool | BossID / Name / Weight / SkillKey / SkillParams / RewardGemID | 五名首領與各自寶石；world_raid525 使用獨立招式與 SkillParams |
 | Consumables | ContentID=gemPowder / Kind=other / ShopEnabled=false | 背包「消耗品 → 其他」 |
 
-交換只支援正式背包；迷霧專用物品不可攜出或分解成正式粉末。
 粉末不進戰鬥消耗品技能欄，不自動出售。每顆寶石獨立、等機率產生粉末；一般來源 2–5 份，WorldBossPool.RewardGemID 對應來源 20–50 份。BossOnly 不用作來源判斷。
 配方只消耗未鑲嵌且未鎖定／收藏的寶石。裝備使用 Equipment.BaseSockets，初始 +0。
 

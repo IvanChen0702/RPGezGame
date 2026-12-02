@@ -1,6 +1,6 @@
 {
   "version": 456,
-  "note": "Asset catalog updated through 527; original Extreme entrance restored byte-for-byte without recompression; battle background remains castle.",
+  "note": "Current asset catalog through 529: retired mode art removed; frameless powder icon added.",
   "files": [
     {
       "path": "assets/audio/effects/evasion.mp3",
@@ -5745,30 +5745,6 @@
       "sha256": "07a351e8cf0ca8bb249e33bfbef28fd914002592ea28d72293b46e6f60d9e9e3"
     },
     {
-      "path": "assets/images/ui/mist/stamina487.webp",
-      "previous": "assets/images/ui/mist/stamina487.webp",
-      "bytes": 75540,
-      "sha256": "1580063880b1de8d6f42a51bafbc0348d32a1a31b687c9e3eacdba433eb936df"
-    },
-    {
-      "path": "assets/images/ui/mist/airdrop487.webp",
-      "previous": "assets/images/ui/mist/airdrop487.webp",
-      "bytes": 78788,
-      "sha256": "db0794e54c013268ba85a09aedf7caf8fd4840e5db8788feaf5779eca495e077"
-    },
-    {
-      "path": "assets/images/backgrounds/mist/stone-room489.webp",
-      "previous": "assets/images/backgrounds/mist/stone-room489.webp",
-      "bytes": 534698,
-      "sha256": "1d63611180e8d8e5a7ad9806829c3a7852a495868d1c10ea49dfdc411fb1c765"
-    },
-    {
-      "path": "assets/images/backgrounds/mist/stone-floor489.webp",
-      "previous": "assets/images/backgrounds/mist/stone-floor489.webp",
-      "bytes": 303630,
-      "sha256": "0401bec76abcd4f09247d6045075e457ed0c0aa4d2ca213d91fff474a687be58"
-    },
-    {
       "path": "assets/images/icons/gems/phantomHeroGem526.q85.webp",
       "previous": null,
       "bytes": 114978,
@@ -5804,11 +5780,10 @@
       "introduced": 526
     },
     {
-      "path": "assets/images/icons/consumables/gemPowder526.q85.webp",
-      "previous": null,
-      "bytes": 215882,
-      "sha256": "c9b8e44706944763589fcbb2db3009b2b2fac39373d680e1bcd2bb0736d0a214",
-      "introduced": 526
+      "path": "assets/images/icons/consumables/gemPowder529.q85.webp",
+      "previous": "imagegen:powder529",
+      "bytes": 181952,
+      "sha256": "c4b8b3058e8868d9c9c7860dbbd8e47b989b49786b5601afcbd37316c116f567"
     }
   ]
 }
