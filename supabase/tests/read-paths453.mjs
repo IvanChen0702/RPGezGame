@@ -17,7 +17,7 @@ function factory(text){
 }
 const currentFactory=factory(source),oldFactory=factory(baseline);
 const kv=o=>Object.entries(o).map(([Key,Value])=>({Key,Value}));
-const data={GameConfig:kv({MainProgressEpoch:411,MainRecordStartFloor:40,MainStoryEndFloor:50,WorldBossUnlockFloor:5,ExtremeUnlockFloor:5,DungeonUnlockFloor:5,RelicUnlockFloor:5,ArenaUnlockFloor:5,BoxingUnlockFloor:5,ChallengeUnlockFloor:50}),
+const data={GameConfig:kv({MainProgressEpoch:411,MainRecordStartFloor:40,MainStoryEndFloor:50,WorldBossUnlockFloor:5,ExtremeUnlockFloor:5,RelicUnlockFloor:5,ArenaUnlockFloor:5,BoxingUnlockFloor:5,ChallengeUnlockFloor:50}),
  Enemies:Array.from({length:65},(_,i)=>({Floor:i+1,EnemyID:'test-'+i,BaseHP:1,BaseDEF:1,BasePATK:1,BaseMATK:1,EXP:1,Gold:1,FirstClearStone:1})),
  EnemyBehaviors:[],EnemyModules:[],BossPhases:[],Skills:[],Equipment:[],Gems:[],ArenaConfig:[],
  RelicConfig:kv({ProgressKnee:20,EarlyProgressFactor:1,LateProgressOffset:0,TierOrigin:0,TierStep:10,DepthGrowth:1,TierMultipliers:'1,1,1,1,1,1,1,1,1'}),

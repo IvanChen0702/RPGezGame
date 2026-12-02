@@ -219,6 +219,28 @@
       "RewardType": "CONSUMABLE",
       "RewardID": "legendaryHammer",
       "RewardQuantity": 1
+    },
+    {
+      "RecipeID": "powder_cfiredragon",
+      "Enabled": true,
+      "DisplayOrder": 19,
+      "CostType": "POWDER",
+      "CostID": "gemPowder",
+      "CostQuantity": 100,
+      "RewardType": "GEM",
+      "RewardID": "cfiredragon",
+      "RewardQuantity": 1
+    },
+    {
+      "RecipeID": "powder_starterGem",
+      "Enabled": true,
+      "DisplayOrder": 20,
+      "CostType": "POWDER",
+      "CostID": "gemPowder",
+      "CostQuantity": 100,
+      "RewardType": "GEM",
+      "RewardID": "starterGem",
+      "RewardQuantity": 1
     }
   ],
   "Gems": [

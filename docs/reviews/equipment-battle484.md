@@ -6,4 +6,4 @@
 - 迷霧 PvP 死亡（主動挑戰失敗、防守被擊敗、雙方同歸於盡）標記一次性的重生補體力。確認重生時使用企劃 EnergyCap（正式為20）並重置恢復時計，消耗標記。NOT_DEAD 及原有請求收據防重送；怪物戰敗不補滿。舊版已死亡且沒有新標記的紀錄不追溯修改。
 - 不需要資料庫 migration 或 `.gs` 更新；部署 `game-api` 原5個檔案，只變更 mist-runtime468.js，保留原verify_jwt與內部身分驗證。
 
-驗證：series484 主線／副本每場結算及開戰換token仍10/10，登出／換帳號停止；equipment484 Chromium/WebKit 手機與桌面一般整備／兩種背包／條列的computed style相同、減少動態、跨日台灣時間；preparation471 原整備操作與隔離；test:mist 全套（含320共用戰鬥組合）；mist-respawn484 20體力、死亡類型、重複重生不補體力。所有內嵌JS語法與正式打包檢查。
+驗證：series484 主線每場結算及開戰換token仍10/10，登出／換帳號停止；equipment484 Chromium/WebKit 手機與桌面一般整備／兩種背包／條列的computed style相同、減少動態、跨日台灣時間；preparation471 原整備操作與隔離；test:mist 全套（含320共用戰鬥組合）；mist-respawn484 20體力、死亡類型、重複重生不補體力。所有內嵌JS語法與正式打包檢查。

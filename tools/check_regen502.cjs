@@ -12,11 +12,11 @@ const {chromium,webkit}=require('/opt/codex/runtimes/codex-primary-runtime/depen
    const check=(ok,msg)=>{if(!ok)throw Error(msg)},rows=[];
    const reset=(mode='main')=>{
     state=defaultState();state.page='battle';state.base={hp:10000,patk:100,matk:100,def:0,crit:0,critDamage:100};state.battleLog=[];state.equipment={rings:[null,null,null,null]};state.passive=[];
-    state.currentBattle={floor:1,enemyKey:'regen502',enemyData:{name:'測試敵人',hp:10000,patk:1,matk:1,def:0},playerHp:3000,enemyHp:8000,turn:1,statuses:{player:{},enemy:{}},cooldowns:{},phasePatkMult:1,phaseMatkMult:1,phaseDefMult:1,behaviorTriggered:{},...({worldBoss:{worldBoss:true,worldBossMaxTurns:5},dungeon:{dungeonBattle:true,dungeonTurnsLeft:20},extreme:{extreme130:true},relic:{relic144:true}}[mode]||{})};
+    state.currentBattle={floor:1,enemyKey:'regen502',enemyData:{name:'測試敵人',hp:10000,patk:1,matk:1,def:0},playerHp:3000,enemyHp:8000,turn:1,statuses:{player:{},enemy:{}},cooldowns:{},phasePatkMult:1,phaseMatkMult:1,phaseDefMult:1,behaviorTriggered:{},...({worldBoss:{worldBoss:true,worldBossMaxTurns:5},extreme:{extreme130:true},relic:{relic144:true}}[mode]||{})};
     return state.currentBattle;
    };
    const sk={kind:'healPercentRegen',name:'恢復術',value:100,regen:.005,duration:3};
-   for(const mode of ['main','worldBoss','dungeon','extreme','relic']){
+   for(const mode of ['main','worldBoss','extreme','relic']){
     let b=reset(mode);await useBalancedMain241_('heal502',sk,battlePlayerStats());check(b.playerHp===3100,mode+' immediate heal');
     tickPlayerRegen502_();check(b.playerHp===3100&&b.playerBuffs.regenTurns===3,mode+' same-turn acquisition guard');
     tickPlayerBuffs();check(b.playerHp===3100&&b.playerBuffs.regenTurns===3,mode+' no regen in end-of-turn buff decay');
@@ -44,6 +44,6 @@ const {chromium,webkit}=require('/opt/codex/runtimes/codex-primary-runtime/depen
    }
    return rows;
   });
-  assert.equal(result.length,5);console.log(engine,width,result.join(', '),'plus boss and arena regeneration passed');await p.close();
+  assert.equal(result.length,4);console.log(engine,width,result.join(', '),'plus boss and arena regeneration passed');await p.close();
  }}finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});

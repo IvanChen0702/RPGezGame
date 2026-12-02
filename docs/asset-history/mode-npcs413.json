@@ -41,25 +41,6 @@
       "questIds": []
     },
     {
-      "id": "hub_dungeon_413",
-      "name": "副本接待員",
-      "mode": "dungeon",
-      "role": "接待",
-      "column": 2,
-      "art": "assets/images/npcs/mode-npcs413.webp",
-      "frame": {
-        "x": 724,
-        "y": 145,
-        "width": 362,
-        "height": 452
-      },
-      "interactionEnabled": false,
-      "dialogueEnabled": false,
-      "questEnabled": false,
-      "dialogueId": null,
-      "questIds": []
-    },
-    {
       "id": "hub_relic_413",
       "name": "遺跡考古員",
       "mode": "relic",

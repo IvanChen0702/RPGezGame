@@ -1,6 +1,6 @@
 {
   "version": 456,
-  "note": "Lossless relocation; previous URLs resolve through assetRegistry393_ or _redirects. No disuse inferred.",
+  "note": "Asset catalog updated through 526; retained artwork is moved without recompression, legacy public URLs redirect once.",
   "files": [
     {
       "path": "assets/audio/effects/evasion.mp3",
@@ -147,8 +147,8 @@
       "sha256": "2a9304acd35a2b33d504f4548df056e85c5840aec15658a9e696fbd5244d59e3"
     },
     {
-      "path": "assets/images/branding/share-dungeon-v256.png",
-      "previous": "assets/images/branding/share-dungeon-v256.png",
+      "path": "assets/images/branding/share-adventure-v256.png",
+      "previous": "assets/images/branding/share-adventure-v256.png",
       "bytes": 691120,
       "sha256": "d29df46017d75ca45d0de56f8dbae273675ee3d3e8684fb1de9900316aae53eb"
     },
@@ -909,50 +909,50 @@
       "sha256": "ff78d1401d96428ded5a0716e48479dc520b695c9f2975ea8f2c1ba9ba484b7f"
     },
     {
-      "path": "assets/images/backgrounds/battle/mobile/dungeon.webp",
+      "path": "assets/images/backgrounds/battle/mobile/crypt.webp",
       "previous": "assets/images/enemies/dungeon-a33a7b5180.webp",
       "bytes": 407814,
       "sha256": "a33a7b51805e4fccc05f8bd0cbd4603049d0f11182469b231f5ef09e528c8114"
     },
     {
-      "path": "assets/images/characters/enemies/dungeon/dungeon_cyberSentinel-31cc5dc339.webp",
-      "previous": "assets/images/enemies/dungeon_cyberSentinel-31cc5dc339.webp",
+      "path": "assets/images/characters/enemies/worldboss/world_cyberSentinel-31cc5dc339.webp",
+      "previous": "assets/images/enemies/world_cyberSentinel-31cc5dc339.webp",
       "bytes": 20582,
       "sha256": "31cc5dc339511961de817dda71ccad94c2e882bb7e9c0c75e6f4ad49f994e7d8"
     },
     {
-      "path": "assets/images/characters/enemies/dungeon/dungeon_darkWitch-d0c95ea4bf.webp",
-      "previous": "assets/images/enemies/dungeon_darkWitch-d0c95ea4bf.webp",
+      "path": "assets/images/characters/enemies/worldboss/world_darkWitch-d0c95ea4bf.webp",
+      "previous": "assets/images/enemies/world_darkWitch-d0c95ea4bf.webp",
       "bytes": 21730,
       "sha256": "d0c95ea4bf965f8a3bc62c3ecadf709093781a7ad4e338f82f961a0dddf248e6"
     },
     {
-      "path": "assets/images/characters/enemies/dungeon/dungeon_darkWitch_attack265-afd7df5342.webp",
-      "previous": "assets/images/enemies/dungeon_darkWitch_attack265-afd7df5342.webp",
+      "path": "assets/images/characters/enemies/worldboss/world_darkWitch_attack265-afd7df5342.webp",
+      "previous": "assets/images/enemies/world_darkWitch_attack265-afd7df5342.webp",
       "bytes": 311918,
       "sha256": "afd7df534297c8d05b89fdf1b11614a5f92d04d3859711f2d7056413a89ea41a"
     },
     {
-      "path": "assets/images/characters/enemies/dungeon/dungeon_darkWitch_cast265-7ecd61a990.webp",
-      "previous": "assets/images/enemies/dungeon_darkWitch_cast265-7ecd61a990.webp",
+      "path": "assets/images/characters/enemies/worldboss/world_darkWitch_cast265-7ecd61a990.webp",
+      "previous": "assets/images/enemies/world_darkWitch_cast265-7ecd61a990.webp",
       "bytes": 253044,
       "sha256": "7ecd61a990f8b218258b4f23dcb20b546691601652a2c9e790b93e46958563c4"
     },
     {
-      "path": "assets/images/characters/enemies/dungeon/dungeon_darkWitch_idle265-b34d17f17d.webp",
-      "previous": "assets/images/enemies/dungeon_darkWitch_idle265-b34d17f17d.webp",
+      "path": "assets/images/characters/enemies/worldboss/world_darkWitch_idle265-b34d17f17d.webp",
+      "previous": "assets/images/enemies/world_darkWitch_idle265-b34d17f17d.webp",
       "bytes": 254230,
       "sha256": "b34d17f17d2d585da699625e8ccf2dd950f0d40adcee9d6a9423df223c80a928"
     },
     {
-      "path": "assets/images/characters/enemies/dungeon/dungeon_lightJudge-c9b2911d1e.webp",
-      "previous": "assets/images/enemies/dungeon_lightJudge-c9b2911d1e.webp",
+      "path": "assets/images/characters/enemies/worldboss/world_lightJudge-c9b2911d1e.webp",
+      "previous": "assets/images/enemies/world_lightJudge-c9b2911d1e.webp",
       "bytes": 25112,
       "sha256": "c9b2911d1eb1fa167374d16b2e9978172e2aea8d7988215b3075c344457cb13e"
     },
     {
-      "path": "assets/images/characters/enemies/dungeon/dungeon_twilightDragon-ecbf97300e.webp",
-      "previous": "assets/images/enemies/dungeon_twilightDragon-ecbf97300e.webp",
+      "path": "assets/images/characters/enemies/worldboss/world_twilightDragon-ecbf97300e.webp",
+      "previous": "assets/images/enemies/world_twilightDragon-ecbf97300e.webp",
       "bytes": 22256,
       "sha256": "ecbf97300e54ffa63113f9428620101df939e0c5653877d67ffe378a5318f34c"
     },
@@ -1485,7 +1485,7 @@
       "sha256": "a2bab2ef53af8c9607e8a6155f3aacf7f4cd2f41093479d9cb40effdf0c38d3c"
     },
     {
-      "path": "assets/images/characters/enemies/dungeon/phantomLegend.9746b8d0bd69.q85.webp",
+      "path": "assets/images/characters/enemies/worldboss/phantomLegend.9746b8d0bd69.q85.webp",
       "previous": "assets/images/enemies/phantomLegend.9746b8d0bd69.q85.webp",
       "bytes": 273342,
       "sha256": "800291dca6d21fa85d732f6270926a2bb7b0284e137769fbee98cd2d8851f833"
@@ -3771,16 +3771,10 @@
       "sha256": "4389133069296a8d79711346f8c25ffba99fac4630825e0571b6c4179ffb763c"
     },
     {
-      "path": "assets/images/backgrounds/mode-entries/dungeon.webp",
-      "previous": "assets/images/mode-entries422/dungeon.webp",
+      "path": "assets/images/backgrounds/mode-entries/extreme526.webp",
+      "previous": "assets/images/mode-entries422/extreme.webp",
       "bytes": 139594,
       "sha256": "ac5e033d0673ba96cd386c0d250bfb9902e86104302c577c4c0e5e1544d7477a"
-    },
-    {
-      "path": "assets/images/backgrounds/mode-entries/extreme.webp",
-      "previous": "assets/images/mode-entries422/extreme.webp",
-      "bytes": 58300,
-      "sha256": "1d48e7377b85906a8e6adcbc4c26920a0cb403226fefc140c3c4a503dd7c1f7d"
     },
     {
       "path": "assets/images/backgrounds/mode-entries/relic.webp",
@@ -3801,16 +3795,10 @@
       "sha256": "05cbb9be11f1666ee1500027d12e9c077b5a7f6b41e407f7f98543a54f3b7872"
     },
     {
-      "path": "assets/images/backgrounds/mode-hubs/dungeon.webp",
-      "previous": "assets/images/mode-hubs413/dungeon.webp",
+      "path": "assets/images/backgrounds/mode-hubs/extreme526.webp",
+      "previous": "assets/images/mode-hubs413/extreme.webp",
       "bytes": 562132,
       "sha256": "e7a6146631e3adf0cf8d842957ea02b1cacd7b2fa7e1941a37ae7fc570796480"
-    },
-    {
-      "path": "assets/images/backgrounds/mode-hubs/extreme.webp",
-      "previous": "assets/images/mode-hubs413/extreme.webp",
-      "bytes": 347898,
-      "sha256": "49e9cb63566d8adf8b73c598554c449188283a48bcb9d3fa8766cdd48648503b"
     },
     {
       "path": "assets/images/backgrounds/mode-hubs/relic.webp",
@@ -5685,7 +5673,7 @@
       "sha256": "b9d0c43e1537430e2d2083ac95efee03844667ac408134d0864494f4461fdbe9"
     },
     {
-      "path": "assets/images/backgrounds/battle/desktop/dungeon-456.webp",
+      "path": "assets/images/backgrounds/battle/desktop/crypt-456.webp",
       "previous": null,
       "bytes": 322356,
       "sha256": "7d184847517d0b7e77abf63386579c61fde17f75c17ba7b6520a7c96f4e93f7d"
@@ -5769,16 +5757,58 @@
       "sha256": "db0794e54c013268ba85a09aedf7caf8fd4840e5db8788feaf5779eca495e077"
     },
     {
-      "path": "assets/images/backgrounds/mist/dungeon-room489.webp",
-      "previous": "assets/images/backgrounds/mist/dungeon-room489.webp",
+      "path": "assets/images/backgrounds/mist/stone-room489.webp",
+      "previous": "assets/images/backgrounds/mist/stone-room489.webp",
       "bytes": 534698,
       "sha256": "1d63611180e8d8e5a7ad9806829c3a7852a495868d1c10ea49dfdc411fb1c765"
     },
     {
-      "path": "assets/images/backgrounds/mist/dungeon-floor489.webp",
-      "previous": "assets/images/backgrounds/mist/dungeon-floor489.webp",
+      "path": "assets/images/backgrounds/mist/stone-floor489.webp",
+      "previous": "assets/images/backgrounds/mist/stone-floor489.webp",
       "bytes": 303630,
       "sha256": "0401bec76abcd4f09247d6045075e457ed0c0aa4d2ca213d91fff474a687be58"
+    },
+    {
+      "path": "assets/images/icons/gems/phantomHeroGem526.q85.webp",
+      "previous": null,
+      "bytes": 114978,
+      "sha256": "facc917961be98520e4775f605eb6ccc74155ead3d18ab17943b322f899a6a1f",
+      "introduced": 526
+    },
+    {
+      "path": "assets/images/icons/gems/twilightDragonHeart526.q85.webp",
+      "previous": null,
+      "bytes": 149178,
+      "sha256": "d027fe88ef558e06c038250e8b0f0c604a5eecdba9db842cf296afa459c55f1b",
+      "introduced": 526
+    },
+    {
+      "path": "assets/images/icons/gems/witchHexGem526.q85.webp",
+      "previous": null,
+      "bytes": 90698,
+      "sha256": "a1052e84b65824dd5ab2019f5ef26eebf558d5552716358fc632e8e91b4aa86a",
+      "introduced": 526
+    },
+    {
+      "path": "assets/images/icons/gems/judgmentPrism526.q85.webp",
+      "previous": null,
+      "bytes": 128968,
+      "sha256": "46b607b5594b2ed67b3047eef423ffb012ed57b88134e94f6e940c665c252e5b",
+      "introduced": 526
+    },
+    {
+      "path": "assets/images/icons/gems/cyberCoreGem526.q85.webp",
+      "previous": null,
+      "bytes": 125768,
+      "sha256": "743cd8180b2c034a3aaa0b109a74959ba781909fc123d13f6298adb6d6c90ed2",
+      "introduced": 526
+    },
+    {
+      "path": "assets/images/icons/consumables/gemPowder526.q85.webp",
+      "previous": null,
+      "bytes": 215882,
+      "sha256": "c9b8e44706944763589fcbb2db3009b2b2fac39373d680e1bcd2bb0736d0a214",
+      "introduced": 526
     }
   ]
 }

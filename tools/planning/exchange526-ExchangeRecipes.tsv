@@ -17,3 +17,5 @@ gem_phantomLegendCloak	True	15	GEM	phantomHeroGem	1	EQUIPMENT	phantomLegendCloak
 powder_potion	True	16	POWDER	gemPowder	5	CONSUMABLE	redPotion	1
 powder_petExp	True	17	POWDER	gemPowder	10	CONSUMABLE	petExpPotion	1
 powder_hammer	True	18	POWDER	gemPowder	200	CONSUMABLE	legendaryHammer	1
+powder_cfiredragon	True	19	POWDER	gemPowder	100	GEM	cfiredragon	1
+powder_starterGem	True	20	POWDER	gemPowder	100	GEM	starterGem	1

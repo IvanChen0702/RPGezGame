@@ -1,5 +1,5 @@
 const fs=require('fs'),assert=require('assert/strict');const{chromium}=require('/opt/codex/runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
-const data=JSON.parse(fs.readFileSync('tools/tests/exchange525-planning.json')),draft=JSON.parse(fs.readFileSync('tools/planning/exchange525-draft.json'));
+const data=JSON.parse(fs.readFileSync('tools/tests/exchange525-planning.json')),draft=JSON.parse(fs.readFileSync('tools/planning/exchange526-draft.json'));
 for(const[k,rows]of Object.entries(draft)){const key=({Gems:'GemID',WorldBossPool:'BossID',Consumables:'ContentID',ExchangeConfig:'Key',ExchangeRecipes:'RecipeID'})[k];data[k]=[...(data[k]||[]).filter(r=>!rows.some(x=>x[key]===r[key])),...rows];}
 fs.mkdirSync('/workspace/outputs/exchange525',{recursive:true});
 (async()=>{const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});try{const p=await browser.newPage();await p.route('**/*',r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.continue():r.abort());await p.goto('http://127.0.0.1:8443/',{waitUntil:'networkidle'});const result=await p.evaluate(async({data,bosses,gems})=>{
@@ -9,7 +9,7 @@ fs.mkdirSync('/workspace/outputs/exchange525',{recursive:true});
  const incoming=applyIncomingDamage,hitRecords=[];applyIncomingDamage=async(...args)=>{hitRecords.push({turn:state.currentBattle.turn,damage:args[0],source:args[1],kind:args[3]});return incoming(...args)};
  function start(row){worldBossCache={boss:{instanceId:'test-'+row.BossID,id:row.BossID,bossId:row.BossID,name:row.Name,currentHp:1000000,maxHp:2000000,status:'ALIVE'},attemptsLeft:3};startWorldBossConfirmed24_();const b=state.currentBattle;b.enemyData.patk=100;b.enemyData.matk=100;b.playerHp=1000000;b.enemyHp=b.enemyData.hp*.4;return b;}
  for(const row of bosses){
-  let b=start(row);check(b?.worldBossBossId===row.BossID,'correct boss selection '+row.BossID);check(!b.dungeonBattle&&!b.dungeonBossId&&!phantomBoss122_(b),'no old dungeon behaviors '+row.BossID);check(ENEMY_ART_MAP202_['world_'+row.BossID].art===ENEMY_ART_MAP202_['dungeon_'+row.BossID].art,'art reuse');
+  let b=start(row);check(b?.worldBossBossId===row.BossID,'correct boss selection '+row.BossID);check(!b.dungeonBattle&&!b.dungeonBossId,'no old dungeon behaviors '+row.BossID);check(ENEMY_ART_MAP202_['world_'+row.BossID].art==='world_'+row.BossID,'art reuse');
   const hp=b.enemyHp,startEnded=ended;hitRecords.length=0;
   for(let turn=1;turn<=5;turn++){check(b.turn===turn,'one round per action '+row.BossID);await enemyTurnVisualLegacy130();if(row.BossID==='cyberSentinel')check(ensureBattleStatuses_().player.armor_break?.duration===2,'full 2 turn armor break '+JSON.stringify({turn,store:ensureBattleStatuses_().player,log:state.battleLog}));}
   const hits=hitRecords.filter(h=>!['中毒','燃燒'].includes(h.source));

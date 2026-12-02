@@ -37,9 +37,9 @@ for name in ("index.html", "favicon.ico", "assets", "data", "_headers", "_redire
 if site_url:
     html = (out / "index.html").read_text()
     html = html.replace('property="og:url" content="./"', 'property="og:url" content="' + escape(site_url, quote=True) + '"')
-    image = urljoin(site_url, "assets/images/branding/share-dungeon-v256.png")
+    image = urljoin(site_url, "assets/images/branding/share-adventure-v256.png")
     for attr in ('property="og:image"', 'property="og:image:secure_url"', 'name="twitter:image"'):
-        html = html.replace(attr + ' content="assets/images/branding/share-dungeon-v256.png"', attr + ' content="' + escape(image, quote=True) + '"')
+        html = html.replace(attr + ' content="assets/images/branding/share-adventure-v256.png"', attr + ' content="' + escape(image, quote=True) + '"')
     html = html.replace('href="./" target="_blank" rel="noopener">開啟正式站', 'href="' + escape(site_url, quote=True) + '" target="_blank" rel="noopener">開啟正式站')
     (out / "index.html").write_text(html)
 files = [p for p in out.rglob("*") if p.is_file()]
