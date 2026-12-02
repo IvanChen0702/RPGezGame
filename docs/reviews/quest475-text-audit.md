@@ -27,5 +27,3 @@
 | 魔法研究 (`xi_research`) | 交付天然手環、天然戒指各 1 件。我等材料，不是在等你跟貓聊天。 |
 
 `tools/planning/quest_text475.json` 保存每段原文與修正文，發布腳本檢查版本及原文；若資料已被他人更新會整筆中止。修正版 Excel 僅有 44 個 QuestDialogues.Text 儲存格異動，其餘全部相同。請將這些修正文同步回目前維護的 Google Sheet，避免下一次 .gs 發布回寫舊文字。
-
-旗幟規則另外新增 MistConfig 的 FlagScoreMinutes=180、FlagScorePoints=1、RemoveEnemyFlagPoints=3；既有賽季採用目前公開規則，旗幟沿用原 created_at 計算，已滿週期補計一次。沒有重設賽季、旗幟、玩家積分或既有任務進度。

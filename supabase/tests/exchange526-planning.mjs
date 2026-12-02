@@ -7,6 +7,7 @@ const source=fs.readFileSync('tools/planning/maintenance482.gs','utf8');new vm.S
 const sheets=new Map();let released=0,backups=0;
 function sheet(name,rows){const s={getName:()=>name,rows:structuredClone(rows),getDataRange(){return {getValues:()=>structuredClone(this.rows)}},getLastRow(){return this.rows.length},deleteRow(i){this.rows.splice(i-1,1)},getRange(r,c,n=1,m=1){return {setValues:values=>{for(let i=0;i<n;i++){s.rows[r-1+i]??=[];for(let j=0;j<m;j++)s.rows[r-1+i][c-1+j]=values[i][j]}}}}};sheets.set(name,s);return s;}
 for(const name of ['Gems','Consumables','WorldBossPool','GameConfig','EnemyBehaviors','BossPhases','EnemyModules']){const keys=Object.keys(data[name][0]);sheet(name,[keys,...data[name].map(row=>keys.map(k=>row[k]??''))]);}
+sheet('MistConfig',[['Key','Value'],['Enabled',true]]);sheet('MistRankRewards',[['Gold'],[100]]);
 sheet('DungeonBosses',[['BossID'],['legacy']]);sheet('DungeonDifficulties_bak525',[['BossID'],['legacy']]);
 const cfg=sheets.get('GameConfig');cfg.rows.push(cfg.rows[0].map(h=>h==='Key'?'DungeonUnlockFloor':20));
 sheet('ExchangeRecipes',[Object.keys(draft.ExchangeRecipes[0]),Object.values({...draft.ExchangeRecipes[0],CostQuantity:123})]);
@@ -16,7 +17,7 @@ vm.runInContext(source.slice(source.indexOf('function validateExchangePlanning52
 const before=sheets.size;vm.runInContext('previewExchange526()',ctx);assert.equal(sheets.size,before);assert.equal(backups,0);
 const applied=vm.runInContext('applyExchange526()',ctx);assert.equal(applied.backupUrl,'backup-url');assert.equal(backups,1);assert.equal(released,1);
 const rows=name=>{const [h,...r]=sheets.get(name).rows;return r.map(v=>Object.fromEntries(h.map((k,i)=>[k,v[i]])))};
-assert.equal(rows('ExchangeRecipes')[0].CostQuantity,123);assert.equal(rows('ExchangeRecipes').length,20);assert(![...sheets.keys()].some(k=>/^Dungeon/.test(k)));assert(!rows('GameConfig').some(r=>r.Key==='DungeonUnlockFloor'));
+assert.equal(rows('ExchangeRecipes')[0].CostQuantity,123);assert.equal(rows('ExchangeRecipes').length,20);assert(![...sheets.keys()].some(k=>/^(Dungeon|Mist)/.test(k)));assert(!rows('GameConfig').some(r=>r.Key==='DungeonUnlockFloor'));
 for(const id of ['cfiredragon','starterGem'])assert.equal(rows('ExchangeRecipes').find(r=>r.RewardID===id).CostQuantity,100);
 vm.runInContext('applyExchange526()',ctx);assert.equal(backups,1);assert.equal(rows('ExchangeRecipes').length,20);
 ctx.data={...data,...Object.fromEntries(Object.keys(draft).map(k=>[k,rows(k)]))};vm.runInContext('validateExchangePlanning525_(data)',ctx);

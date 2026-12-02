@@ -1,0 +1,9 @@
+window.previewOriginalRender529=render;
+window.installGamePreview529=function(planning,view='desktop'){
+ document.querySelectorAll('#accountOverlay,#bootLoading279,#initialEntry45').forEach(e=>e.remove());
+ document.body.classList.remove('login-required-lock');
+ state=defaultState();state.page='town';state.maxCleared=1;initialEntryShown45_=true;
+ cloudMeta={accountId:'preview-adventurer',nickname:'冒險者',sessionToken:'preview-only'};
+ bootstrapDataCache=planning.data;viewModePreference_=view;applyViewMode_();isCloudLoggedIn=()=>true;save=()=>{};
+ render=()=>{document.getElementById('page').innerHTML='';};render();
+};

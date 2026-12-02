@@ -15,10 +15,10 @@ const data=JSON.parse(fs.readFileSync('tools/tests/exchange525-planning.json'));
    return new URL(r.request().url()).hostname==='127.0.0.1'?r.continue():r.abort();
   });
   await p.goto('http://127.0.0.1:8443/',{waitUntil:'networkidle'});
-  await p.addScriptTag({content:fs.readFileSync('tools/tests/mist465-preview-fixture.js','utf8')});
+  await p.addScriptTag({content:fs.readFileSync('tools/tests/game-preview529.js','utf8')});
   await p.evaluate(data=>{
-   installMistPreview465({data},'desktop');loginRequiredActive_=()=>false;questAuto368=()=>{};presenceSync358_=()=>{};
-   render=previewOriginalRender465;state.page='town';state.maxCleared=65;state.currentBattle=null;applyBootstrapTables_(data);
+   installGamePreview529({data},'desktop');loginRequiredActive_=()=>false;questAuto368=()=>{};presenceSync358_=()=>{};
+   render=previewOriginalRender529;state.page='town';state.maxCleared=65;state.currentBattle=null;applyBootstrapTables_(data);
    bootstrapDataCache=data;bootstrapDataVersion_='portal528-old';render();
   },data);
   const next=JSON.parse(JSON.stringify(data));next.GameConfig=next.GameConfig.map(r=>r.Key==='ExtremeUnlockFloor'?{...r,Value:99}:r);

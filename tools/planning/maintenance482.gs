@@ -1,5 +1,5 @@
 /**
- * RPGezGame — Apps Script 完整整理版 maintenance526（交換所／退役內容清理）
+ * RPGezGame — Apps Script 完整整理版 maintenance529（交換所／退役內容清理）
  * 來源：使用者提供的「貼上的文字.txt」；整理日期 2026-11-15。
  *
  * 用途：企劃驗證／發布／回讀核對、定期快照、既有過期資料清理、舊 API 相容。
@@ -9,7 +9,7 @@
  *
  * 使用方式：以此完整檔取代原主程式，不要與原完整 .gs 或獨立 Lv helper 重複載入。
  * 沿用原 Apps Script 專案、試算表、Script Properties 與現有觸發器；不重新初始化。
- * 先執行 checkMaintenanceStatus465（只讀）→ previewExchange526 → applyExchange526 → 驗證 → 發布 → 回讀核對。
+ * 先執行 checkMaintenanceStatus465（只讀）→ previewRetiredMode529 → applyRetiredMode529 → 驗證 → 發布 → 回讀核對。
  * 備份／清理沿用原 handler 名稱；不需重裝觸發器，不會在載入本檔時自動執行。
  * 部署版本型 Web App 若要使用本版，須在原部署更新版本、維持原網址與存取設定。
  * 金鑰維持 Script Properties；本檔沒有內嵌憑證或玩家資料。
@@ -31,7 +31,7 @@ const DB = {
   REDEEM_CODES: 'RedeemCodes_SCHEMA',
   REDEEM_REWARDS: 'RedeemCodeRewards_SCHEMA',
   REDEEM_CLAIMS: 'RedeemCodeClaims_SCHEMA',
-  PUBLIC_SHEETS: ["RelicConfig","RelicEnemies","RelicCurses","RelicPools","GameConfig","Equipment","Skills","Consumables","Gems","Enemies","ShopEntries","Enhancement","StatusEffects","EnemyBehaviors","BossPhases","Titles","Achievements","WorldBoss_SCHEMA","WorldBossPool","ExchangeConfig","ExchangeRecipes","ArenaConfig","ArenaRewards","ExtremeConfig","ExtremeStageRewards","ExtremeRankRewards","ArenaNPC","GiftBoxes","GiftBoxTiers","GiftBoxRewards","PetConfig","PetTrainingCosts","PetQualities","PetSpecies","PetTraits","QuestNPCs","Quests","QuestObjectives","QuestRewards","QuestDialogues","EnemyModules",'MistRankRewards']
+  PUBLIC_SHEETS: ["RelicConfig","RelicEnemies","RelicCurses","RelicPools","GameConfig","Equipment","Skills","Consumables","Gems","Enemies","ShopEntries","Enhancement","StatusEffects","EnemyBehaviors","BossPhases","Titles","Achievements","WorldBoss_SCHEMA","WorldBossPool","ExchangeConfig","ExchangeRecipes","ArenaConfig","ArenaRewards","ExtremeConfig","ExtremeStageRewards","ExtremeRankRewards","ArenaNPC","GiftBoxes","GiftBoxTiers","GiftBoxRewards","PetConfig","PetTrainingCosts","PetQualities","PetSpecies","PetTraits","QuestNPCs","Quests","QuestObjectives","QuestRewards","QuestDialogues","EnemyModules"]
 };
 
 const TOKEN_TTL_SEC = 60 * 60 * 24 * 30;
@@ -54,7 +54,7 @@ const PLANNING_READ_CHUNK_CELLS_103_=20000;
 
 function planningRun103_(label){
   const ctx={label:label,startedAt:Date.now(),stage:'開始',ss:null,sheets:null,warnings:[]};
-  planningLog103_(ctx,'開始（GAS maintenance526）');
+  planningLog103_(ctx,'開始（GAS maintenance529）');
   return ctx;
 }
 
@@ -151,8 +151,8 @@ function planningValidationLog103_(ctx,check){
 function onOpen(){
   try{
     SpreadsheetApp.getUi().createMenu('🚀 遊戲資料')
-      .addItem('預覽交換所新增內容','previewExchange526')
-      .addItem('套用已確認的交換所內容','applyExchange526')
+      .addItem('預覽退役模式清理與交換所內容','previewRetiredMode529')
+      .addItem('備份並清理退役模式','applyRetiredMode529')
       .addItem('驗證企劃資料','validatePlanningDataForPublish')
       .addItem('發布正式資料','publishPlanningDataToGameServer')
       .addSeparator()
@@ -182,7 +182,6 @@ function planningBuildPackageFromSheets_(ctx){
   ctx=ctx||planningRun103_('企劃讀表');
   const data={};
   DB.PUBLIC_SHEETS.forEach(name=>data[name]=planningReadSheet103_(name,ctx));
-  for(const name of ['MistConfig','MistEnemies','MistLootRules','MistRankRewards'])if(ss_().getSheetByName(name))data[name]=planningReadSheet103_(name,ctx);
   const additions=[
     {ShopEntryID:'shop_stonePack100',ContentType:'enhancement',ContentID:'stonePack100',DisplayName:'強化石 ×100',Price:500,UnlockFloor:1,Enabled:true,Category:'enhancement'},
     {ShopEntryID:'shop_legendaryHammer',ContentType:'enhancement',ContentID:'legendaryHammer',DisplayName:'傳說之鎚',Price:10000,UnlockFloor:1,Enabled:true,Category:'enhancement'}
@@ -341,7 +340,6 @@ function planningValidatePackage_(data){
   ids('Equipment','ItemID');ids('Skills','SkillID');ids('Enemies','EnemyID');ids('ArenaNPC','NpcID');
   try{arenaParseConfig126_(data.ArenaConfig||[]);}catch(e){errors.push('ArenaConfig：'+e.message);}
   errors.push(...planningEquipmentLevelErrors465_(data));
-  errors.push(...planningMistErrors465_(data));
   if((data.QuestObjectives||[]).some(r=>r.ObjectiveID==='kazama_secret_4_1'&&r.TargetID!=='arena'))errors.push('請先執行 applyCompetition465PlanningToSheets，將退役拳擊機任務改為競技場。');
   errors.push(...planningGiftboxErrors102_(data));
   for(const r of data.Skills||[]){const category=String(r.DisplayCategory||'').trim();if(category&&!['magic','physical','hybrid','defense','healing','buff','special','passive','魔法','物理','混合','防禦','恢復','增益','特殊','被動'].includes(category))errors.push('Skills '+r.SkillID+' 的 DisplayCategory 必須是單一有效分類');}
@@ -516,7 +514,7 @@ function doGet(e) {
       return json_({
         ok: true,
         service: 'turn-based-rpg-backend',
-        backendVersion: 'maintenance526',
+        backendVersion: 'maintenance529',
         now: new Date().toISOString()
       });
     }
@@ -4475,7 +4473,7 @@ function checkMaintenanceStatus465(){
   const required=['SUPABASE_URL','SUPABASE_SERVICE_KEY','SERVER_SECRET','TOKEN_SECRET'];
   const configured=Object.fromEntries(required.map(k=>[k,!!String(props.getProperty(k)||'').trim()]));
   const jobs=Object.keys(handlers).map(handler=>({handler,triggerCount:triggers.filter(t=>t.handler===handler).length,lastSnapshotAt:handlers[handler]?props.getProperty(handlers[handler])||null:null}));
-  const out={ok:required.every(k=>configured[k])&&unknown.length===0,version:'maintenance526',readOnly:true,scriptTimeZone:Session.getScriptTimeZone(),configured,publishedVersion:props.getProperty('PUBLISHED_GAME_DATA_VERSION')||null,jobs,unknownTriggers:unknown,notes:['僅能列出目前執行者可管理的觸發器；其他擁有者的觸發器須由其自行核對。','triggerCount=0 只表示未找到該排程，不會自動安裝；拳擊結算可能由 Supabase 負責。','相容入口保留不代表已確認仍有客戶端使用。']};
+  const out={ok:required.every(k=>configured[k])&&unknown.length===0,version:'maintenance529',readOnly:true,scriptTimeZone:Session.getScriptTimeZone(),configured,publishedVersion:props.getProperty('PUBLISHED_GAME_DATA_VERSION')||null,jobs,unknownTriggers:unknown,notes:['僅能列出目前執行者可管理的觸發器；其他擁有者的觸發器須由其自行核對。','triggerCount=0 只表示未找到該排程，不會自動安裝；拳擊結算可能由 Supabase 負責。','相容入口保留不代表已確認仍有客戶端使用。']};
   console.log(JSON.stringify(out,null,2));
   return out;
 }
@@ -4718,661 +4716,6 @@ function applyEquipmentLevels464Unlocked_(){
  SpreadsheetApp.flush();const result={ok:true,matched:pending.length,column:headers[col]||'等級',published:false};console.log(JSON.stringify(result));return result;
 }
 
-/** Approved competition planning. No publish, player writes, or triggers. */
-const MIST_PLANNING465={
-  "MistConfig": [
-{"Key": "RoadChestCap", "Value": 5},{"Key": "RoadChestRespawnMinutes", "Value": 30},{"Key": "RoadChestLegendaryPercent", "Value": 20},{"Key": "RoadChestRandomPercent", "Value": 60},{"Key": "RoadChestTrapPercent", "Value": 20},{"Key": "RoadChestTrapHpPercent", "Value": 80},
-{"Key":"SupplyVisionRadius","Value":2},{"Key":"AirdropIntervalHours","Value":12},{"Key":"RoadChestRandomExcludeLegendary","Value":1},
-{"Key": "StaminaPackCap", "Value": 10},{"Key": "StaminaPackWarningMinutes", "Value": 30},{"Key": "StaminaPackEnergy", "Value": 10},{"Key": "AirdropVisionRadius", "Value": 2},
-    {
-      "Key": "Enabled",
-      "Value": false
-    },
-    {
-      "Key": "UnlockFloor",
-      "Value": 1
-    },
-    {
-      "Key": "InitialMapSize",
-      "Value": 16
-    },
-    {
-      "Key": "EnergyInitial",
-      "Value": 30
-    },
-    {
-      "Key": "EnergyCap",
-      "Value": 30
-    },
-    {
-      "Key": "EnergyRecoveryMinutes",
-      "Value": 15
-    },
-    {
-      "Key": "MoveCost",
-      "Value": 1
-    },
-    {
-      "Key": "BattleCost",
-      "Value": 1
-    },
-    {
-      "Key": "FlagCost",
-      "Value": 1
-    },
-    {
-      "Key": "RemoveEnemyFlagCost",
-      "Value": 2
-    },
-    {
-      "Key": "HideCost",
-      "Value": 3
-    },
-    {
-      "Key": "HideMinutes",
-      "Value": 60
-    },
-    {
-      "Key": "ProtectionMinutes",
-      "Value": 60
-    },
-    {
-      "Key": "MaxFlags",
-      "Value": 3
-    },
-    {
-      "Key": "ViewRadius",
-      "Value": 1
-    },
-    {
-      "Key": "BattleMaxRounds",
-      "Value": 30
-    },
-    {
-      "Key": "BattleTimeoutMinutes",
-      "Value": 10
-    },
-    {
-      "Key": "PairCooldownHours",
-      "Value": 6
-    },
-    {
-      "Key": "NormalMonsterCap",
-      "Value": 10
-    },
-    {
-      "Key": "EliteMonsterCap",
-      "Value": 2
-    },
-    {
-      "Key": "MonsterSpawnWarningMinutes",
-      "Value": 30
-    },
-    {
-      "Key": "NormalWinPoints",
-      "Value": 1
-    },
-    {
-      "Key": "EliteWinPoints",
-      "Value": 2
-    },
-    {
-      "Key": "PlayerWinPoints",
-      "Value": 3
-    },
-    {
-      "Key": "AttackerLossPoints",
-      "Value": 3
-    },
-    {
-      "Key": "MinimumPoints",
-      "Value": 0
-    },
-    {
-      "Key": "EquipmentCapacity",
-      "Value": 20
-    },
-    {
-      "Key": "GemCapacity",
-      "Value": 20
-    },
-    {
-      "Key": "ChestCapacity",
-      "Value": 20
-    },
-    {
-      "Key": "SupplyHealPercent",
-      "Value": 30
-    },
-    {
-      "Key": "MonsterLossHealPercent",
-      "Value": 30
-    },
-    {
-      "Key": "ForgeEnergyCost",
-      "Value": 1
-    },
-    {
-      "Key": "ForgeEnhanceLevel",
-      "Value": 10
-    },
-    {
-      "Key": "LootMinEnhance",
-      "Value": 1
-    },
-    {
-      "Key": "LootMaxEnhance",
-      "Value": 9
-    },
-    {
-      "Key": "LootSockets",
-      "Value": 1
-    },
-    {
-      "Key": "PlayerDropMin",
-      "Value": 1
-    },
-    {
-      "Key": "PlayerDropMax",
-      "Value": 3
-    },
-    {
-      "Key": "SettlementWeekday",
-      "Value": 7
-    },
-    {
-      "Key": "SettlementHour",
-      "Value": 23
-    },
-    {
-      "Key": "SettlementGraceMinutes",
-      "Value": 10
-    },
-    {
-      "Key": "NewSeasonWeekday",
-      "Value": 1
-    },
-    {
-      "Key": "NewSeasonHour",
-      "Value": 0
-    },
-    {
-      "Key": "TimeZone",
-      "Value": "Asia/Taipei"
-    },
-    {
-      "Key": "RewardTemplate",
-      "Value": "MistRankRewards"
-    },
-    {
-      "Key": "ExcludedEquipmentIDs",
-      "Value": "gmSword,forgeBlank172"
-    },
-    {
-      "Key": "CarrySkillsOnly",
-      "Value": true
-    }
-  ],
-  "MistEnemies": [
-    {
-      "EnemyID": "mist_normal_1",
-      "Name": "苔牙史萊姆",
-      "Elite": false,
-      "HP": 180,
-      "DEF": 8,
-      "PATK": 28,
-      "MATK": 0,
-      "Ability": "poison_strike",
-      "Every": 3,
-      "Multiplier": 1,
-      "Value": 1,
-      "Description": "第 3 回合物攻 ×100%，附加 1 層中毒。",
-      "Art": "normal-1",
-      "Enabled": true
-    },
-    {
-      "EnemyID": "mist_normal_2",
-      "Name": "礦坑鼠賊",
-      "Elite": false,
-      "HP": 140,
-      "DEF": 6,
-      "PATK": 34,
-      "MATK": 0,
-      "Ability": "opening_strike",
-      "Every": 1,
-      "Multiplier": 1.4,
-      "Value": 0,
-      "Description": "第 1 回合物攻 ×140%。",
-      "Art": "normal-2",
-      "Enabled": true
-    },
-    {
-      "EnemyID": "mist_normal_3",
-      "Name": "裂翼蝙蝠",
-      "Elite": false,
-      "HP": 130,
-      "DEF": 4,
-      "PATK": 30,
-      "MATK": 0,
-      "Ability": "drain_strike",
-      "Every": 3,
-      "Multiplier": 1.2,
-      "Value": 0.5,
-      "Description": "每 3 回合物攻 ×120%，恢復實際 HP 傷害的 50%。",
-      "Art": "normal-3",
-      "Enabled": true
-    },
-    {
-      "EnemyID": "mist_normal_4",
-      "Name": "鏽刃骷髏",
-      "Elite": false,
-      "HP": 190,
-      "DEF": 18,
-      "PATK": 32,
-      "MATK": 0,
-      "Ability": "opening_shield",
-      "Every": 0,
-      "Multiplier": 0.15,
-      "Value": 0,
-      "Description": "開場獲得最大 HP ×15% 護盾。",
-      "Art": "normal-4",
-      "Enabled": true
-    },
-    {
-      "EnemyID": "mist_normal_5",
-      "Name": "毒囊蛛",
-      "Elite": false,
-      "HP": 150,
-      "DEF": 6,
-      "PATK": 26,
-      "MATK": 0,
-      "Ability": "poison_turns",
-      "Every": 2,
-      "Multiplier": 1,
-      "Value": 5,
-      "Description": "第 2、5 回合附加 1 層中毒。",
-      "Art": "normal-5",
-      "Enabled": true
-    },
-    {
-      "EnemyID": "mist_normal_6",
-      "Name": "荊棘野狼",
-      "Elite": false,
-      "HP": 210,
-      "DEF": 12,
-      "PATK": 38,
-      "MATK": 0,
-      "Ability": "execute_bonus",
-      "Every": 0,
-      "Multiplier": 0.4,
-      "Value": 0.25,
-      "Description": "目標 HP 低於 40% 時，直接傷害增加 25%。",
-      "Art": "normal-6",
-      "Enabled": true
-    },
-    {
-      "EnemyID": "mist_normal_7",
-      "Name": "燼火小鬼",
-      "Elite": false,
-      "HP": 145,
-      "DEF": 5,
-      "PATK": 0,
-      "MATK": 32,
-      "Ability": "burn_strike",
-      "Every": 3,
-      "Multiplier": 1,
-      "Value": 1,
-      "Description": "第 3 回合魔攻 ×100%，附加 1 層燃燒。",
-      "Art": "normal-7",
-      "Enabled": true
-    },
-    {
-      "EnemyID": "mist_normal_8",
-      "Name": "孢子行者",
-      "Elite": false,
-      "HP": 220,
-      "DEF": 10,
-      "PATK": 0,
-      "MATK": 28,
-      "Ability": "blind_strike",
-      "Every": 2,
-      "Multiplier": 0.8,
-      "Value": 2,
-      "Description": "第 2 回合魔攻 ×80%，失明 2 回合。",
-      "Art": "normal-8",
-      "Enabled": true
-    },
-    {
-      "EnemyID": "mist_normal_9",
-      "Name": "碎岩傀儡",
-      "Elite": false,
-      "HP": 280,
-      "DEF": 24,
-      "PATK": 42,
-      "MATK": 0,
-      "Ability": "telegraphed_strike",
-      "Every": 3,
-      "Multiplier": 1.6,
-      "Value": 0,
-      "Description": "每 3 回合物攻 ×160%；前一回合提示。",
-      "Art": "normal-9",
-      "Enabled": true
-    },
-    {
-      "EnemyID": "mist_normal_10",
-      "Name": "殘燭幽魂",
-      "Elite": false,
-      "HP": 160,
-      "DEF": 4,
-      "PATK": 0,
-      "MATK": 36,
-      "Ability": "first_hit_guard",
-      "Every": 0,
-      "Multiplier": 0.5,
-      "Value": 0,
-      "Description": "首次受到直接傷害降低 50%。",
-      "Art": "normal-10",
-      "Enabled": true
-    },
-    {
-      "EnemyID": "mist_elite_1",
-      "Name": "黑棘獵首者",
-      "Elite": true,
-      "HP": 700,
-      "DEF": 24,
-      "PATK": 72,
-      "MATK": 0,
-      "Ability": "elite_wolf",
-      "Every": 3,
-      "Multiplier": 0.7,
-      "Value": 2,
-      "Description": "每 3 回合物攻 ×70% 連擊兩次；目標 HP 低於 40% 時直接傷害增加 25%。",
-      "Art": "elite-1",
-      "Enabled": true
-    },
-    {
-      "EnemyID": "mist_elite_2",
-      "Name": "熔金守衛",
-      "Elite": true,
-      "HP": 950,
-      "DEF": 40,
-      "PATK": 62,
-      "MATK": 0,
-      "Ability": "elite_golem",
-      "Every": 4,
-      "Multiplier": 2,
-      "Value": 180,
-      "Description": "開場 180 護盾；每 4 回合物攻 ×200%，前一回合提示。",
-      "Art": "elite-2",
-      "Enabled": true
-    },
-    {
-      "EnemyID": "mist_elite_3",
-      "Name": "蛛巢女王",
-      "Elite": true,
-      "HP": 760,
-      "DEF": 20,
-      "PATK": 48,
-      "MATK": 0,
-      "Ability": "elite_spider",
-      "Every": 3,
-      "Multiplier": 1.2,
-      "Value": 3,
-      "Description": "每 3 回合物攻 ×120%，中毒未滿 3 層則加 1 層；第 2 回合物攻 ×80% 並失明 2 回合。",
-      "Art": "elite-3",
-      "Enabled": true
-    },
-    {
-      "EnemyID": "mist_elite_4",
-      "Name": "殞星咒術師",
-      "Elite": true,
-      "HP": 620,
-      "DEF": 12,
-      "PATK": 0,
-      "MATK": 72,
-      "Ability": "elite_mage",
-      "Every": 4,
-      "Multiplier": 1.8,
-      "Value": 3,
-      "Description": "每 4 回合魔攻 ×180%，前一回合提示；第 3 回合魔攻 ×80%，治療封鎖 1 回合。",
-      "Art": "elite-4",
-      "Enabled": true
-    },
-    {
-      "EnemyID": "mist_elite_5",
-      "Name": "斷旗處刑者",
-      "Elite": true,
-      "HP": 850,
-      "DEF": 30,
-      "PATK": 78,
-      "MATK": 0,
-      "Ability": "elite_executioner",
-      "Every": 3,
-      "Multiplier": 1.7,
-      "Value": 0.3,
-      "Description": "每 3 回合物攻 ×170%，前一回合提示；首次 HP 不高於 30%，物攻 +20%、防禦 −30%。",
-      "Art": "elite-5",
-      "Enabled": true
-    }
-  ],
-  "MistLootRules": [
-    {
-      "Pool": "rarity",
-      "Value": "一般",
-      "Weight": 35,
-      "Enabled": true
-    },
-    {
-      "Pool": "rarity",
-      "Value": "特殊",
-      "Weight": 25,
-      "Enabled": true
-    },
-    {
-      "Pool": "rarity",
-      "Value": "稀有",
-      "Weight": 20,
-      "Enabled": true
-    },
-    {
-      "Pool": "rarity",
-      "Value": "史詩",
-      "Weight": 15,
-      "Enabled": true
-    },
-    {
-      "Pool": "rarity",
-      "Value": "傳說",
-      "Weight": 5,
-      "Enabled": true
-    },
-    {
-      "Pool": "enhancement",
-      "Value": 1,
-      "Weight": 20,
-      "Enabled": true
-    },
-    {
-      "Pool": "enhancement",
-      "Value": 2,
-      "Weight": 18,
-      "Enabled": true
-    },
-    {
-      "Pool": "enhancement",
-      "Value": 3,
-      "Weight": 16,
-      "Enabled": true
-    },
-    {
-      "Pool": "enhancement",
-      "Value": 4,
-      "Weight": 14,
-      "Enabled": true
-    },
-    {
-      "Pool": "enhancement",
-      "Value": 5,
-      "Weight": 12,
-      "Enabled": true
-    },
-    {
-      "Pool": "enhancement",
-      "Value": 6,
-      "Weight": 8,
-      "Enabled": true
-    },
-    {
-      "Pool": "enhancement",
-      "Value": 7,
-      "Weight": 6,
-      "Enabled": true
-    },
-    {
-      "Pool": "enhancement",
-      "Value": 8,
-      "Weight": 4,
-      "Enabled": true
-    },
-    {
-      "Pool": "enhancement",
-      "Value": 9,
-      "Weight": 2,
-      "Enabled": true
-    }
-  ]
-};
-
-const COMPETITION_DIALOGUES465={
- kazama_secret_4_offer_0:'競技場，完成三場對戰。之前練過的次數，我都替你記著。',
- kazama_secret_4_offer_1:'一定得贏嗎？',
- kazama_secret_4_offer_2:'這次不看勝負，完成結算就算。我要你把整段攻勢做完。',
- kazama_secret_4_offer_3:'對手還沒動，你先開始擺姿勢了？先把三場打完，帥氣留到領獎再說。'
-};
-function applyCompetition465PlanningToSheets(){
- const ss=typeof ss_==='function'?ss_():SpreadsheetApp.getActiveSpreadsheet(),edits=[];
- // Resolve every existing target before changing any cell.
- function plan(sheet,key,id,fields){
-  const sh=ss.getSheetByName(sheet);if(!sh)throw Error('缺少 '+sheet);
-  const rows=sh.getDataRange().getValues(),h=rows[0].map(String),ki=h.indexOf(key);
-  if(ki<0)throw Error(sheet+' 缺少 '+key);
-  const matches=rows.map((r,i)=>i>0&&String(r[ki])===id?i:-1).filter(i=>i>0);
-  if(matches.length!==1)throw Error(sheet+' ID 必須恰有一筆：'+id);
-  for(const [column,value] of Object.entries(fields)){const ci=h.indexOf(column);if(ci<0)throw Error(sheet+' 缺少 '+column);edits.push({sh,row:matches[0]+1,col:ci+1,value});}
- }
- plan('QuestObjectives','ObjectiveID','kazama_secret_4_1',{TargetID:'arena',Quantity:3,Label:'完成競技場對戰結算'});
- for(const [id,Text] of Object.entries(COMPETITION_DIALOGUES465))plan('QuestDialogues','DialogueID',id,{Text});
- for(const e of edits)e.sh.getRange(e.row,e.col).setValue(e.value);
- for(const [name,rows] of Object.entries(MIST_PLANNING465)){
-  let sh=ss.getSheetByName(name);
-  if(sh&&sh.getLastRow()>1)continue; // preserve a designer's subsequent edits
-  if(!sh)sh=ss.insertSheet(name);
-  const cols=Object.keys(rows[0]);sh.getRange(1,1,rows.length+1,cols.length).setValues([cols,...rows.map(r=>cols.map(k=>r[k]??''))]);
-  sh.setFrozenRows(1);sh.autoResizeColumns(1,cols.length);
- }
- SpreadsheetApp.flush();
- return {ok:true,updatedQuestCells:edits.length,newTables:Object.keys(MIST_PLANNING465),published:false,note:'不會開啟賽季。請先驗證企劃，再使用原本的發布功能。'};
-}
-function planningMistErrors465_(data){
- const errors=[],keys=['MistConfig','MistEnemies','MistLootRules'];
- if(!keys.some(k=>Array.isArray(data[k])&&data[k].length))return errors;
- for(const k of keys)if(!Array.isArray(data[k])||!data[k].length)errors.push('缺少迷霧戰境企劃表：'+k);
- if(errors.length)return errors;
- const cfg=Object.fromEntries(data.MistConfig.map(r=>[String(r.Key),r.Value]));
- if(new Set(data.MistConfig.map(r=>String(r.Key))).size!==data.MistConfig.length)errors.push('MistConfig Key 重複');
- if(!String(cfg.ExcludedEquipmentIDs||'').toLowerCase().split(',').map(x=>x.trim()).includes('gmsword'))errors.push('迷霧戰境必須排除 gmSword');
- for(const k of ['UnlockFloor','InitialMapSize','EnergyInitial','EnergyCap','EnergyRecoveryMinutes','BattleMaxRounds','BattleTimeoutMinutes','MaxFlags'])
-  if(!Number.isSafeInteger(Number(cfg[k]))||Number(cfg[k])<1)errors.push('MistConfig '+k+' 必須為正整數');
- for(const [k,limit] of [['StaminaPackCap',10],['StaminaPackWarningMinutes',1440],['StaminaPackEnergy',20],['AirdropVisionRadius',2]])
-  if(cfg[k]!==undefined&&(!Number.isSafeInteger(Number(cfg[k]))||Number(cfg[k])<1||Number(cfg[k])>limit))errors.push('MistConfig '+k+' 必須為 1～'+limit+' 整數');
- for(const [key,allowed] of [['SupplyVisionRadius',[0,1,2]],['AirdropIntervalHours',[12,24]],['RoadChestRandomExcludeLegendary',[0,1]]])if(cfg[key]!==undefined&&!allowed.includes(Number(cfg[key])))errors.push('MistConfig '+key+' 值不合法');
- const roadKeys492=['RoadChestCap','RoadChestRespawnMinutes','RoadChestLegendaryPercent','RoadChestRandomPercent','RoadChestTrapPercent','RoadChestTrapHpPercent'];
- const roadCount492=roadKeys492.filter(k=>cfg[k]!==undefined).length;
- if(roadCount492&&roadCount492!==6)errors.push('路邊寶箱六項設定必須完整');
- for(const k of roadKeys492){
-  if(cfg[k]===undefined)continue;
-  const min=['RoadChestLegendaryPercent','RoadChestRandomPercent','RoadChestTrapPercent'].includes(k)?0:1;
-  const max=k==='RoadChestCap'?10:k==='RoadChestRespawnMinutes'?1440:k==='RoadChestTrapHpPercent'?99:100;
-  if(!Number.isSafeInteger(Number(cfg[k]))||Number(cfg[k])<min||Number(cfg[k])>max)errors.push('MistConfig '+k+' 必須為 '+min+'～'+max+' 整數');
- }
- if(roadCount492===6&&Number(cfg.RoadChestLegendaryPercent)+Number(cfg.RoadChestRandomPercent)+Number(cfg.RoadChestTrapPercent)!==100)errors.push('路邊寶箱三種結果機率合計必須為 100');
- if(Number(cfg.UnlockFloor)!==1||Number(cfg.InitialMapSize)!==16)errors.push('迷霧戰境開放層數應為 1、初始地圖應為 16');
- const ids=new Set(),abilities=new Set(MIST_PLANNING465.MistEnemies.map(x=>x.Ability));
- for(const r of data.MistEnemies){
-  if(!r.EnemyID||ids.has(String(r.EnemyID)))errors.push('MistEnemies EnemyID 為空或重複');ids.add(String(r.EnemyID));
-  if(!abilities.has(r.Ability))errors.push('MistEnemies 未支援能力：'+r.Ability);
-  for(const k of ['HP','DEF','PATK','MATK'])if(!Number.isFinite(Number(r[k]))||Number(r[k])<(k==='HP'?1:0))errors.push(r.EnemyID+' 的 '+k+' 無效');
- }
- const enabled=r=>r.Enabled!==false&&String(r.Enabled).toLowerCase()!=='false';
- for(const pool of ['rarity','enhancement']){
-  const rows=data.MistLootRules.filter(r=>r.Pool===pool&&enabled(r)),values=rows.map(r=>String(r.Value));
-  if(new Set(values).size!==values.length||rows.some(r=>!Number.isFinite(Number(r.Weight))||Number(r.Weight)<=0)||rows.reduce((n,r)=>n+Number(r.Weight),0)!==100)errors.push('MistLootRules '+pool+' 權重須為正數、無重複、總和 100');
- }
- const rarityValues=new Set(data.MistLootRules.filter(r=>r.Pool==='rarity'&&enabled(r)).map(r=>String(r.Value)));
- for(const r of data.Equipment||[])if(enabled(r)&&String(r.ItemID).toLowerCase()!=='gmsword'&&!rarityValues.has(String(r.Rarity)))errors.push('抽取權重缺少稀有度：'+r.Rarity);
- return [...new Set(errors)];
-}
-
-/** Run once after installing maintenance482. Does not publish or touch player saves. */
-function removeRetiredMode482() {
- const lock=LockService.getScriptLock();lock.waitLock(30000);
- try {
-  const ss=typeof ss_==='function'?ss_():SpreadsheetApp.getActiveSpreadsheet();
-  const source=ss.getSheetByName('BoxingSeasons_SCHEMA');
-  let rewards=ss.getSheetByName('MistRankRewards');
-  if(!rewards||rewards.getLastRow()<2){
-   if(!source)throw Error('缺少 MistRankRewards，請先從目前發布企劃取得獎勵設定。');
-   const rows=source.getDataRange().getValues(),header=rows[0].map(String),at=header.indexOf('SeasonID');
-   const row=rows.find((r,i)=>i>0&&r[at]==='2026-W42');if(!row)throw Error('找不到目前沿用的獎勵設定，未執行清理。');
-   const indices=header.map((k,i)=>k.indexOf('Rank')===0?i:-1).filter(i=>i>=0);
-   if(!indices.length)throw Error('獎勵欄位不存在，未執行清理。');
-   if(!rewards)rewards=ss.insertSheet('MistRankRewards');
-   rewards.getRange(1,1,2,indices.length).setValues([indices.map(i=>header[i]),indices.map(i=>row[i])]);rewards.setFrozenRows(1);
-  }
-  const deletedSheets=[],deletedTriggers=[];
-  for(const t of ScriptApp.getProjectTriggers())if(/boxing/i.test(t.getHandlerFunction())){deletedTriggers.push(t.getHandlerFunction());ScriptApp.deleteTrigger(t);}
-  for(const sh of ss.getSheets())if(/boxing/i.test(sh.getName())){deletedSheets.push(sh.getName());ss.deleteSheet(sh);}
-  const config=ss.getSheetByName('GameConfig');
-  if(config){const rows=config.getDataRange().getValues(),ki=rows[0].indexOf('Key');if(ki<0)throw Error('GameConfig 缺少 Key');for(let i=rows.length-1;i>0;i--)if(/boxing/i.test(String(rows[i][ki])))config.deleteRow(i+1);}
-  const mist=ss.getSheetByName('MistConfig');if(mist){const rows=mist.getDataRange().getValues(),ki=rows[0].indexOf('Key'),vi=rows[0].indexOf('Value');for(let i=1;i<rows.length;i++)if(rows[i][ki]==='RewardTemplate')mist.getRange(i+1,vi+1).setValue('MistRankRewards');}
-  const props=PropertiesService.getScriptProperties();for(const k of Object.keys(props.getProperties()))if(/boxing/i.test(k))props.deleteProperty(k);
-  SpreadsheetApp.flush();
-  return {ok:true,deletedSheets,deletedTriggers,published:false,note:'僅能刪除目前執行者的觸發器；其他擁有者須各執行一次。完成後可移除這個一次性函式。'};
- } finally {lock.releaseLock();}
-}
-
-/** Sync only the seven approved 498 keys from the published package into MistConfig.
- * Updates existing values too; does not publish or modify players/schedules. */
-function syncMistRules498(){
- const keys=['SupplyVisionRadius','AirdropIntervalHours','RoadChestRandomExcludeLegendary','RoadChestLegendaryPercent','RoadChestRandomPercent','RoadChestTrapPercent','ExcludedEquipmentIDs'];
- const pkg=publishedPlanningPackage_(true),source=pkg?.data?.MistConfig||[];
- const rows=keys.map(k=>source.find(r=>r.Key===k));
- if(rows.some(r=>!r))throw Error('正式企劃尚未包含 498 迷霧設定，未修改試算表。');
- const sh=ss_().getSheetByName('MistConfig');if(!sh)throw Error('找不到 MistConfig 工作表。');
- const values=sh.getDataRange().getValues(),headers=values[0],ki=headers.indexOf('Key'),vi=headers.indexOf('Value');
- if(ki<0||vi<0)throw Error('MistConfig 缺少 Key／Value 欄位。');
- const present=new Set(values.slice(1).map(r=>String(r[ki]))),missing=rows.filter(r=>!present.has(r.Key));
- if(missing.length)sh.getRange(sh.getLastRow()+1,1,missing.length,headers.length).setValues(missing.map(r=>headers.map(h=>r[h]??'')));
- const updated=[];for(const row of rows){const index=values.findIndex((r,i)=>i>0&&String(r[ki])===row.Key);if(index>0&&String(values[index][vi])!==String(row.Value)){sh.getRange(index+1,vi+1).setValue(row.Value);updated.push(row.Key);}}
- SpreadsheetApp.flush();return {ok:true,added:missing.map(r=>r.Key),updated,published:false};
-}
-
-/** Sync only the three approved capacity keys from the published package into MistConfig.
- * Updates existing values too; does not publish or modify players/schedules. */
-function syncMistCapacity499(){
- const keys=['EquipmentCapacity','GemCapacity','ChestCapacity'];
- const pkg=publishedPlanningPackage_(true),source=pkg?.data?.MistConfig||[];
- const rows=keys.map(k=>source.find(r=>r.Key===k));
- if(rows.some(r=>!r))throw Error('正式企劃尚未包含 499 行囊設定，未修改試算表。');
- const sh=ss_().getSheetByName('MistConfig');if(!sh)throw Error('找不到 MistConfig 工作表。');
- const values=sh.getDataRange().getValues(),headers=values[0],ki=headers.indexOf('Key'),vi=headers.indexOf('Value');
- if(ki<0||vi<0)throw Error('MistConfig 缺少 Key／Value 欄位。');
- const present=new Set(values.slice(1).map(r=>String(r[ki]))),missing=rows.filter(r=>!present.has(r.Key));
- if(missing.length)sh.getRange(sh.getLastRow()+1,1,missing.length,headers.length).setValues(missing.map(r=>headers.map(h=>r[h]??'')));
- const updated=[];for(const row of rows){const index=values.findIndex((r,i)=>i>0&&String(r[ki])===row.Key);if(index>0&&String(values[index][vi])!==String(row.Value)){sh.getRange(index+1,vi+1).setValue(row.Value);updated.push(row.Key);}}
- SpreadsheetApp.flush();return {ok:true,added:missing.map(r=>r.Key),updated,published:false};
-}
-
 function validateExchangePlanning525_(data){
  if(!data.ExchangeConfig&&!data.ExchangeRecipes)return; // compatibility with pre-release packages
  const yes=v=>v===true||['true','1'].includes(String(v).toLowerCase()),integer=(v,min,max)=>v!==''&&v!=null&&Number.isSafeInteger(Number(v))&&Number(v)>=min&&Number(v)<=max;
@@ -5407,7 +4750,7 @@ function validateExchangePlanning525_(data){
 const EXCHANGE_DRAFT526_ = {"ExchangeConfig":[{"Key":"Enabled","Value":true},{"Key":"PowderMin","Value":2},{"Key":"PowderMax","Value":5},{"Key":"WorldBossPowderMin","Value":20},{"Key":"WorldBossPowderMax","Value":50}],"ExchangeRecipes":[{"RecipeID":"powder_judgmentPrism","Enabled":true,"DisplayOrder":1,"CostType":"POWDER","CostID":"gemPowder","CostQuantity":80,"RewardType":"GEM","RewardID":"judgmentPrism","RewardQuantity":1},{"RecipeID":"powder_judgment","Enabled":true,"DisplayOrder":2,"CostType":"POWDER","CostID":"gemPowder","CostQuantity":200,"RewardType":"EQUIPMENT","RewardID":"judgment","RewardQuantity":1},{"RecipeID":"gem_judgment","Enabled":true,"DisplayOrder":3,"CostType":"GEM","CostID":"judgmentPrism","CostQuantity":1,"RewardType":"EQUIPMENT","RewardID":"judgment","RewardQuantity":1},{"RecipeID":"powder_witchHexGem","Enabled":true,"DisplayOrder":4,"CostType":"POWDER","CostID":"gemPowder","CostQuantity":80,"RewardType":"GEM","RewardID":"witchHexGem","RewardQuantity":1},{"RecipeID":"powder_lichRing","Enabled":true,"DisplayOrder":5,"CostType":"POWDER","CostID":"gemPowder","CostQuantity":160,"RewardType":"EQUIPMENT","RewardID":"lichRing","RewardQuantity":1},{"RecipeID":"gem_lichRing","Enabled":true,"DisplayOrder":6,"CostType":"GEM","CostID":"witchHexGem","CostQuantity":1,"RewardType":"EQUIPMENT","RewardID":"lichRing","RewardQuantity":1},{"RecipeID":"powder_cyberCoreGem","Enabled":true,"DisplayOrder":7,"CostType":"POWDER","CostID":"gemPowder","CostQuantity":80,"RewardType":"GEM","RewardID":"cyberCoreGem","RewardQuantity":1},{"RecipeID":"powder_coreOverclockPlugin","Enabled":true,"DisplayOrder":8,"CostType":"POWDER","CostID":"gemPowder","CostQuantity":200,"RewardType":"EQUIPMENT","RewardID":"coreOverclockPlugin","RewardQuantity":1},{"RecipeID":"gem_coreOverclockPlugin","Enabled":true,"DisplayOrder":9,"CostType":"GEM","CostID":"cyberCoreGem","CostQuantity":1,"RewardType":"EQUIPMENT","RewardID":"coreOverclockPlugin","RewardQuantity":1},{"RecipeID":"powder_twilightDragonHeart","Enabled":true,"DisplayOrder":10,"CostType":"POWDER","CostID":"gemPowder","CostQuantity":80,"RewardType":"GEM","RewardID":"twilightDragonHeart","RewardQuantity":1},{"RecipeID":"powder_twilightSword","Enabled":true,"DisplayOrder":11,"CostType":"POWDER","CostID":"gemPowder","CostQuantity":200,"RewardType":"EQUIPMENT","RewardID":"twilightSword","RewardQuantity":1},{"RecipeID":"gem_twilightSword","Enabled":true,"DisplayOrder":12,"CostType":"GEM","CostID":"twilightDragonHeart","CostQuantity":1,"RewardType":"EQUIPMENT","RewardID":"twilightSword","RewardQuantity":1},{"RecipeID":"powder_phantomHeroGem","Enabled":true,"DisplayOrder":13,"CostType":"POWDER","CostID":"gemPowder","CostQuantity":80,"RewardType":"GEM","RewardID":"phantomHeroGem","RewardQuantity":1},{"RecipeID":"powder_phantomLegendCloak","Enabled":true,"DisplayOrder":14,"CostType":"POWDER","CostID":"gemPowder","CostQuantity":240,"RewardType":"EQUIPMENT","RewardID":"phantomLegendCloak","RewardQuantity":1},{"RecipeID":"gem_phantomLegendCloak","Enabled":true,"DisplayOrder":15,"CostType":"GEM","CostID":"phantomHeroGem","CostQuantity":1,"RewardType":"EQUIPMENT","RewardID":"phantomLegendCloak","RewardQuantity":1},{"RecipeID":"powder_potion","Enabled":true,"DisplayOrder":16,"CostType":"POWDER","CostID":"gemPowder","CostQuantity":5,"RewardType":"CONSUMABLE","RewardID":"redPotion","RewardQuantity":1},{"RecipeID":"powder_petExp","Enabled":true,"DisplayOrder":17,"CostType":"POWDER","CostID":"gemPowder","CostQuantity":10,"RewardType":"CONSUMABLE","RewardID":"petExpPotion","RewardQuantity":1},{"RecipeID":"powder_hammer","Enabled":true,"DisplayOrder":18,"CostType":"POWDER","CostID":"gemPowder","CostQuantity":200,"RewardType":"CONSUMABLE","RewardID":"legendaryHammer","RewardQuantity":1},{"RecipeID":"powder_cfiredragon","Enabled":true,"DisplayOrder":19,"CostType":"POWDER","CostID":"gemPowder","CostQuantity":100,"RewardType":"GEM","RewardID":"cfiredragon","RewardQuantity":1},{"RecipeID":"powder_starterGem","Enabled":true,"DisplayOrder":20,"CostType":"POWDER","CostID":"gemPowder","CostQuantity":100,"RewardType":"GEM","RewardID":"starterGem","RewardQuantity":1}],"Gems":[{"GemID":"judgmentPrism","Name":"審判稜晶","HP":0,"DEF":0,"PATK":18,"MATK":18,"Crit":0,"CritDamage":0,"EffectKey":"fx_incoming_crit_minus_10","VisualColor":"gold","Price":100,"BossOnly":true},{"GemID":"witchHexGem","Name":"魔巫咒晶","HP":50,"DEF":0,"PATK":0,"MATK":25,"Crit":0,"CritDamage":0,"EffectKey":"fx_cast_heal_maxhp_5_enemy_debuff","VisualColor":"purple","Price":100,"BossOnly":true},{"GemID":"cyberCoreGem","Name":"賽博核心","HP":0,"DEF":50,"PATK":0,"MATK":0,"Crit":0,"CritDamage":0,"EffectKey":"fx_magic_reduce_per_def_100_percent_5_cap_90","VisualColor":"cyan","Price":100,"BossOnly":true},{"GemID":"twilightDragonHeart","Name":"薄暮龍心","HP":0,"DEF":0,"PATK":20,"MATK":20,"Crit":0,"CritDamage":0,"EffectKey":"fx_dual_attack_per_enemy_burning_8","VisualColor":"orange","Price":100,"BossOnly":true},{"GemID":"phantomHeroGem","Name":"幻影英魂","HP":60,"DEF":0,"PATK":15,"MATK":15,"Crit":0,"CritDamage":0,"EffectKey":"fx_oncrit_status_enemy_stun_8_1_1","VisualColor":"white","Price":100,"BossOnly":true}],"WorldBossPool":[{"BossID":"lightJudge","Name":"光之審判主","Icon":"☀️","Enabled":true,"Weight":100,"SkillKey":"world_raid525","SkillParams":"{\"attackKind\":\"physical\",\"multiplier\":1,\"name\":\"審判之擊\",\"burstTurns\":[3,5],\"burstKind\":\"magic\",\"burstMultiplier\":2,\"burstName\":\"聖光裁決\"}","SkillDescription":"每回合物攻100%物理攻擊1次；第3、5回合改為【聖光裁決】，魔攻200%魔法攻擊1次。","RewardGemID":"judgmentPrism"},{"BossID":"darkWitch","Name":"暗之魔巫","Icon":"🌑","Enabled":true,"Weight":100,"SkillKey":"world_raid525","SkillParams":"{\"attackKind\":\"magic\",\"multiplier\":1,\"name\":\"魔巫連擊\",\"extraHitsPerTurn\":1,\"status\":{\"id\":\"poison\",\"stacks\":1,\"turns\":[2,4]},\"statusName\":\"腐蝕咒術\"}","SkillDescription":"每擊造成魔攻100%魔法傷害；第1～5回合分別攻擊1～5次。第2、4回合每次命中後附加中毒1層。","RewardGemID":"witchHexGem"},{"BossID":"cyberSentinel","Name":"賽博典獄長","Icon":"🤖","Enabled":true,"Weight":100,"SkillKey":"world_raid525","SkillParams":"{\"attackKind\":\"physical\",\"multiplier\":1,\"name\":\"裝甲破解\",\"status\":{\"id\":\"armor_break\",\"duration\":2,\"stacks\":1}}","SkillDescription":"每回合物攻100%物理攻擊1次；每次命中後附加破防2回合，防禦降低比例沿用狀態設定。","RewardGemID":"cyberCoreGem"},{"BossID":"twilightDragon","Name":"薄暮巨龍","Icon":"🐉","Enabled":true,"Weight":100,"SkillKey":"world_raid525","SkillParams":"{\"attackKind\":\"magic\",\"multiplier\":1,\"name\":\"薄暮龍焰\",\"burstTurns\":[5],\"burstKind\":\"magic\",\"burstMultiplier\":2,\"burstName\":\"暮光吐息\",\"status\":{\"id\":\"burning\",\"stacks\":1}}","SkillDescription":"每回合魔攻100%魔法攻擊1次，命中後附加燃燒1層；第5回合改為【暮光吐息】，魔攻200%魔法攻擊1次，仍附加燃燒。","RewardGemID":"twilightDragonHeart"},{"BossID":"phantomLegend","Name":"幻影．傳說冒險者","Icon":"🎭","Enabled":true,"Weight":100,"SkillKey":"world_raid525","SkillParams":"{\"attackKind\":\"physical\",\"multiplier\":1,\"name\":\"英雄終擊\",\"missingHpDamageScale\":1}","SkillDescription":"每回合物攻100%物理攻擊1次；依BOSS目前已損失HP比例等量增加傷害。損失40%HP時，攻擊傷害提高40%；每次攻擊重新計算。","RewardGemID":"phantomHeroGem"}],"Consumables":[{"ContentID":"gemPowder","Name":"寶石粉末","Kind":"other","Price":0,"Enabled":true,"ShopEnabled":false,"AutoUse":false,"Description":"分解寶石取得，用於交換所兌換物品。一般寶石每顆 2～5 份；世界 BOSS 來源寶石每顆 20～50 份。"}]};
 // The full workbook is backed up outside the live workbook before cleanup.
 function retiredPlanningRow526_(name,row){
- if(name==='GameConfig')return String(row.Key)==='DungeonUnlockFloor';
+ if(name==='GameConfig')return /^(Mist|Dungeon|Boxing)/i.test(String(row.Key||''));
  if(name==='EnemyBehaviors'||name==='BossPhases')return /^dungeon_/.test(String(row.EnemyID||''))||/^ph_/.test(String(row.ModuleID||''));
  if(name==='EnemyModules')return /^ph_/.test(String(row.ModuleID||''));
  return false;
@@ -5427,14 +4770,14 @@ function previewExchange526(){
   const count=values.filter(v=>retiredPlanningRow526_(name,Object.fromEntries(headers.map((h,i)=>[h,v[i]])))).length;
   if(count)cleanup.push({sheet:name,count});
  }
- return {changes,cleanup,removeSheets:book.getSheets().map(sh=>sh.getName()).filter(name=>/^Dungeon/i.test(name)),published:false};
+ return {changes,cleanup,removeSheets:book.getSheets().map(sh=>sh.getName()).filter(name=>/^(Mist|Dungeon|Boxing)/i.test(name)),published:false};
 }
 function applyExchange526(){
  const lock=LockService.getScriptLock();if(!lock.tryLock(1000))throw Error('另一個企劃操作尚未完成');
  try{
   const preview=previewExchange526(),book=ss_(),keys={ExchangeConfig:'Key',ExchangeRecipes:'RecipeID',Gems:'GemID',WorldBossPool:'BossID',Consumables:'ContentID'};
   if(!preview.changes.some(x=>x.add.length||x.create)&&!preview.cleanup.length&&!preview.removeSheets.length)return {...preview,applied:false};
-  const backup=DriveApp.getFileById(book.getId()).makeCopy(book.getName()+'_before526_'+Utilities.formatDate(new Date(),'Asia/Taipei','yyyyMMdd-HHmmss'));
+  const backup=DriveApp.getFileById(book.getId()).makeCopy(book.getName()+'_before529_'+Utilities.formatDate(new Date(),'Asia/Taipei','yyyyMMdd-HHmmss'));
   for(const [name,rows]of Object.entries(EXCHANGE_DRAFT526_)){
    let sh=book.getSheetByName(name);if(!sh)sh=book.insertSheet(name);
    const values=sh.getLastRow()?sh.getDataRange().getValues():[],headers=values[0]||[];
@@ -5451,3 +4794,7 @@ function applyExchange526(){
   SpreadsheetApp.flush();return {...preview,backupUrl:backup.getUrl(),applied:true,published:false};
  }finally{lock.releaseLock();}
 }
+
+// Only source planning sheets are changed; independent workbook backup is created first.
+function previewRetiredMode529(){return previewExchange526();}
+function applyRetiredMode529(){return applyExchange526();}

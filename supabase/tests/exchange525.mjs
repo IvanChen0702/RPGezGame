@@ -3,7 +3,7 @@ import {PGlite} from '@electric-sql/pglite';
 import fs from 'node:fs';import assert from 'node:assert/strict';
 const db=new PGlite();
 const draft=JSON.parse(fs.readFileSync('tools/planning/exchange526-draft.json','utf8'));
-const fixture=JSON.parse(fs.readFileSync('supabase/tests/fixtures/mist468-planning.json','utf8'));
+const fixture=JSON.parse(fs.readFileSync('supabase/tests/fixtures/game-planning529.json','utf8'));
 const rules={...fixture,...draft,Gems:[...(fixture.Gems||[]),...draft.Gems],Equipment:fixture.Equipment,Skills:[{SkillID:'redPotion',Type:'item'}],Consumables:[...(fixture.Consumables||[]),...draft.Consumables]};
 for(const id of ['redPotion','petExpPotion','legendaryHammer'])if(!rules.Consumables.some(x=>x.ContentID===id))rules.Consumables.push({ContentID:id,Enabled:true});
 await db.exec(`create role anon;create role authenticated;create role service_role;create schema auth;

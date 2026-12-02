@@ -6,12 +6,6 @@
 
 ## 處理方式
 
-1. 先備份既有 Apps Script 主程式，再以目前 main 的 `tools/planning/maintenance482.gs` **整份替換**舊主程式，不要追加為第二份主程式。保留 Script Properties、現有觸發器與其他非重複的輔助檔。
-2. 全專案搜尋 `BoxingUnlockFloor`，確認沒有另一份舊驗證器；也檢查 `RPG411`、`validatePlanningDataForPublish` 是否有重複的主程式定義。不要直接刪除整個含共用功能的檔案。
-3. 儲存後執行 `validatePlanningDataForPublish()`。此步只驗證，不發布。此次排錯不需要執行裝備等級回填或一次性刪除工具。
-4. 若尚未同步 487 的四項迷霧資源設定，先依 `mist487-resources.md` 執行獨立 `syncMistResources487()`，再驗證。主程式完整替換與四項設定同步是不同工作。
-5. 若仍有相容 Web App 呼叫，需將原部署切換至新的版本；試算表選單／編輯器直接執行則使用已儲存程式，不需要為了驗證另建部署網址。
-
 不要為繞過錯誤將 `BoxingUnlockFloor` 填回 GameConfig，也不要停用全部企劃驗證。
 
 ## 本機核對

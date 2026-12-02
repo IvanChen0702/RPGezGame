@@ -6,12 +6,4 @@ The mobile picker previously used a lower stacking level than the equipment mana
 
 Pet management return now explicitly re-measures the mobile viewport and equipment panel after overlay removal and after the keyboard transition. Repeated plain open/close did not reproduce the reported device screenshot. Tests additionally simulate stale reduced viewport measurements and verify restored panel width and navigation position; this is a defensive correction, not proof of the exact device trigger.
 
-Validation (local fixture data, remote requests blocked):
-- Chromium and WebKit: 114 equipment and 114 gems at 390×844, 320×568, 844×390; repeated grid/list switches, square bounded artwork, non-overlapping full effect rows, scrolling, sorting and original selection IDs.
-- Both engines: search and view toggle on the same row; picker hit-testing above an open manager; close/Escape retains manager.
-- Existing inventory suite: desktop 1440×900 plus the three mobile sizes; filters, empty states, favorites DOM preservation, long press, Mist equip/socket routing, account guard and discard/comparison behaviors.
-- Pet return viewport recovery: both engines at 390×844 and 320×568, repeated three times.
-- Shared combat generation: 183 functions, no missing functions.
-- Static package and diff checks.
-
 No database, Apps Script or planning changes.
