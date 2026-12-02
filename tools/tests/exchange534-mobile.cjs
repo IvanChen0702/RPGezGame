@@ -33,6 +33,10 @@ async function geometry(p){
   await p.locator('#exchange525 input[type=search]').fill('審判');assert.equal(await p.locator('.exchange-tile534:visible').count(),1);
   await p.getByRole('button',{name:'裝備',exact:true}).click();assert.equal(await p.locator('.exchange-tile534:visible').count(),1,'alternative recipes are one product');assert.equal(await p.locator('.exchange-payment534 button').count(),2);
   await p.getByRole('button',{name:'全部',exact:true}).click();await p.locator('#exchange525 input[type=search]').fill('');
+  await p.locator('.exchange-tile534').filter({has:p.locator('.exchange-product-name534',{hasText:'傳說英雄披風'})}).click();
+  assert.deepEqual(await p.locator('.exchange-material-name535').allTextContents(),['寶石粉末','幻影英魂']);
+  assert(await p.locator('.exchange-payment534 button').evaluateAll(buttons=>buttons.every(b=>{const br=b.getBoundingClientRect();return [...b.querySelectorAll('.exchange-material-name535,.exchange-price534')].every(n=>{const r=n.getBoundingClientRect();return getComputedStyle(n).whiteSpace==='nowrap'&&r.left>=br.left&&r.right<=br.right&&r.top>=br.top&&r.bottom<=br.bottom})})), 'material names and quantities fit within each option');
+  await p.screenshot({path:`${out}/material-names-${width}-${height}.png`});
   const modal=await p.locator('#modal .modal-box').boundingBox();await p.getByRole('tab',{name:'分解寶石'}).click();assert.deepEqual(await p.locator('#modal .modal-box').boundingBox(),modal);
   await p.locator('#exchange525 input[type=checkbox]').first().check();assert.match(await p.locator('#exchangeFooter525').innerText(),/20～50/);await p.getByRole('button',{name:'分解已選'}).click();assert(await p.locator('#uiConfirmOverlay').isVisible());await p.locator('#uiConfirmCancel').click();assert.equal(await p.evaluate(()=>state.gems.length),15);
   await p.getByRole('tab',{name:'交換物品'}).click();assert.equal(await p.locator('.exchange-tile534').count(),15);assert.deepEqual(errors,[]);console.log('PASS mobile',width,height,'visible',before.visible,'grid, costs, fixed footer, filters, empty state and dismantle regression');await p.close();
