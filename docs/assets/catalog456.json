@@ -1,6 +1,6 @@
 {
   "version": 456,
-  "note": "Asset catalog updated through 526; retained artwork is moved without recompression, legacy public URLs redirect once.",
+  "note": "Asset catalog updated through 527; original Extreme entrance restored byte-for-byte without recompression; battle background remains castle.",
   "files": [
     {
       "path": "assets/audio/effects/evasion.mp3",
@@ -3771,10 +3771,10 @@
       "sha256": "4389133069296a8d79711346f8c25ffba99fac4630825e0571b6c4179ffb763c"
     },
     {
-      "path": "assets/images/backgrounds/mode-entries/extreme526.webp",
-      "previous": "assets/images/mode-entries422/extreme.webp",
-      "bytes": 139594,
-      "sha256": "ac5e033d0673ba96cd386c0d250bfb9902e86104302c577c4c0e5e1544d7477a"
+      "path": "assets/images/backgrounds/mode-entries/extreme527.webp",
+      "previous": "assets/images/backgrounds/mode-entries/extreme526.webp",
+      "bytes": 58300,
+      "sha256": "1d48e7377b85906a8e6adcbc4c26920a0cb403226fefc140c3c4a503dd7c1f7d"
     },
     {
       "path": "assets/images/backgrounds/mode-entries/relic.webp",
@@ -3795,10 +3795,10 @@
       "sha256": "05cbb9be11f1666ee1500027d12e9c077b5a7f6b41e407f7f98543a54f3b7872"
     },
     {
-      "path": "assets/images/backgrounds/mode-hubs/extreme526.webp",
-      "previous": "assets/images/mode-hubs413/extreme.webp",
-      "bytes": 562132,
-      "sha256": "e7a6146631e3adf0cf8d842957ea02b1cacd7b2fa7e1941a37ae7fc570796480"
+      "path": "assets/images/backgrounds/mode-hubs/extreme527.webp",
+      "previous": "assets/images/backgrounds/mode-hubs/extreme526.webp",
+      "bytes": 347898,
+      "sha256": "49e9cb63566d8adf8b73c598554c449188283a48bcb9d3fa8766cdd48648503b"
     },
     {
       "path": "assets/images/backgrounds/mode-hubs/relic.webp",
