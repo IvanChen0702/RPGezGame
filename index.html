@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
+<style>@layer exchange530;</style>
 <style id="inventory-relic-fixes525">@layer inventoryRelic525 {
 .town-icon311.exchange-icon525{background-image:none!important;object-fit:contain;object-position:center}
 
@@ -31187,24 +31188,161 @@ function bindPrepareSource471_(overlay,values,source){
 
 <style>@layer pickerLayout529{html body #quickPicker .pick-grid401>[hidden]{display:none!important}.picker-error529{color:#ffb4b4;white-space:normal}.picker-error529:empty{display:none}}@layer powder529{html body .powder-icon525>img{margin:0!important}html body [data-art-key="item_gemPowder"],html body [data-art-key="item_gemPowder"] image{image-rendering:auto!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important}}</style>
 <style data-exchange525>
-/* Exchange uses existing item cards, gem abilities, art and modal controls. */
-#modal:has(#exchange525) .modal-box{width:min(920px,calc(100vw - 24px));max-height:90dvh}
-#exchange525{height:min(660px,72dvh);display:flex;flex-direction:column;min-height:0;gap:10px}
-#exchange525 .exchange-head525{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border:1px solid #77613d;background:linear-gradient(120deg,#302b20,#161c20);border-radius:6px}
-.exchange-head525>span{display:flex;align-items:center;gap:10px}.exchange-head525 strong{display:block;font-size:24px;color:#f2d486}.exchange-head525 p{font-size:12px;color:#c5bca9;margin:0}
 .powder-icon525>:is(img,svg){width:100%;height:100%;object-fit:contain;border-radius:4px}.powder-icon525{display:inline-flex;position:relative;align-items:center;justify-content:center;width:34px;height:34px;color:#a8dce9;vertical-align:middle}.powder-icon525>svg{width:100%;height:100%;display:block;margin:0}.powder-icon525 i{position:absolute;bottom:-2px;right:0;color:#e8c975;font-style:normal;font-size:18px}
-.exchange-toolbar525{display:flex;align-items:center;gap:12px}.exchange-toolbar525 input{min-width:0;flex:1}.exchange-toolbar525>span{font-size:12px;color:#bdb6a5}
-#exchange525 .exchange-scroll525{overflow:auto;overscroll-behavior:contain;min-height:0;flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-content:start;padding:2px 3px 8px}
-#exchange525 .exchange-scroll525:has(.exchange-gem525){grid-template-columns:1fr}
-#exchange525 .exchange-recipe525{display:flex;flex-direction:column;gap:9px;margin:0;padding:12px;min-width:0;background:linear-gradient(135deg,#24282c,#15191d);border-color:#65553a}
-#exchange525 [hidden]{display:none!important}.exchange-reward525{display:flex;align-items:center;gap:10px}.exchange-reward525 b{display:block;color:#eed398}.exchange-reward525 small{color:#aaa28e}.exchange-reward525 em{font-style:normal;color:#fff}
-#exchange525 .exchange-art525{width:56px;height:56px;flex:0 0 56px;display:grid;place-items:center;background:#10151a;border:1px solid #816e48;border-radius:4px;overflow:hidden}#exchange525 .exchange-art525>:is(img,svg){width:100%!important;height:100%!important;object-fit:contain;display:block;margin:0!important}
-#exchange525 .exchange-info525{font-size:12px;line-height:1.6;flex:1;color:#c7c5ba}.exchange-info525 p{margin:2px 0}
-.exchange-cost525{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:9px;border-top:1px solid #65553a}.exchange-cost525 span{font-size:12px}.exchange-cost525 b,.exchange-cost525 small{display:block}.exchange-cost525 small{color:#ada899}.exchange-cost525 button{min-width:78px;white-space:nowrap}
-#exchange525 .exchange-gem525{display:grid;grid-template-columns:22px 56px minmax(0,1fr);align-items:center;gap:12px;cursor:pointer;margin:0;padding:10px}.exchange-gem525 input{width:20px;height:20px;accent-color:#d6b369}.exchange-gem525:has(input:checked){border-color:#efd188;background:#3b3323}.exchange-gem525>span:last-child{min-width:0}.exchange-gem525 .gem-list-head317 img{display:none}
-.exchange-footer525{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid #73603e;padding-top:10px;min-height:40px}.exchange-footer525 small{display:block;color:#bfb7a7}.exchange-footer525 .danger{background:#5b2424;border-color:#b65c56;color:#ffe2dc;white-space:nowrap}
-@media(max-width:700px){#exchange525{height:72dvh;gap:8px}#exchange525 .exchange-scroll525{grid-template-columns:1fr;gap:9px}#exchange525 .exchange-head525{padding:8px 10px}.exchange-head525 p{max-width:120px;font-size:11px}.exchange-toolbar525>span{max-width:100px;font-size:11px}.exchange-toolbar525 input{width:50%}.exchange-footer525{font-size:12px}.exchange-cost525 button{min-height:42px}}
 
+@layer exchange530{
+#modal:has(#exchange525){padding:16px !important;align-items:center !important}
+#modal:has(#exchange525) .modal-box{width:min(1080px,calc(100vw - 32px)) !important;height:min(860px,calc(100dvh - 32px)) !important;max-height:calc(100dvh - 32px) !important;display:flex !important;flex-direction:column !important;overflow:hidden !important;padding:0 !important;border:1px solid #82704b !important;border-radius:10px !important;background:#151a20 !important;box-shadow:0 15px 50px #0008 !important;color:#e9edf0 !important}
+#modal:has(#exchange525) .modal-box>.between{flex:none !important;padding:14px 24px !important;background:linear-gradient(110deg,#303740,#1b2027) !important;border-bottom:1px solid #665939 !important;gap:14px !important;margin:0 !important}
+#modal:has(#exchange525) #modalTitle{position:relative !important;padding-left:58px !important;min-height:48px !important;margin:0 !important;color:#f4dda0 !important;font-size:24px !important;line-height:1.4 !important;letter-spacing:2px !important}
+#modal:has(#exchange525) #modalTitle::before{content:'' !important;position:absolute !important;left:0 !important;top:2px !important;width:44px !important;height:44px !important;background:url('assets/images/ui/interface/exchange525.q85.webp') center/contain no-repeat !important}
+#modal:has(#exchange525) #modalTitle::after{content:'讓收藏之外的寶石，再次派上用場。' !important;display:block !important;font-size:12px !important;font-weight:400 !important;letter-spacing:0 !important;color:#bac4ca !important;margin-top:3px !important}
+#modal:has(#exchange525) .modal-close308{flex:none !important;width:36px !important;height:36px !important;min-height:36px !important;padding:6px !important;border:1px solid #7b6b4b !important;border-radius:5px !important;background:#171c22 !important;color:#eee !important}
+#modal:has(#exchange525) #modalBody{flex:1 !important;min-height:0 !important;overflow:hidden !important;padding:0 !important;margin:0 !important}
+#exchange525{height:100% !important;display:flex !important;flex-direction:column !important;min-height:0 !important;gap:0 !important;color:#e9edf0 !important}
+#exchange525 .exchange-head525{display:flex !important;align-items:center !important;justify-content:space-between !important;gap:12px !important;padding:8px 24px !important;background:#252e38 !important;border:0 !important;border-bottom:1px solid #43515d !important;border-radius:0 !important;margin:0 !important;flex:none !important}
+#exchange525 .exchange-head525>span{display:flex !important;align-items:center !important;gap:12px !important;font-size:12px !important;color:#b9c8d5 !important}
+#exchange525 .exchange-head525 strong{display:block !important;font-size:28px !important;line-height:1.2 !important;color:#f8db94 !important}
+#exchange525 .exchange-head525 strong small{font-size:12px !important;margin-left:7px !important;color:#bcc9d3 !important;font-weight:400 !important}
+#exchange525 .exchange-head525 p{margin:0 !important;color:#b4c1cd !important;font-size:12px !important;line-height:1.6 !important;text-align:right !important}
+#exchange525 .exchange-head525 .powder-icon525{width:44px !important;height:44px !important;flex:none !important}
+#exchange525 .shop-subtabs{display:flex !important;gap:5px !important;padding:0 24px !important;background:#12181e !important;border:0 !important;border-bottom:1px solid #49535e !important;margin:0 !important;flex:none !important}
+#exchange525 .shop-subtab-btn{padding:12px 20px !important;background:transparent !important;border:0 !important;border-bottom:3px solid transparent !important;border-radius:0 !important;color:#a9b4bd !important;font-size:14px !important;margin:0 !important;white-space:nowrap !important;min-height:44px !important}
+#exchange525 .shop-subtab-btn.active{color:#f9df9c !important;border-bottom-color:#d7ad58 !important;background:#282a27 !important}
+#exchange525 .exchange-toolbar525{display:flex !important;flex-wrap:wrap !important;align-items:center !important;gap:12px !important;padding:12px 24px !important;margin:0 !important;flex:none !important}
+#exchange525 .exchange-toolbar525 input{flex:0 1 280px !important;width:280px !important;min-width:0 !important;padding:11px 14px !important;margin:0 !important;background:#0c1219 !important;border:1px solid #5f6c79 !important;border-radius:6px !important;color:#fff !important;font-size:14px !important;min-height:42px !important}
+#exchange525 .exchange-toolbar525 input::placeholder{color:#aeb9c3 !important}
+#exchange525 .exchange-filters530{display:flex !important;gap:6px !important;flex-wrap:wrap !important}
+#exchange525 .exchange-filters530 button{background:#242d37 !important;border:1px solid #53606d !important;border-radius:5px !important;padding:8px 13px !important;font-size:13px !important;color:#d8e0e7 !important;white-space:nowrap !important;margin:0 !important;min-height:36px !important}
+#exchange525 .exchange-filters530 button[aria-pressed=true]{background:#4c422b !important;border-color:#c2a366 !important;color:#ffe0a0 !important}
+#exchange525 .exchange-count530{margin-left:auto !important;white-space:nowrap !important;color:#aebbc6 !important;font-size:12px !important}
+#exchange525 .exchange-yields530{font-size:12px !important;color:#b9c8d5 !important;line-height:1.7 !important;margin-left:auto !important}
+#exchange525 .exchange-scroll525{overflow:auto !important;overscroll-behavior:contain !important;min-height:0 !important;flex:1 !important;display:grid !important;grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:16px !important;align-content:start !important;grid-auto-rows:max-content!important;padding:0 24px 20px !important;scrollbar-width:thin !important;scrollbar-color:#697685 #19212a !important}
+#exchange525[data-tab=dismantle] .exchange-scroll525{grid-template-columns:1fr !important}
+#exchange525 .exchange-recipe525{display:flex !important;flex-direction:column !important;gap:0 !important;min-width:0 !important;min-height:max-content!important;height:auto!important;max-height:none!important;padding:0 !important;margin:0 !important;background:#303a46 !important;border:1px solid #657282 !important;border-radius:8px !important;overflow:hidden !important;box-shadow:0 5px 12px #0003 !important;text-align:left !important}
+#exchange525 .exchange-reward525{display:flex !important;align-items:center !important;gap:14px !important;padding:12px 16px 6px !important}
+#exchange525 .exchange-reward525>div{min-width:0 !important}
+#exchange525 .exchange-reward525 b{display:block !important;color:#ffe2a1 !important;font-size:18px !important;line-height:1.4 !important;margin-top:3px !important;overflow-wrap:anywhere !important}
+#exchange525 .exchange-reward525 small{font-size:12px !important;letter-spacing:1px !important;color:#aebfcd !important}
+#exchange525 .exchange-reward525 em{font-style:normal !important;font-size:12px !important;color:#b8c5cf !important;font-weight:400 !important;white-space:nowrap !important;margin-left:5px !important}
+#exchange525 .exchange-art525{width:50px !important;height:50px !important;flex:0 0 50px !important;display:grid !important;place-items:center !important;background:none !important;border:0 !important;border-radius:0 !important;overflow:hidden !important;padding:0 !important}
+#exchange525 .exchange-art525>:is(img,svg){width:100% !important;height:100% !important;object-fit:contain !important;display:block !important;margin:0 !important;padding:0 !important}
+#exchange525 .exchange-info525{font-size:13px !important;line-height:1.6 !important;flex:1 !important;min-width:0 !important;color:#e4edf6 !important;padding:0 16px 12px !important}
+#exchange525 .gem-details317{display:flex !important;flex-direction:column !important;gap:0 !important;min-width:0 !important;max-width:100% !important;margin:0 !important}
+#exchange525 :is(.gem-stats310,.exchange-stats530){display:block !important;position:static !important;margin:4px 0 7px !important;padding:0 !important;border:0 !important;background:none !important;color:#e4edf6 !important;font-size:13px !important;line-height:1.6 !important;white-space:normal !important;overflow:visible !important;text-overflow:clip !important;max-height:none !important;height:auto !important}
+#exchange525 :is(.gem-effect310,.exchange-effect530){display:block !important;position:static !important;background:#29263c !important;border:1px solid #76618d !important;border-left:3px solid #bca0df !important;border-radius:4px !important;padding:7px 10px !important;color:#e7dbff !important;font-size:13px !important;line-height:1.7 !important;white-space:normal !important;overflow:visible !important;text-overflow:clip !important;height:auto !important;min-height:52px !important;max-height:none !important;margin:0 !important;overflow-wrap:anywhere !important;box-shadow:none !important}
+#exchange525 :is(.gem-effect310,.exchange-effect530)::before{content:'特殊能力' !important;display:block !important;color:#bfa8de !important;font-size:10px !important;letter-spacing:1px !important;margin-bottom:2px !important}
+#exchange525 :is(.gem-stats310,.gem-effect310)>span{display:block !important;white-space:normal !important;max-height:none !important;overflow:visible !important;text-overflow:clip !important;width:auto !important}
+#exchange525 .exchange-description530{margin:4px 0 !important;color:#e4edf6 !important;line-height:1.7 !important}
+#exchange525 .exchange-cost525{display:flex !important;align-items:center !important;justify-content:space-between !important;gap:12px !important;padding:10px 16px !important;background:#1c252e !important;border-top:1px solid #5d6b79 !important;margin-top:auto !important}
+#exchange525 .exchange-cost525>span{min-width:0 !important;font-size:12px !important}
+#exchange525 .exchange-cost-label530{display:block !important;font-size:10px !important;color:#aab9c5 !important;margin-bottom:3px !important;font-weight:400 !important}
+#exchange525 .exchange-cost525 b{display:flex !important;align-items:center !important;gap:5px !important;font-size:21px !important;line-height:1.3 !important;color:#f6dc9d !important;overflow-wrap:anywhere !important}
+#exchange525 .exchange-cost525 .powder-icon525{width:24px !important;height:24px !important;flex:none !important}
+#exchange525 .exchange-cost525 .exchange-gem-price530{font-size:14px !important}
+#exchange525 .exchange-cost525 small{display:block !important;font-size:10px !important;color:#b7c3ce !important;margin-top:4px !important}
+#exchange525 .exchange-cost525 button{min-width:106px !important;min-height:44px !important;flex:none !important;padding:10px 16px !important;border:1px solid #e1bd70 !important;border-radius:5px !important;background:linear-gradient(#796037,#594321) !important;color:#fff0ca !important;font-size:14px !important;font-weight:700 !important;white-space:nowrap !important;box-shadow:inset 0 1px #ffe9bd44 !important;margin:0 !important}
+#exchange525 .exchange-cost525 button:disabled{background:#35404b !important;border-color:#65717d !important;color:#b9c3cc !important;box-shadow:none !important;opacity:1 !important;filter:none !important}
+#exchange525 button:focus-visible,#exchange525 input:focus-visible{outline:2px solid #f8dc93 !important;outline-offset:2px !important}
+#exchange525 .exchange-gem525{display:grid !important;grid-template-columns:22px 50px minmax(0,1fr) !important;align-items:center !important;gap:12px !important;margin:0 !important;padding:14px 16px !important;background:#303a46 !important;border:1px solid #657282 !important;border-radius:8px !important;cursor:pointer !important;text-align:left !important}
+#exchange525 .exchange-gem525:has(input:checked){border-color:#e1c27a !important;background:#494334 !important;box-shadow:inset 3px 0 #e1c27a !important}
+#exchange525 .exchange-gem525 input{appearance:auto!important;clip-path:none!important;border-radius:2px!important;color-scheme:dark!important;width:20px !important;height:20px !important;accent-color:#d6b369 !important;padding:0 !important;margin:0 !important}
+#exchange525 .exchange-gem525>span:last-child{min-width:0 !important}
+#exchange525 .exchange-gem525 .gem-name{font-size:16px !important}
+#exchange525 .exchange-yield525{display:block !important;color:#f1d99e !important;font-size:12px !important;margin-top:8px !important}
+#exchange525 .exchange-footer525{display:flex !important;align-items:center !important;justify-content:space-between !important;gap:12px !important;border-top:1px solid #53606c !important;background:#11181f !important;padding:12px 24px !important;min-height:44px !important;flex:none !important;color:#bcc7cf !important;font-size:12px !important}
+#exchange525 .exchange-footer525 small{display:block !important;color:#bcc7cf !important;font-size:12px !important}
+#exchange525 .exchange-footer525 .danger{background:#5b2424 !important;border:1px solid #b65c56 !important;border-radius:5px !important;color:#ffe2dc !important;white-space:nowrap !important;padding:10px 16px !important;min-height:44px !important;font-size:13px !important;flex:none !important}
+#exchange525 .exchange-footer525 .danger:disabled{background:#35404b !important;border-color:#65717d !important;color:#b9c3cc !important}
+#exchange525 .exchange-empty530{grid-column:1/-1 !important;padding:24px !important;text-align:center !important;color:#b9c8d5 !important;border:1px dashed #586574 !important;border-radius:6px !important}
+#exchange525 [hidden]{display:none !important}
+
+@media(max-width:700px){#modal:has(#exchange525){padding:8px !important}
+#modal:has(#exchange525) .modal-box{width:calc(100vw - 16px) !important;height:calc(100dvh - 16px) !important;max-height:calc(100dvh - 16px) !important;border-radius:8px !important}
+#modal:has(#exchange525) .modal-box>.between{padding:12px 14px !important;gap:9px !important}
+#modal:has(#exchange525) #modalTitle{font-size:19px !important;padding-left:42px !important;min-height:36px !important}
+#modal:has(#exchange525) #modalTitle::before{width:32px !important;height:32px !important}
+#modal:has(#exchange525) #modalTitle::after{font-size:10px !important;letter-spacing:0 !important}
+#modal:has(#exchange525) .modal-close308{width:30px !important;height:30px !important;min-height:30px !important}
+#exchange525 .exchange-head525{padding:9px 14px !important;gap:9px !important}
+#exchange525 .exchange-head525>span{gap:9px !important;font-size:11px !important}
+#exchange525 .exchange-head525 strong{font-size:25px !important}
+#exchange525 .exchange-head525 .powder-icon525{width:40px !important;height:40px !important}
+#exchange525 .exchange-head525 p{font-size:10px !important;max-width:112px !important}
+#exchange525 .shop-subtabs{padding:0 12px !important}
+#exchange525 .shop-subtab-btn{padding:10px 16px !important;font-size:13px !important;min-height:42px !important}
+#exchange525 .exchange-toolbar525{padding:12px 14px !important;gap:9px !important}
+#exchange525 .exchange-toolbar525 input{flex:1 1 100% !important;width:100% !important;padding:10px 12px !important;font-size:12px !important;min-height:40px !important}
+#exchange525 .exchange-filters530{gap:5px !important}
+#exchange525 .exchange-filters530 button{font-size:11px !important;padding:7px 9px !important;min-height:34px !important}
+#exchange525 .exchange-count530{font-size:10px !important}
+#exchange525 .exchange-yields530{font-size:11px !important;margin-left:0 !important}
+#exchange525 .exchange-scroll525{grid-template-columns:1fr !important;gap:12px !important;padding:0 14px 14px !important}
+#exchange525 .exchange-reward525{padding:13px 14px 6px !important;gap:12px !important}
+#exchange525 .exchange-reward525 b{font-size:17px !important}
+#exchange525 .exchange-reward525 small{font-size:10px !important}
+#exchange525 .exchange-art525{width:52px !important;height:52px !important;flex-basis:52px !important}
+#exchange525 .exchange-info525{padding:0 14px 12px !important}
+#exchange525 :is(.gem-stats310,.exchange-stats530){font-size:12px !important;margin:5px 0 8px !important}
+#exchange525 :is(.gem-effect310,.exchange-effect530){font-size:12px !important;padding:7px 9px !important;min-height:0 !important}
+#exchange525 .exchange-cost525{padding:10px 14px !important;gap:8px !important}
+#exchange525 .exchange-cost525 button{padding:10px 14px !important;min-width:99px !important;font-size:13px !important}
+#exchange525 .exchange-footer525{padding:11px 14px !important;font-size:11px !important;gap:8px !important}
+#exchange525 .exchange-footer525 small{font-size:11px !important;line-height:1.5 !important}
+#exchange525 .exchange-gem525{grid-template-columns:20px 42px minmax(0,1fr) !important;padding:12px 10px !important;gap:9px !important}
+#exchange525 .exchange-gem525 .exchange-art525{width:42px !important;height:42px !important;flex-basis:42px !important}
+#exchange525 .exchange-gem525 .gem-name{font-size:14px !important}
+}
+html.mobile-ui #modal:has(#exchange525){padding:8px !important}
+html.mobile-ui #modal:has(#exchange525) .modal-box{width:calc(100vw - 16px) !important;height:calc(100dvh - 16px) !important;max-height:calc(100dvh - 16px) !important;border-radius:8px !important}
+html.mobile-ui #modal:has(#exchange525) .modal-box>.between{padding:12px 14px !important;gap:9px !important}
+html.mobile-ui #modal:has(#exchange525) #modalTitle{font-size:19px !important;padding-left:42px !important;min-height:36px !important}
+html.mobile-ui #modal:has(#exchange525) #modalTitle::before{width:32px !important;height:32px !important}
+html.mobile-ui #modal:has(#exchange525) #modalTitle::after{font-size:10px !important;letter-spacing:0 !important}
+html.mobile-ui #modal:has(#exchange525) .modal-close308{width:30px !important;height:30px !important;min-height:30px !important}
+html.mobile-ui #exchange525 .exchange-head525{padding:9px 14px !important;gap:9px !important}
+html.mobile-ui #exchange525 .exchange-head525>span{gap:9px !important;font-size:11px !important}
+html.mobile-ui #exchange525 .exchange-head525 strong{font-size:25px !important}
+html.mobile-ui #exchange525 .exchange-head525 .powder-icon525{width:40px !important;height:40px !important}
+html.mobile-ui #exchange525 .exchange-head525 p{font-size:10px !important;max-width:112px !important}
+html.mobile-ui #exchange525 .shop-subtabs{padding:0 12px !important}
+html.mobile-ui #exchange525 .shop-subtab-btn{padding:10px 16px !important;font-size:13px !important;min-height:42px !important}
+html.mobile-ui #exchange525 .exchange-toolbar525{padding:12px 14px !important;gap:9px !important}
+html.mobile-ui #exchange525 .exchange-toolbar525 input{flex:1 1 100% !important;width:100% !important;padding:10px 12px !important;font-size:12px !important;min-height:40px !important}
+html.mobile-ui #exchange525 .exchange-filters530{gap:5px !important}
+html.mobile-ui #exchange525 .exchange-filters530 button{font-size:11px !important;padding:7px 9px !important;min-height:34px !important}
+html.mobile-ui #exchange525 .exchange-count530{font-size:10px !important}
+html.mobile-ui #exchange525 .exchange-yields530{font-size:11px !important;margin-left:0 !important}
+html.mobile-ui #exchange525 .exchange-scroll525{grid-template-columns:1fr !important;gap:12px !important;padding:0 14px 14px !important}
+html.mobile-ui #exchange525 .exchange-reward525{padding:13px 14px 6px !important;gap:12px !important}
+html.mobile-ui #exchange525 .exchange-reward525 b{font-size:17px !important}
+html.mobile-ui #exchange525 .exchange-reward525 small{font-size:10px !important}
+html.mobile-ui #exchange525 .exchange-art525{width:52px !important;height:52px !important;flex-basis:52px !important}
+html.mobile-ui #exchange525 .exchange-info525{padding:0 14px 12px !important}
+html.mobile-ui #exchange525 :is(.gem-stats310,.exchange-stats530){font-size:12px !important;margin:5px 0 8px !important}
+html.mobile-ui #exchange525 :is(.gem-effect310,.exchange-effect530){font-size:12px !important;padding:7px 9px !important;min-height:0 !important}
+html.mobile-ui #exchange525 .exchange-cost525{padding:10px 14px !important;gap:8px !important}
+html.mobile-ui #exchange525 .exchange-cost525 button{padding:10px 14px !important;min-width:99px !important;font-size:13px !important}
+html.mobile-ui #exchange525 .exchange-footer525{padding:11px 14px !important;font-size:11px !important;gap:8px !important}
+html.mobile-ui #exchange525 .exchange-footer525 small{font-size:11px !important;line-height:1.5 !important}
+html.mobile-ui #exchange525 .exchange-gem525{grid-template-columns:20px 42px minmax(0,1fr) !important;padding:12px 10px !important;gap:9px !important}
+html.mobile-ui #exchange525 .exchange-gem525 .exchange-art525{width:42px !important;height:42px !important;flex-basis:42px !important}
+html.mobile-ui #exchange525 .exchange-gem525 .gem-name{font-size:14px !important}
+@media(max-height:520px){#modal:has(#exchange525) #modalTitle::after,#exchange525 .exchange-head525 p{display:none !important}#modal:has(#exchange525) .modal-box>.between{padding:6px 14px !important}#modal:has(#exchange525) #modalTitle{min-height:32px !important}#exchange525 .exchange-head525{padding:4px 14px !important}#exchange525 .exchange-toolbar525{padding:7px 14px !important}#exchange525 .exchange-toolbar525 input{flex:1 1 180px !important;width:180px !important}#exchange525 .exchange-count530{display:none !important}}
+@media(max-height:520px){
+html.mobile-ui #modal:has(#exchange525) .modal-box>.between{padding:6px 14px!important}
+html.mobile-ui #modal:has(#exchange525) #modalTitle{min-height:28px!important;font-size:18px!important;line-height:28px!important}
+html.mobile-ui #modal:has(#exchange525) #modalTitle::before{width:28px!important;height:28px!important;top:0!important}
+html.mobile-ui #exchange525 .exchange-head525{padding:4px 14px!important}
+html.mobile-ui #exchange525 .exchange-head525 .powder-icon525{width:28px!important;height:28px!important}
+html.mobile-ui #exchange525 .exchange-head525 strong{display:inline!important;font-size:20px!important;margin-left:8px!important}
+html.mobile-ui #exchange525 .shop-subtab-btn{padding:6px 16px!important;min-height:32px!important;font-size:12px!important}
+html.mobile-ui #exchange525 .exchange-toolbar525{padding:7px 14px!important}
+html.mobile-ui #exchange525 .exchange-toolbar525 input{flex:1 1 150px!important;width:150px!important;min-height:36px!important;padding:8px 12px!important}
+html.mobile-ui #exchange525 .exchange-footer525{padding:7px 14px!important;min-height:32px!important}
+}
+
+}
 </style>
 <script data-exchange525>
 function validateExchangePlanning525_(data){
@@ -31236,6 +31374,7 @@ function validateExchangePlanning525_(data){
 }
 
 // 525: town exchange uses the existing inventory transaction and confirmation UI.
+let exchangeCategory530_='ALL';
 let exchangeTab525_='trade',exchangeBusy525_=false,exchangeQuery525_='',exchangeSelected525_=new Set();
 function exchangeConfig525_(){return Object.fromEntries((bootstrapDataCache?.ExchangeConfig||[]).map(r=>[r.Key,r.Value]));}
 function exchangeEnabled525_(){return ['true','1'].includes(String(exchangeConfig525_().Enabled).toLowerCase());}
@@ -31249,28 +31388,42 @@ function exchangeOtherItems525_(){return `<div class="item-card"><b>${powderIcon
 function openExchange525_(tab='trade'){
  if(activeBattleNow()){toast('請先結束戰鬥。');return;}
  if(cloudMeta.authProvider!=='supabase'){toast('請先登入雲端帳號使用交換所。');return;}
- exchangeTab525_=tab==='dismantle'?'dismantle':'trade';exchangeSelected525_.clear();exchangeQuery525_='';
+ exchangeCategory530_='ALL';exchangeTab525_=tab==='dismantle'?'dismantle':'trade';exchangeSelected525_.clear();exchangeQuery525_='';
  document.getElementById('modalTitle').textContent='交換所';drawExchange525_();document.getElementById('modal').classList.add('open');
  queueMicrotask(()=>document.querySelector('#exchange525 [role=tab][aria-selected=true]')?.focus({preventScroll:true}));
 }
-function exchangeTabSet525_(tab){if(exchangeBusy525_)return;exchangeTab525_=tab;exchangeSelected525_.clear();exchangeQuery525_='';drawExchange525_();}
+function exchangeTabSet525_(tab){if(exchangeBusy525_)return;exchangeCategory530_='ALL';exchangeTab525_=tab;exchangeSelected525_.clear();exchangeQuery525_='';drawExchange525_();}
 function drawExchange525_(){
  const cfg=exchangeConfig525_(),enabled=exchangeEnabled525_();
- document.getElementById('modalBody').innerHTML=`<section id="exchange525" aria-busy="${exchangeBusy525_}"><header class="exchange-head525"><span>${powderIcon525_()}<span>寶石粉末<strong>${exchangePowder525_().toLocaleString()}</strong></span></span><p>讓收藏之外的寶石，再次派上用場。</p></header><div class="shop-subtabs" role="tablist" aria-label="交換所分類">${[['trade','交換物品'],['dismantle','分解寶石']].map(([id,label])=>`<button role="tab" aria-selected="${id===exchangeTab525_}" class="shop-subtab-btn ${id===exchangeTab525_?'active':''}" ${exchangeBusy525_?'disabled':''} onclick="exchangeTabSet525_('${id}')">${label}</button>`).join('')}</div>${!enabled?'<div class="empty">交換所準備中。</div>':`<div class="exchange-toolbar525"><input type="search" aria-label="搜尋交換所" placeholder="搜尋名稱或能力" value="${escapeAttr(exchangeQuery525_)}" oninput="exchangeQuery525_=this.value;filterExchange525_()">${exchangeTab525_==='dismantle'?`<span>一般 ${Number(cfg.PowderMin)}～${Number(cfg.PowderMax)}<br>世界 BOSS ${Number(cfg.WorldBossPowderMin)}～${Number(cfg.WorldBossPowderMax)}</span>`:'<span>材料不足時無法交換</span>'}</div><div class="exchange-scroll525" id="exchangeRows525">${exchangeTab525_==='trade'?exchangeRecipesHtml525_():exchangeGemsHtml525_()}</div><footer class="exchange-footer525" id="exchangeFooter525"></footer>`}</section>`;
+ document.getElementById('modalBody').innerHTML=`<section id="exchange525" data-tab="${exchangeTab525_}" aria-busy="${exchangeBusy525_}"><header class="exchange-head525"><span>${powderIcon525_()}<span>持有寶石粉末<strong>${exchangePowder525_().toLocaleString()}<small>份</small></strong></span></span><p>分解多餘寶石<br>換取新的冒險裝備</p></header><div class="shop-subtabs" role="tablist" aria-label="交換所分類">${[['trade','交換物品'],['dismantle','分解寶石']].map(([id,label])=>`<button role="tab" aria-selected="${id===exchangeTab525_}" class="shop-subtab-btn ${id===exchangeTab525_?'active':''}" ${exchangeBusy525_?'disabled':''} onclick="exchangeTabSet525_('${id}')">${label}</button>`).join('')}</div>${!enabled?'<div class="empty">交換所準備中。</div>':`<div class="exchange-toolbar525"><input type="search" aria-label="搜尋交換所" placeholder="搜尋名稱、能力" ${exchangeBusy525_?'disabled':''} value="${escapeAttr(exchangeQuery525_)}" oninput="exchangeQuery525_=this.value;filterExchange525_()">${exchangeTab525_==='dismantle'?`<span class="exchange-yields530">一般 ${Number(cfg.PowderMin)}～${Number(cfg.PowderMax)}<br>世界 BOSS ${Number(cfg.WorldBossPowderMin)}～${Number(cfg.WorldBossPowderMax)}</span>`:exchangeFilters530_()}</div><div class="exchange-scroll525" id="exchangeRows525">${exchangeTab525_==='trade'?exchangeRecipesHtml525_():exchangeGemsHtml525_()}<div class="exchange-empty530" hidden role="status">沒有符合條件的物品</div></div><footer class="exchange-footer525" id="exchangeFooter525"></footer>`}</section>`;
  filterExchange525_();exchangeFooter525_();
 }
 function exchangeRecipesHtml525_(){
  return (bootstrapDataCache?.ExchangeRecipes||[]).filter(r=>['true','1'].includes(String(r.Enabled).toLowerCase())).sort((a,b)=>Number(a.DisplayOrder)-Number(b.DisplayOrder)).map(r=>{
  const name=exchangeName525_(r.RewardType,r.RewardID),costName=r.CostType==='POWDER'?'寶石粉末':exchangeName525_('GEM',r.CostID),owned=r.CostType==='POWDER'?exchangePowder525_():exchangeGems525_().filter(g=>g.template===r.CostID).length;
  const gem=r.RewardType==='GEM'?{...gemTemplates[r.RewardID],template:r.RewardID}:null,gear=r.RewardType==='EQUIPMENT'?itemTemplates[r.RewardID]:null;
- const info=gem?gemDetails317_(gem):gear?`<p>${escapeHtml(statText(gear.stats||{}))}</p><p>${escapeHtml(effectDescription_(gear.effect||''))}</p>`:`<p>${escapeHtml((bootstrapDataCache?.Consumables||[]).find(x=>x.ContentID===r.RewardID)?.Description||'')}</p>`;
+ const info=gem?gemDetails317_(gem):gear?`<p class="exchange-stats530">${escapeHtml(statText(gear.stats||{}))}</p>${gear.effect?`<div class="exchange-effect530">${escapeHtml(effectDescription_(gear.effect))}</div>`:''}`:`<p class="exchange-description530">${escapeHtml((bootstrapDataCache?.Consumables||[]).find(x=>x.ContentID===r.RewardID)?.Description||'')}</p>`;
  const art=objectArt202_(gem||r.RewardID,gem?'gem':gear?'equipment':'item');
- return `<article class="item-card exchange-recipe525" data-exchange-search="${escapeAttr(name+' '+costName+' '+info.replace(/<[^>]+>/g,' '))}"><div class="exchange-reward525"><span class="exchange-art525">${art}</span><div><small>${({GEM:'寶石',EQUIPMENT:'裝備',CONSUMABLE:'消耗品'})[r.RewardType]}</small><b>${escapeHtml(name)} <em>×${Number(r.RewardQuantity)}</em></b></div></div><div class="exchange-info525">${info}</div><div class="exchange-cost525"><span>需要 <b>${escapeHtml(costName)} ×${Number(r.CostQuantity)}</b><small>可用 ${owned}</small></span><button class="primary" ${exchangeBusy525_||owned<Number(r.CostQuantity)?'disabled':''} onclick="exchangeBuy525_(${escapeAttr(JSON.stringify(r.RecipeID))})">${owned<Number(r.CostQuantity)?'材料不足':'交換'}</button></div></article>`;
+ return `<article class="item-card exchange-recipe525" data-exchange-kind="${escapeAttr(r.RewardType)}" data-exchange-search="${escapeAttr(name+' '+costName+' '+info.replace(/<[^>]+>/g,' '))}"><div class="exchange-reward525"><span class="exchange-art525">${art}</span><div><small>${({GEM:'寶石',EQUIPMENT:'裝備',CONSUMABLE:'消耗品'})[r.RewardType]}</small><b>${escapeHtml(name)} <em>×${Number(r.RewardQuantity)}</em></b></div></div><div class="exchange-info525">${info}</div><div class="exchange-cost525"><span><span class="exchange-cost-label530">${r.CostType==='POWDER'?'所需寶石粉末':'指定寶石交換'}</span><b class="${r.CostType==='GEM'?'exchange-gem-price530':''}">${r.CostType==='POWDER'?powderIcon525_()+Number(r.CostQuantity).toLocaleString():escapeHtml(costName)+' ×'+Number(r.CostQuantity)}</b><small>${owned<Number(r.CostQuantity)?'尚差 '+(Number(r.CostQuantity)-owned).toLocaleString()+' '+(r.CostType==='POWDER'?'份':'顆'):'交換後剩餘 '+(owned-Number(r.CostQuantity)).toLocaleString()+' '+(r.CostType==='POWDER'?'份':'顆')}</small></span><button class="primary" ${exchangeBusy525_||owned<Number(r.CostQuantity)?'disabled':''} onclick="exchangeBuy525_(${escapeAttr(JSON.stringify(r.RecipeID))})">${owned<Number(r.CostQuantity)?'材料不足':'交換 ×'+Number(r.RewardQuantity)}</button></div></article>`;
  }).join('')||'<div class="empty">目前沒有開放的交換項目。</div>';
 }
 function exchangeGemsHtml525_(){return exchangeGems525_().map(g=>`<label class="item-card exchange-gem525" data-exchange-search="${escapeAttr(gemDisplayName(g)+' '+gemStatsText(g)+' '+effectDescription_(gemResolved_(g).effect||''))}"><input type="checkbox" value="${escapeAttr(g.id)}" ${exchangeSelected525_.has(g.id)?'checked':''} ${exchangeBusy525_?'disabled':''} onchange="exchangeSelect525_(this)"><span class="exchange-art525">${objectArt202_(g,'gem')}</span><span><b class="gem-name" style="${gemNameStyle_(g)}">${escapeHtml(gemDisplayName(g))}</b>${gemDetails317_(g)}<small class="exchange-yield525">${gemPowderRange525_(g).boss?'世界 BOSS · ':''}粉末 ${gemPowderRange525_(g).min}～${gemPowderRange525_(g).max}</small></span></label>`).join('')||'<div class="empty">沒有可分解的寶石。已鑲嵌或受保護的寶石不會列入。</div>';}
 function exchangeSelect525_(input){if(exchangeBusy525_){input.checked=exchangeSelected525_.has(input.value);return;}if(input.checked&&exchangeSelected525_.size>=100){input.checked=false;toast('每次最多分解 100 顆。');return;}input.checked?exchangeSelected525_.add(input.value):exchangeSelected525_.delete(input.value);exchangeFooter525_();}
-function filterExchange525_(){const q=exchangeQuery525_.trim().toLocaleLowerCase();document.querySelectorAll('#exchange525 [data-exchange-search]').forEach(el=>el.hidden=!el.dataset.exchangeSearch.toLocaleLowerCase().includes(q));}
+function exchangeFilters530_(){
+ return `<div class="exchange-filters530" role="group" aria-label="商品分類">${[['ALL','全部'],['GEM','寶石'],['EQUIPMENT','裝備'],['CONSUMABLE','消耗品']].map(([id,label])=>`<button type="button" aria-pressed="${exchangeCategory530_===id}" ${exchangeBusy525_?'disabled':''} onclick="exchangeCategorySet530_('${id}')">${label}</button>`).join('')}</div><span class="exchange-count530" aria-live="polite"></span>`;
+}
+function exchangeCategorySet530_(value){
+ if(exchangeBusy525_||!['ALL','GEM','EQUIPMENT','CONSUMABLE'].includes(value))return;
+ exchangeCategory530_=value;filterExchange525_();document.getElementById('exchangeRows525')?.scrollTo({top:0});
+}
+function filterExchange525_(){
+ const root=document.getElementById('exchange525');if(!root)return;
+ const q=exchangeQuery525_.trim().toLocaleLowerCase(),rows=[...root.querySelectorAll('[data-exchange-search]')];let count=0;
+ rows.forEach(el=>{el.hidden=!el.dataset.exchangeSearch.toLocaleLowerCase().includes(q)||(exchangeTab525_==='trade'&&exchangeCategory530_!=='ALL'&&el.dataset.exchangeKind!==exchangeCategory530_);if(!el.hidden)count++;});
+ root.querySelectorAll('.exchange-filters530 button').forEach((b,i)=>b.setAttribute('aria-pressed',String(exchangeCategory530_===['ALL','GEM','EQUIPMENT','CONSUMABLE'][i])));
+ const counter=root.querySelector('.exchange-count530');if(counter)counter.textContent=count+' 項配方';
+ const empty=root.querySelector('.exchange-empty530');if(empty)empty.hidden=!rows.length||count>0;
+}
 function exchangeFooter525_(){const el=document.getElementById('exchangeFooter525');if(!el)return;const n=exchangeSelected525_.size,range=selectedPowderRange525_();el.innerHTML=exchangeTab525_==='dismantle'?`<span>已選 <b>${n}</b> 顆<small>預計取得 ${range.min}～${range.max} 份粉末</small></span><button class="danger" ${!n||exchangeBusy525_?'disabled':''} onclick="exchangeDismantle525_()">分解已選</button>`:'<small>交換完成後，物品會直接放入背包。</small>';}
 async function exchangeBuy525_(id){
  if(exchangeBusy525_)return;
