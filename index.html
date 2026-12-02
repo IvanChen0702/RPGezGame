@@ -30366,14 +30366,23 @@ function giftRewardArt431_(r){
  if(r.type==='PET')return petImage297(r.item)||`<span class="g431-fallback">${escapeHtml(r.name||'寵物')}</span>`;
  return giftboxIcon101_(r);
 }
+function giftPetQuality536_(item){
+ const qualities=petRows297(petData297(),'PetQualities'),ranks=new Map(qualities.map(q=>[q.QualityID,Number(q.SortOrder)||0]));
+ if(!qualities.length)return petQuality336_(item);
+ return (item?.traits||[]).reduce((best,t)=>(ranks.get(t.quality)||0)>(ranks.get(best)||0)?t.quality:best,'common');
+}
 function giftRewards431_(rows){
  return (rows||[]).map((r,i)=>{
-  const item=r.item,type=String(r.type||'').toUpperCase(),raw=type==='PET'?(item?petQuality336_(item):'common'):type==='EQUIPMENT'?equipmentRarity280_(item||{}):type==='GEM'?(item?.rarity||gemTemplates?.[r.id]?.rarity||'一般'):'一般';
-  const profile=itemBorderProfile_(rarityClass[raw]||raw||'common',type==='EQUIPMENT'?Number(item?.enhance||0):0),sockets=type==='EQUIPMENT'?Math.max(0,Number(item?.sockets??r.sockets)||0):0;
+  const item=r.item,type=String(r.type||'').toUpperCase(),raw=type==='PET'?(item?giftPetQuality536_(item):'common'):type==='EQUIPMENT'?equipmentRarity280_(item||{}):type==='GEM'?(item?.rarity||gemTemplates?.[r.id]?.rarity||'一般'):'一般';
+  const petQuality=type==='PET'?petRows297(petData297(),'PetQualities').find(q=>q.QualityID===raw):null;
+  const profile=itemBorderProfile_(rarityClass[petQuality?.Name||raw]||raw||'common',type==='EQUIPMENT'?Number(item?.enhance||0):0),sockets=type==='EQUIPMENT'?Math.max(0,Number(item?.sockets??r.sockets)||0):0;
   const name=(r.name||item?.name||r.id||'獎勵')+(sockets?' ('+sockets+'洞)':''),quantity=Math.max(1,Number(r.quantity)||1),fx=giftboxTierFx104_(r);
-  const label=r.tierName||(fx==='jackpot'?'頭獎':fx==='second'?'次獎':type==='PET'?'已加入寵物分類':'已加入背包');
+  // Prize tiers belong in the corner; receipt/instruction text is not a rarity.
+  const tier=String(r.tierName||''),quality=type==='PET'?petQuality?.Name||raw:raw;
+  const label=type==='PET'?quality:tier&&(fx||/^(N|R|SR|SSR|UR|一般|特殊|稀有|史詩|傳說)$/.test(tier))?tier:fx==='jackpot'?'頭獎':fx==='second'?'次獎':quality;
+  const note=['BOSS 專屬寶石','已存入錢袋','已加入背包'].includes(tier)?tier:'';
   const displayName=name+(['EQUIPMENT','GEM'].includes(type)?'':' ×'+quantity.toLocaleString());
-  return `<article class="g431-tile${fx?' gift-card104 gift-fx-'+fx+'104':''}" style="--reward-color:${profile.color};--reward-edge:${profile.base};--reward-speed:${profile.speed}s;--reveal-delay:${i*60}ms;--gift-phase104:-${(i%7)*.29}s">${giftboxFxHtml104_(fx)}<div class="g431-icon" aria-label="${escapeAttr(displayName)}">${giftRewardArt431_(r)}</div><b class="g431-name">${escapeHtml(displayName)}</b><small>${escapeHtml(label)}</small></article>`;
+  return `<article class="g431-tile${fx?' gift-card104 gift-fx-'+fx+'104':''}" style="--reward-color:${profile.color};--reward-edge:${profile.base};--reward-speed:${profile.speed}s;--reveal-delay:${i*60}ms;--gift-phase104:-${(i%7)*.29}s">${giftboxFxHtml104_(fx)}<span class="g536-rarity" aria-label="稀有度 ${escapeAttr(label)}">${escapeHtml(label)}</span><div class="g431-icon" aria-label="${escapeAttr(displayName)}">${giftRewardArt431_(r)}</div><b class="g431-name">${escapeHtml(displayName)}</b>${note?`<small class="g536-note">${escapeHtml(note)}</small>`:''}</article>`;
  }).join('');
 }
 function giftPreview431_(el,rows){
@@ -31762,6 +31771,28 @@ function showWorldBossLoot531_(ack,chest,session=characterSessionContext_()){
  if(!replay)playSfx('reward');
 }
 </script>
+
+<style id="chest-rarity536">@layer desktopViewport421 {
+/* Shared prize card: rarity is independent of the centered art/name stack. */
+html body .gift-ui431 .g431-tile>.g536-rarity{position:absolute!important;top:7px!important;left:8px!important;z-index:2!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;min-width:22px!important;min-height:18px!important;padding:0 4px!important;border:1px solid color-mix(in srgb,var(--gift-accent104,var(--reward-color)) 60%,transparent)!important;border-radius:3px!important;background:#101b27e8!important;color:var(--gift-accent104,var(--reward-color))!important;font-size:11px!important;line-height:16px!important;font-weight:500!important;white-space:nowrap!important;pointer-events:none!important}
+html body .gift-ui431:not(.wb-loot531) .g431-tile{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:8px!important;min-height:168px!important;padding:18px 8px!important}
+html body .gift-ui431:not(.wb-loot531) .g431-icon{flex:none!important;width:100%!important;height:80px!important;display:grid!important;place-items:center!important}
+html body .gift-ui431:not(.wb-loot531) .g431-name{flex:none!important;margin:0!important;min-height:0!important;width:100%!important;line-height:1.4!important}
+html body .gift-ui431:not(.wb-loot531) .g431-tile:only-child{min-height:240px!important}
+html body .gift-ui431:not(.wb-loot531) .g431-tile:only-child .g431-icon{height:170px!important}
+html body .gift-ui431 .g536-note{margin:0!important;line-height:1.4!important}
+/* World BOSS receipts retain their compact, non-scrolling result layout. */
+html body .wb-loot531 .g431-tile{padding-top:28px!important}
+@media(max-width:700px){
+ html body .gift-ui431:not(.wb-loot531) .g431-tile{min-height:106px!important;gap:6px!important;padding:14px 6px!important}
+ html body .gift-ui431:not(.wb-loot531) .g431-icon{height:52px!important}
+ html body .gift-ui431:not(.wb-loot531) .g431-icon>:is(img,svg,canvas){width:64px!important;height:52px!important;object-fit:contain!important;aspect-ratio:auto!important}
+ html body .gift-ui431 .g431-tile>.g536-rarity{font-size:10px!important}
+ html body .gift-ui431:not(.wb-loot531) .g431-tile:only-child{min-height:174px!important}
+ html body .gift-ui431:not(.wb-loot531) .g431-tile:only-child .g431-icon{height:112px!important}
+ html body .gift-ui431:not(.wb-loot531) .g431-tile:only-child .g431-icon>:is(img,svg,canvas){width:140px!important;height:112px!important}
+}
+}</style>
 
 </body>
 </html>
