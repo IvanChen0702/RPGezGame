@@ -3,9 +3,9 @@ const fs=require('fs'),assert=require('assert/strict');
 const {chromium}=require('/opt/codex/runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
 const base=require('./exchange525-planning.json'),extra=require('./mode544-planning.json');
 const data={...base,...extra,Equipment:[...base.Equipment.filter(x=>!extra.Equipment.some(y=>y.ItemID===x.ItemID)),...extra.Equipment],Gems:[...base.Gems.filter(x=>!extra.Gems.some(y=>y.GemID===x.GemID)),...extra.Gems]};
-const out='/workspace/outputs/entry548';fs.mkdirSync(out,{recursive:true});
+const out='/workspace/outputs/entry551';fs.mkdirSync(out,{recursive:true});
 (async()=>{const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});try{
-for(const [view,width,height]of [['mobile',390,664],['mobile',320,568],['mobile',844,390],['desktop',1280,900]]){
+for(const [view,width,height]of [['mobile',390,664],['mobile',320,568],['mobile',375,600],['mobile',844,390],['desktop',1280,900]]){
  const page=await browser.newPage({viewport:{width,height},hasTouch:view==='mobile',reducedMotion:'reduce'}),errors=[];
  page.on('pageerror',e=>errors.push(e.message));await page.route('**/*',r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.continue():r.abort());
  await page.goto('http://127.0.0.1:8443',{waitUntil:'networkidle'});await page.addScriptTag({content:fs.readFileSync('tools/tests/game-preview529.js','utf8')});
@@ -26,10 +26,10 @@ for(const [view,width,height]of [['mobile',390,664],['mobile',320,568],['mobile'
   if(view==='mobile'){
    const fit=await page.evaluate(()=>{
     const root=document.querySelector('.relic-entry544'),r=root.getBoundingClientRect(),nav=document.querySelector('#mainNav').getBoundingClientRect(),head=root.querySelector('.mode-entry-head547'),h=head.getBoundingClientRect(),t=root.querySelector('.mode-tabs26 button'),css=getComputedStyle(t),cta=root.querySelector('.r544ecta').getBoundingClientRect();
-    return {bottom:Math.max(cta.bottom,root.querySelector('.r544eextra').getBoundingClientRect().bottom),limit:Math.min(nav.top,root.querySelector('.mode-scroll26').getBoundingClientRect().bottom),overflow:root.scrollWidth-root.clientWidth,head:[h.width,h.height],tab:[t.getBoundingClientRect().height,css.backgroundImage,css.backgroundColor,css.borderColor,css.boxShadow,css.fontSize,css.borderRadius],tabsAbove:t.getBoundingClientRect().bottom<=h.top};
+    return {bottom:Math.max(cta.bottom,root.querySelector('.r544eextra').getBoundingClientRect().bottom),limit:Math.min(nav.top,root.querySelector('.mode-scroll26').getBoundingClientRect().bottom),overflow:root.scrollWidth-root.clientWidth,head:[h.width,h.height],tab:[t.getBoundingClientRect().height,css.backgroundImage,css.backgroundColor,css.borderColor,css.boxShadow,css.fontSize,css.borderRadius],headerAbove:h.bottom<=t.getBoundingClientRect().top};
    });
    assert(fit.bottom<=fit.limit+1,`${width}×${height}: preparation blocked by nav ${JSON.stringify(fit)}`);assert(fit.overflow<=1);
-   assert(fit.tabsAbove,'tabs must be above banner');
+   assert(fit.headerAbove,'title and return must be above tabs');
    assert.deepEqual(fit.head,reference.head,'banner dimensions match World BOSS');
    assert.deepEqual(fit.tab,reference.tab,'tab dimensions and effects match World BOSS');
    assert.equal(await page.locator('.relic-entry544>.mode-tabs26 button').count(),2);
@@ -51,8 +51,16 @@ for(const [view,width,height]of [['mobile',390,664],['mobile',320,568],['mobile'
     if(viewMode_==='desktop'){replaceBattleBody349_();}else render();
    }else{state.page=mode;worldTab26_=tab;extremeTab131=tab;relicEntryTab544_=tab;hubUI413_={mode,facility:tab==='battle'?'challenge':tab==='chest'?'rewards':tab,quick:false};render();}
   },{mode,tab});
-  const button=page.locator('.mode-entry-back547:visible').first();await button.waitFor();assert.equal(await button.innerText(),'回到入口');
+  const button=page.locator('.mode-entry-back547:visible').first();await button.waitFor();assert.equal(await button.innerText(),'返回');
   const aligned=await button.evaluate(el=>{const head=el.closest('header,.story-top349'),r=el.getBoundingClientRect(),h=head.getBoundingClientRect();return h.right-r.right<35&&r.x>h.x+h.width/2;});assert(aligned,`${view} ${mode}/${tab} return must be on right`);
+  if(view==='mobile'&&mode==='main'&&width<height){
+   for(const [chapter,floor]of [[0,1],[1,10],[9,50]]){
+    await page.evaluate(({chapter,floor})=>{selectChapter349_(chapter);selectFloor349_(floor);},{chapter,floor});
+    const geometry=await page.evaluate(()=>{const body=document.querySelector('.battle-body349'),story=document.querySelector('.story349'),cta=document.querySelector('.stage-start349').getBoundingClientRect(),nav=document.querySelector('#mainNav').getBoundingClientRect(),r=body.getBoundingClientRect(),h=document.querySelector('.entry-heading549').getBoundingClientRect(),b=document.querySelector('.entry-heading549 button').getBoundingClientRect();return {scroll:body.scrollHeight-body.clientHeight,storyScroll:story.scrollHeight-story.clientHeight,bottom:cta.bottom,limit:Math.min(nav.top,r.bottom),height:cta.height,header:h.height,inside:b.top>=h.top+4&&b.bottom<=h.bottom-4&&b.right<=h.right-10};});
+    assert(geometry.scroll<=1&&geometry.storyScroll<=1&&geometry.bottom<=geometry.limit&&geometry.height>=36&&geometry.inside,JSON.stringify(geometry));assert.equal(geometry.header,40);
+   }
+  }
+  if(tab==='battle'||tab==='challenge'||mode==='main'||mode==='challenge')await page.screenshot({path:`${out}/${mode}-${view}-${width}.png`});
   await button.click();await page.waitForTimeout(100);
   const destination=await page.evaluate(()=>({page:state.page,story:battleView349_.story,portal:!!document.querySelector('.battle349,#townWindow311[data-route="combatHub"]')}));
   assert.equal(destination.story,false,`${mode}/${tab} must exit stage selection`);
