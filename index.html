@@ -8862,6 +8862,8 @@ html.mobile-ui .battle349 .drop-row349{min-height:64px!important;}
 /* v354: stable mobile entrance and navigation geometry, independent of current page. */
 @layer battle349 {
 html.mobile-ui .battle349 .mode-card349 {grid-template-rows:minmax(0,1fr) auto!important;}
+/* Arena is the sole competitive entrance; use the entire mobile row. */
+html.mobile-ui .battle349 .mode-card349[data-mode352="arena"] {grid-column:1 / -1!important;}
 html.mobile-ui .battle349 .mode-scene352 {align-self:stretch!important;width:100%!important;height:100%!important;min-height:0!important;background-image:linear-gradient(0deg,#10110f80 0%,#10110f08 45%),var(--entry-art)!important;background-size:cover!important;background-position:center bottom!important;background-repeat:no-repeat!important;}
 html.mobile-ui .battle349 .mode-scene352 .mode-art349 {display:none!important;}
 html.mobile-ui .battle349 .drop349 {touch-action:pan-x!important;-webkit-touch-callout:none!important;}
