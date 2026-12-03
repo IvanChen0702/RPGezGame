@@ -1,0 +1,98 @@
+[
+  {
+    "RewardKey": "extreme537_stage_5",
+    "Enabled": true,
+    "Stage": 5,
+    "RewardType": "CONSUMABLE",
+    "RewardID": "legendaryHammer",
+    "Quantity": 5
+  },
+  {
+    "RewardKey": "extreme537_stage_10",
+    "Enabled": true,
+    "Stage": 10,
+    "RewardType": "CONSUMABLE",
+    "RewardID": "legendaryHammer",
+    "Quantity": 10
+  },
+  {
+    "RewardKey": "extreme537_stage_15",
+    "Enabled": true,
+    "Stage": 15,
+    "RewardType": "CONSUMABLE",
+    "RewardID": "gemPowder",
+    "Quantity": 150
+  },
+  {
+    "RewardKey": "extreme537_stage_20",
+    "Enabled": true,
+    "Stage": 20,
+    "RewardType": "CONSUMABLE",
+    "RewardID": "gemPowder",
+    "Quantity": 200
+  },
+  {
+    "RewardKey": "extreme537_stage_23",
+    "Enabled": true,
+    "Stage": 23,
+    "RewardType": "CONSUMABLE",
+    "RewardID": "wargodBox",
+    "Quantity": 50
+  },
+  {
+    "RewardKey": "extreme537_stage_26",
+    "Enabled": true,
+    "Stage": 26,
+    "RewardType": "CONSUMABLE",
+    "RewardID": "luckyBox",
+    "Quantity": 50
+  },
+  {
+    "RewardKey": "extreme537_stage_29",
+    "Enabled": true,
+    "Stage": 29,
+    "RewardType": "CONSUMABLE",
+    "RewardID": "wargodBox",
+    "Quantity": 100
+  },
+  {
+    "RewardKey": "extreme537_stage_30",
+    "Enabled": true,
+    "Stage": 30,
+    "RewardType": "CONSUMABLE",
+    "RewardID": "luckyBox",
+    "Quantity": 100
+  },
+  {
+    "RewardKey": "extreme537_stage_32",
+    "Enabled": true,
+    "Stage": 32,
+    "RewardType": "CONSUMABLE",
+    "RewardID": "wargodBox",
+    "Quantity": 200
+  },
+  {
+    "RewardKey": "extreme537_stage_35",
+    "Enabled": true,
+    "Stage": 35,
+    "RewardType": "CONSUMABLE",
+    "RewardID": "luckyBox",
+    "Quantity": 200
+  },
+  {
+    "RewardKey": "extreme537_stage_38",
+    "Enabled": true,
+    "Stage": 38,
+    "RewardType": "CONSUMABLE",
+    "RewardID": "wargodBox",
+    "Quantity": 300
+  },
+  {
+    "RewardKey": "extreme537_stage_40",
+    "Enabled": true,
+    "Stage": 40,
+    "RewardType": "CONSUMABLE",
+    "RewardID": "luckyBox",
+    "Quantity": 300
+  }
+]
