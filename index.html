@@ -386,7 +386,6 @@ g.RPG411=Object.freeze({epoch,enabled,cfg,validate,describe,compile,relicScale,m
 .sections406 .defense-footer322{position:static!important}
 .sections406 .reward-loot27 .loot-glow27{pointer-events:none!important}
 .sections406>.relic-entry149{grid-column:1/-1!important;display:block!important;height:auto!important;max-height:none!important;min-height:0!important;overflow:visible!important}
-.sections406 .relic-chest-table157{display:grid!important;gap:3px!important}
 .sections406 .relic-chest-row157{padding:4px 6px!important;min-height:0!important}
 .sections406>.arena-rewards27{display:grid!important;gap:8px!important}
 .sections406 .mode-actions26,.sections406 .relic-entry-actions162{display:flex!important;flex-wrap:wrap!important;justify-content:flex-start!important}
@@ -5045,7 +5044,6 @@ html.mobile-ui .arena-config150 .arena-config-card150{padding:12px!important;max
 @media(max-width:600px){.relic-card144 .relic-cleanse-list149>.relic-option144{padding:10px 12px!important;gap:4px!important}.relic-card144 .relic-cleanse-list149>.relic-option144>b{font-size:14px!important;line-height:18px!important}.relic-card144 .relic-cleanse-list149>.relic-option144>span{font-size:12px!important;line-height:17px!important}.relic-card144 .relic-cleanse-list149>.relic-option144>small{line-height:17px!important}}
 </style><style id="relic-chest-info157">
 .dice-loss-help157{margin:12px 0;padding:14px;border:1px solid #d3987766;border-radius:10px;background:#9f634418}.dice-loss-help157 h3{color:#ffcca5;margin:0 0 8px}.dice-loss-help157 .battle-status-help-item{display:grid;gap:7px}.dice-loss-help157 b{color:#ffc2a3}.dice-loss-help157 span{font-size:12px;line-height:1.7;color:#d9cbbf}
-.relic-chest-entry157{margin:16px 0}.relic-chest-entry157 h3{color:#eed59d;font-size:15px}.relic-chest-entry157>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.relic-chest-entry157 button{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0;padding:14px;text-align:left;background:linear-gradient(135deg,#493550,#263346);border-color:#b095c677}.relic-chest-entry157 b{color:#f5dfa4}.relic-chest-entry157 small{font-size:12px;color:#c6ccda}.relic-chest-table157{display:grid;gap:8px}.relic-chest-row157{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px;border:1px solid #a4926740;border-radius:9px;background:#162535}.relic-chest-row157 b{font-size:14px;color:#e6d6b0}.relic-chest-row157 small{display:block;color:#b2c4d5;font-size:12px;line-height:1.6;margin-top:4px}.relic-chest-row157>strong{color:#ffe09a;font-size:18px}.relic-table-icon157{display:flex;width:34px;height:34px;align-items:center;justify-content:center}.relic-table-icon157 svg{width:100%;height:100%}.relic-pool-list157{display:flex;flex-wrap:wrap;gap:7px;padding:10px 0}.relic-pool-list157>span{padding:6px 9px;color:#d6dfea;font-size:12px;border-radius:7px;border:1px solid #819bb947;background:#33527326;overflow-wrap:anywhere}@media(max-width:600px){.relic-chest-row157{padding:10px;gap:8px;grid-template-columns:28px minmax(0,1fr) auto}.relic-table-icon157{width:27px;height:27px}.relic-chest-row157 b{font-size:13px}.relic-chest-row157>strong{font-size:16px}}
 </style><style id="relic-loot-button162">
 #app #page .relic-entry-actions162{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important;align-items:stretch;margin-top:16px}
 #app #page .relic-entry-actions162>button{width:100%!important;min-width:0!important;min-height:44px;white-space:normal;margin:0!important;box-sizing:border-box;padding:10px 8px;line-height:1.5}
@@ -9902,6 +9900,241 @@ html.mobile-ui .mobile-picker509 .quick-picker-card{box-sizing:border-box;width:
 .mobile-picker509 :is(.quick-picker-list,.gem-picker-grid){min-height:0;overflow:auto;overscroll-behavior:contain;margin:0;flex:1 1 auto}.mobile-picker509 [hidden]{display:none!important}.mobile-picker509 .quick-picker-close{flex:none;margin-top:0}.mobile-picker509 .quick-option{padding:10px;gap:8px}.mobile-picker509 .quick-option-main{overflow-wrap:anywhere}.mobile-picker509 .quick-option-actions button{white-space:nowrap}.mobile-equip-art509{display:none}.mobile-equip-grid509{grid-template-columns:repeat(2,minmax(0,1fr))}.mobile-equip-grid509 .quick-option{flex-direction:column;align-items:stretch}.mobile-equip-grid509 .mobile-equip-art509{display:block;width:64px;height:64px;margin:auto}.mobile-equip-art509 :is(img,svg){width:100%;height:100%;object-fit:contain}.mobile-equip-grid509 .quick-option-actions button{width:100%}
 @media(max-height:480px){.mobile-filters509{grid-template-columns:1fr 1fr 1fr}.mobile-filters509 input{grid-column:auto}.mobile-picker509 .quick-picker-card{gap:4px!important}.mobile-picker509 .quick-picker-card>.small{display:none}}
 }</style>
+<style id="relic-entry544">
+@layer desktopViewport421{
+html body .relic-loot544,html body .relic-loot544 *{box-sizing:border-box!important;text-shadow:none!important;letter-spacing:normal!important;line-height:1.3!important}
+html body .relic-loot544{color:#eee1bf!important;background:#142021!important;border:1px solid #88784e!important;border-radius:10px!important;overflow:hidden!important;font-size:13px!important;text-align:left!important}
+html body .relic-loot544 :is(h2,p){margin:0!important}
+html body .relic-loot544 img{object-fit:contain!important}
+html body .r544-chestswitch{display:flex!important;gap:8px!important;padding:8px 12px 0!important}
+html body .r544-chestswitch :is(img,svg){width:27px!important;height:27px!important;object-fit:contain!important}
+html body .r544-twopools{padding:0 13px!important}
+html body .r544-chesthero{position:relative!important;display:flex!important;justify-content:space-between!important;align-items:center!important;height:74px!important;background:radial-gradient(ellipse at 85% 50%,#92754822,transparent 60%)!important}
+html body .r544-chesthero small{font-size:9px!important;color:#b4aa92!important}
+html body .r544-chesthero h2{font-size:20px!important;line-height:1.4!important;color:#f4db9e!important}
+html body .r544-chesthero p{font-size:9px!important;color:#9aafa8!important}
+html body .r544-chestart{display:grid!important;place-items:center!important;width:70px!important;height:70px!important}
+html body .r544-chestart :is(img,svg){width:69px!important;height:66px!important;object-fit:contain!important}
+html body .r544-poolgroup{padding:8px 0!important;border-top:1px solid #697d6c55!important}
+html body .r544-poolgroup header{display:flex!important;align-items:center!important;justify-content:space-between!important;margin:0 0 6px!important;padding:0!important;background:none!important;border:0!important;min-height:0!important}
+html body .r544-poolgroup header b{font-size:12px!important;color:#e4d9bb!important}
+html body .r544-poolgroup header span{font-size:10px!important;color:#d9c38b!important}
+html body .r544-groupnote{font-size:9px!important;color:#91a79d!important;margin:-1px 0 6px!important}
+html body .r544-itemgrid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:5px!important}
+html body .r544-poolitem{display:flex!important;flex-direction:column!important;align-items:center!important;min-width:0!important;text-align:center!important;gap:3px!important;padding:3px 0!important}
+html body .r544-itemart{display:grid!important;place-items:center!important;width:42px!important;height:42px!important;background:#22312d!important;border:1px solid #6a6448!important;border-radius:4px!important}
+html body .r544-itemart :is(img,svg){width:38px!important;height:38px!important;object-fit:contain!important;max-width:38px!important;max-height:38px!important}
+html body .r544-poolitem strong{font-size:9px!important;line-height:1.2!important;color:#eee2c0!important;font-weight:500!important;white-space:nowrap!important}
+html body .r544-poolitem small{font-size:10px!important;color:#d1b77d!important}
+html body .r544-gems .r544-itemgrid{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:5px!important}
+html body .r544-gems .r544-itemart{width:32px!important;height:32px!important;border-color:#455b52!important}
+html body .r544-gems .r544-itemart :is(img,svg){width:30px!important;height:30px!important;max-width:30px!important;max-height:30px!important}
+html body .r544-gems .r544-poolitem strong{font-size:8px!important;color:#a8c5ba!important}
+html body .r544-other .r544-itemgrid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+html body .r544-other .r544-itemart{border:0!important;background:none!important;width:34px!important;height:34px!important}
+html body .r544-other .r544-itemart :is(img,svg){width:32px!important;height:32px!important;max-width:32px!important;max-height:32px!important}
+html body .r544-bossgem .r544-itemgrid{display:block!important}
+html body .r544-bossgem .r544-poolitem{flex-direction:row!important;gap:10px!important;padding:9px!important;background:linear-gradient(90deg,#65502c66,transparent)!important;border-radius:5px!important}
+html body .r544-bossgem strong{font-size:12px!important}
+html body .r544-bossgem small{margin-left:auto!important;margin-right:12px!important}
+html body .r544-bottomnote{font-size:9px!important;color:#91a399!important;text-align:center!important;padding:8px 0!important;border-top:1px solid #60766a44!important;background:#101b1b!important}
+html.desktop-ui body .relic-loot544{border:0!important;border-radius:6px!important}
+html.desktop-ui body .r544-twopools{display:grid!important;grid-template-columns:1fr 1fr!important;gap:40px!important;padding:0 28px 12px!important}
+html.desktop-ui body .r544-chestpanel+ .r544-chestpanel{position:relative!important}
+html.desktop-ui body .r544-chestpanel+ .r544-chestpanel:before{content:''!important;position:absolute!important;left:-20px!important;top:25px!important;bottom:5px!important;width:1px!important;background:#697b6544!important}
+html.desktop-ui body .r544-chesthero{height:112px!important}
+html.desktop-ui body .r544-chesthero h2{font-size:27px!important}
+html.desktop-ui body .r544-chesthero small,html.desktop-ui body .r544-chesthero p{font-size:12px!important}
+html.desktop-ui body .r544-chestart,html.desktop-ui body .r544-chestart :is(img,svg){width:110px!important;height:105px!important}
+html.desktop-ui body .r544-poolgroup{padding:11px 0!important}
+html.desktop-ui body .r544-poolgroup header b{font-size:16px!important}
+html.desktop-ui body .r544-poolgroup header span{font-size:12px!important}
+html.desktop-ui body .r544-groupnote{font-size:11px!important}
+html.desktop-ui body .r544-poolitem strong{font-size:12px!important}
+html.desktop-ui body .r544-poolitem small{font-size:12px!important}
+html.desktop-ui body .r544-itemart{width:50px!important;height:50px!important}
+html.desktop-ui body .r544-itemart :is(img,svg){width:46px!important;height:46px!important;max-width:46px!important;max-height:46px!important}
+html.desktop-ui body .r544-gems .r544-itemart{width:37px!important;height:37px!important}
+html.desktop-ui body .r544-gems .r544-itemart :is(img,svg){width:35px!important;height:35px!important;max-width:35px!important;max-height:35px!important}
+html.desktop-ui body .r544-gems .r544-poolitem strong{font-size:10px!important}
+html.desktop-ui body .r544-gems .r544-itemgrid{row-gap:7px!important}
+html.desktop-ui body .r544-other .r544-itemart{width:42px!important;height:42px!important}
+html.desktop-ui body .r544-other .r544-itemart :is(img,svg){width:40px!important;height:40px!important;max-width:40px!important;max-height:40px!important}
+html.desktop-ui body .r544-bossgem .r544-poolitem{padding:14px!important}
+html.desktop-ui body .r544-bottomnote{font-size:11px!important;padding:11px!important}
+}
+@layer desktopViewport421{
+html.mobile-ui body .relic-loot544{position:relative!important}
+html.mobile-ui body .r544-chesthero{height:58px!important}
+html.mobile-ui body .r544-chesthero h2{font-size:18px!important}
+html.mobile-ui body .r544-chestart,html.mobile-ui body .r544-chestart :is(img,svg){width:56px!important;height:54px!important}
+html.mobile-ui body .r544-poolgroup{padding:5px 0!important}
+html.mobile-ui body .r544-gems .r544-itemgrid{gap:3px!important}
+html.desktop-ui body .r544-chesthero{height:90px!important}
+html.desktop-ui body .r544-chestart,html.desktop-ui body .r544-chestart :is(img,svg){width:90px!important;height:85px!important}
+html.desktop-ui body .r544-poolgroup{padding:8px 0!important}
+html.desktop-ui body .r544-gems .r544-itemgrid{row-gap:4px!important}
+}@layer desktopViewport421{
+html body .r544e,html body .r544e *{box-sizing:border-box!important}
+html body .r544e{position:relative!important;display:flex!important;flex-direction:column!important;min-height:100%!important;border:1px solid #7f7355!important;border-radius:12px!important;overflow:hidden!important;background:#141f20!important;color:#d9e2dc!important;text-align:left!important}
+html body .r544e :is(h2,h3,p){margin:0!important}
+html body .r544ehero{position:relative!important;isolation:isolate!important;min-height:211px!important;flex:0 0 211px!important;padding:20px!important;overflow:hidden!important}
+html body .r544ehero:before{content:''!important;position:absolute!important;inset:0!important;z-index:-1!important;background:linear-gradient(90deg,#071519e8,#07151950 65%),linear-gradient(0deg,#141f20,transparent 60%),var(--relic-scene)!important;background-size:cover!important;background-position:center!important}
+html body .r544ehero small{font-size:10px!important;letter-spacing:3px!important;color:#a2b9b0!important}
+html body .r544ehero h2{font-size:28px!important;color:#f8e5b8!important;letter-spacing:2px!important;line-height:1.3!important;margin-top:5px!important;text-shadow:0 2px 4px #000!important}
+html body .r544elift{position:absolute!important;right:9px!important;top:16px!important;width:158px!important;height:181px!important;object-fit:contain!important;filter:drop-shadow(0 8px 8px #0009)!important}
+html body .r544edepth{position:absolute!important;left:20px!important;bottom:20px!important;display:flex!important;align-items:baseline!important;gap:5px!important;color:#b3c2bc!important;font-size:12px!important}
+html body .r544edepth b{font-size:43px!important;color:#f8e1a8!important;line-height:1!important;margin-right:2px!important}
+html body .r544edepth span{margin-left:4px!important;color:#8ba49b!important}
+html body .r544ebody{padding:0 17px 16px!important;display:flex!important;flex-direction:column!important;gap:15px!important;flex:1!important;min-width:0!important}
+html body .r544estatushead{display:none!important}
+html body .r544ehealthline{display:flex!important;justify-content:space-between!important;align-items:center!important;gap:10px!important;font-size:11px!important;color:#b9cdc5!important;margin-bottom:7px!important}
+html body .r544ehealthline b{color:#d8ebdf!important;font-size:12px!important}
+html body .r544ehealthline span:last-child{font-size:10px!important;color:#c8ad88!important}
+html body .r544ebar{height:7px!important;background:#071415!important;border-radius:6px!important;overflow:hidden!important}
+html body .r544ebar i{display:block!important;height:100%!important;background:linear-gradient(90deg,#3f8e79,#a0c498)!important;border-radius:6px!important}
+html body .r544eroute{position:relative!important;display:flex!important;align-items:center!important;justify-content:space-between!important;margin:8px 0 1px!important;isolation:isolate!important}
+html body .r544eroute:before{content:''!important;position:absolute!important;left:8px!important;right:8px!important;top:50%!important;height:1px!important;background:#63736b!important;z-index:-1!important}
+html body .r544eroute span{display:grid!important;place-items:center!important;width:22px!important;height:22px!important;flex:none!important;border:1px solid #56665e!important;border-radius:50%!important;background:#182725!important;color:#8ba096!important;font-size:9px!important}
+html body .r544eroute .done{background:#35554a!important;color:#b5d2bb!important;border-color:#618778!important}
+html body .r544eroute .current{width:30px!important;height:30px!important;background:#d5b574!important;color:#2b291b!important;border-color:#ffe2a2!important;font-size:13px!important;font-weight:700!important;box-shadow:0 0 0 3px #d5b57422!important}
+html body .r544eroute .boss{border-color:#96794b!important;color:#d7bc84!important}
+html body .r544eloot{display:flex!important;align-items:center!important;gap:10px!important;padding:10px 0!important;border-bottom:1px solid #a6b9ac24!important}
+html body .r544eloot>div:first-child{flex:1!important}
+html body .r544e h3{font-size:13px!important;color:#ded6b9!important;font-weight:600!important}
+html body .r544eloot small{display:block!important;margin-top:4px!important;color:#9aafa6!important;font-size:10px!important}
+html body .r544elooticons{display:flex!important;align-items:center!important;gap:5px!important}
+html body .r544elooticons>span{display:grid!important;place-items:center!important;width:33px!important;height:33px!important}
+html body .r544elooticons :is(img,svg){width:31px!important;height:31px!important;max-width:31px!important;max-height:31px!important;object-fit:contain!important}
+html body .r544elooticons b{font-size:13px!important;color:#e5d1a2!important;font-weight:500!important}
+html body .r544echests{display:grid!important;grid-template-columns:1fr 1fr!important;gap:13px!important}
+html body .r544echests>div{display:flex!important;align-items:center!important;gap:7px!important;min-width:0!important}
+html body .r544echests .art{display:grid!important;place-items:center!important;width:50px!important;height:50px!important;flex:0 0 50px!important}
+html body .r544echests :is(img,svg){width:48px!important;height:48px!important;max-width:48px!important;max-height:48px!important;object-fit:contain!important}
+html body .r544echests b{display:block!important;color:#e0d2b2!important;font-size:11px!important;white-space:nowrap!important}
+html body .r544echests small{display:block!important;font-size:9px!important;color:#92aaa2!important;margin-top:4px!important;white-space:nowrap!important}
+html body .r544etarget{display:none!important}
+html body .r544efooter{margin-top:auto!important}
+html body .r544erisk{display:flex!important;align-items:center!important;gap:5px!important;font-size:10px!important;color:#c2b18c!important;margin-bottom:10px!important;justify-content:center!important}
+html body .r544ecta{width:100%!important;min-height:47px!important;background:linear-gradient(#e6c98b,#b49356)!important;color:#29251a!important;border:1px solid #ecd69e!important;border-radius:6px!important;font-size:16px!important;font-weight:750!important;white-space:nowrap!important;padding:10px!important}
+html body .r544eextra{display:flex!important;justify-content:space-between!important;align-items:center!important;color:#8fa49c!important;font-size:10px!important;margin-top:12px!important}
+html body .r544ehelp{color:#baa982!important}
+html.desktop-ui body .r544e{display:grid!important;grid-template-columns:1.18fr 1fr!important;min-height:550px!important;border:0!important;border-radius:6px!important;gap:0!important}
+html.desktop-ui body .r544ehero{min-height:550px!important;padding:34px!important}
+html.desktop-ui body .r544ehero h2{font-size:43px!important;margin-top:8px!important}
+html.desktop-ui body .r544ehero small{font-size:12px!important}
+html.desktop-ui body .r544elift{top:130px!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:300px!important;height:320px!important}
+html.desktop-ui body .r544edepth{left:34px!important;bottom:34px!important;font-size:16px!important}
+html.desktop-ui body .r544edepth b{font-size:60px!important}
+html.desktop-ui body .r544ebody{padding:30px 30px 24px!important;gap:20px!important;background:linear-gradient(140deg,#1b2a28,#142022)!important}
+html.desktop-ui body .r544estatushead{display:flex!important;align-items:center!important;justify-content:space-between!important;color:#b9c9bf!important;font-size:12px!important}
+html.desktop-ui body .r544estatushead h3{font-size:18px!important;color:#eddfbc!important}
+html.desktop-ui body .r544ehealthline{font-size:13px!important}
+html.desktop-ui body .r544ehealthline b{font-size:15px!important}
+html.desktop-ui body .r544ebar{height:9px!important}
+html.desktop-ui body .r544eroute span{width:25px!important;height:25px!important;font-size:10px!important}
+html.desktop-ui body .r544eroute .current{width:34px!important;height:34px!important;font-size:14px!important}
+html.desktop-ui body .r544eloot{padding:4px 0 19px!important}
+html.desktop-ui body .r544e h3{font-size:15px!important}
+html.desktop-ui body .r544eloot small{font-size:11px!important}
+html.desktop-ui body .r544elooticons>span{width:39px!important;height:39px!important}
+html.desktop-ui body .r544elooticons :is(img,svg){width:36px!important;height:36px!important;max-width:36px!important;max-height:36px!important}
+html.desktop-ui body .r544echests .art{width:58px!important;height:58px!important;flex-basis:58px!important}
+html.desktop-ui body .r544echests :is(img,svg){width:56px!important;height:56px!important;max-width:56px!important;max-height:56px!important}
+html.desktop-ui body .r544echests b{font-size:13px!important}
+html.desktop-ui body .r544echests small{font-size:10px!important}
+html.desktop-ui body .r544etarget{display:flex!important;align-items:center!important;gap:10px!important;background:linear-gradient(90deg,#ab8e4423,transparent)!important;padding:10px 12px!important;border-radius:6px!important}
+html.desktop-ui body .r544etarget img{width:40px!important;height:40px!important;object-fit:contain!important}
+html.desktop-ui body .r544etarget small{display:block!important;font-size:10px!important;color:#96aaa0!important;margin-bottom:3px!important}
+html.desktop-ui body .r544etarget b{font-size:13px!important;font-weight:600!important;color:#e6ce90!important}
+html.desktop-ui body .r544etarget>span:last-child{margin-left:auto!important;color:#b49d64!important;font-size:11px!important}
+html.desktop-ui body .r544erisk{font-size:12px!important;margin-bottom:12px!important}
+html.desktop-ui body .r544ecta{min-height:49px!important;font-size:17px!important}
+html.desktop-ui body .r544eextra{font-size:11px!important}
+html.desktop-ui body #hubScene413 .hub-content413.relic.challenge:has(.r544e){padding:16px!important}
+}
+@layer desktopViewport421{html body .r544e button,html body .r544e button *{text-shadow:none!important;filter:none!important}}
+
+@layer desktopViewport421{
+html body .relic-entry544{display:block!important;width:100%!important;min-width:0!important;margin:0!important;padding:0!important}
+html body .r544-entryhead{display:flex!important;align-items:center!important;justify-content:space-between!important;margin:0!important;padding:10px 14px!important;color:#f0dca7!important;background:#142021!important;border:1px solid #796e50!important;border-bottom:0!important;border-radius:8px 8px 0 0!important}
+html body .r544-entryhead b{font-size:18px!important}
+html body .r544-entrytabs{display:flex!important;align-items:center!important;gap:10px!important;padding:6px 12px!important;background:#142021!important;border:1px solid #796e50!important;border-top:0!important;margin:0 0 8px!important}
+html body .r544-entrytabs button{font-size:12px!important;padding:8px 14px!important;border:1px solid #657260!important;border-radius:4px!important;color:#aebcaf!important;background:#17241f!important;white-space:nowrap!important}
+html body .r544-entrytabs button[aria-pressed=true]{background:#49402b!important;border-color:#d1b36c!important;color:#f3d698!important}
+html body .relic-loot544 .r544-poolitem{width:100%!important;border:0!important;border-radius:4px!important;background:none!important;box-shadow:none!important;margin:0!important;min-height:0!important;transform:none!important;writing-mode:horizontal-tb!important;text-indent:0!important;cursor:pointer!important}
+html body .relic-loot544 .r544-poolitem>strong{position:static!important;transform:none!important;margin:0!important;display:block!important;text-align:center!important;max-width:100%!important;white-space:normal!important;overflow-wrap:anywhere!important}
+html body .relic-loot544 .r544-poolitem:focus-visible{outline:2px solid #ecd087!important;outline-offset:1px!important}
+html body .relic-loot544 .r544-chestswitch>button{display:grid!important;grid-template-columns:28px max-content!important;justify-content:center!important;align-items:center!important;column-gap:7px!important;width:50%!important;height:38px!important;padding:0 8px!important;border:1px solid #42574e!important;border-radius:5px!important;background:#213130!important;box-shadow:none!important;color:#9fafa5!important;white-space:nowrap!important;transform:none!important;writing-mode:horizontal-tb!important}
+html body .relic-loot544 .r544-chestswitch>button[aria-pressed=true]{background:#51462d!important;border-color:#b69653!important;color:#f5d993!important}
+html body .relic-loot544 .r544-chestswitch>button>b{position:static!important;display:block!important;font-size:12px!important;line-height:1.3!important;transform:none!important;margin:0!important;text-align:center!important;writing-mode:horizontal-tb!important;white-space:nowrap!important}
+html body .r544-switchart{position:static!important;display:grid!important;place-items:center!important;width:28px!important;height:28px!important;transform:none!important}
+html.desktop-ui body .relic-loot544 .r544-chestswitch{display:none!important}
+html body .relic-loot544 .r544-bossgem .r544-poolitem{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto!important;align-items:center!important;gap:10px!important;padding:10px!important;background:linear-gradient(90deg,#65502c66,transparent)!important}
+html body .relic-loot544 .r544-bossgem .r544-poolitem strong{text-align:left!important;font-size:12px!important}
+html body .relic-loot544 .r544-bossgem .r544-poolitem small{position:static!important;transform:none!important;margin:0!important;text-align:right!important;white-space:nowrap!important}
+html body .r544-empty{grid-column:1/-1!important;font-size:12px!important;color:#9fae9f!important}
+html body .r544e{min-height:0!important;width:100%!important}
+html body .r544e button{box-shadow:none!important;text-shadow:none!important;writing-mode:horizontal-tb!important;transform:none!important}
+html body .r544e .r544-link,html body .r544-link{border:0!important;background:none!important;box-shadow:none!important;padding:2px!important;min-height:0!important;color:#cfb880!important;font-size:11px!important;line-height:1.4!important;white-space:nowrap!important}
+html body .r544e button.r544eloot{width:100%!important;margin:0!important;border:0!important;border-bottom:1px solid #a6b9ac24!important;border-radius:0!important;background:none!important;text-align:left!important}
+html body .r544e .r544echests>button{display:grid!important;grid-template-columns:50px minmax(0,1fr)!important;align-items:center!important;gap:7px!important;min-width:0!important;padding:0!important;border:0!important;background:none!important;text-align:left!important;font-weight:400!important}
+html body .r544e .r544echests>button>span{position:static!important;transform:none!important}
+html body .r544e .r544echests>button b,html body .r544e .r544echests>button small{position:static!important;transform:none!important;text-align:left!important;white-space:nowrap!important}
+html body .r544e .r544estatushead{min-height:0!important}
+html body .r544e .r544edepth .r544e-new{font-size:28px!important}
+html body .r544e .r544-load{font-size:12px!important;color:#d5be90!important;margin:0 0 8px!important}
+html body .r544e .r544ecta:disabled{filter:grayscale(.7)!important;opacity:.6!important}
+html body .relic-loot544 .r544-other .r544-itemgrid{grid-template-columns:repeat(auto-fit,minmax(85px,1fr))!important}
+html.desktop-ui body .r544e .r544etarget>.r544-link{margin-left:auto!important}
+html.mobile-ui body .r544ebody{padding-top:8px!important;gap:12px!important}
+html.mobile-ui body .r544efooter{margin-top:8px!important}
+html.mobile-ui body .r544ehero{min-height:175px!important;flex-basis:175px!important}
+html.mobile-ui body .r544elift{height:160px!important;width:145px!important;top:4px!important}
+html.mobile-ui body .r544ehero h2{font-size:25px!important}
+html body .relic-loot544 .r544-bottomnote{margin:0!important}
+html body .relic-loot544 .r544-poolgroup header{position:static!important;transform:none!important}
+html body .relic-loot544 .r544-chesthero{min-width:0!important;gap:8px!important}
+html body .relic-loot544 .r544-chesthero>div{min-width:0!important}
+html body .relic-loot544 .r544-chestart{flex-shrink:0!important}
+@media(max-width:359px){html.mobile-ui body .relic-loot544 .r544-equipment .r544-itemgrid{grid-template-columns:repeat(3,minmax(0,1fr))!important}html.mobile-ui body .relic-loot544 .r544-gems .r544-itemgrid{grid-template-columns:repeat(4,minmax(0,1fr))!important}html.mobile-ui body .r544e .r544echests{gap:6px!important}html.mobile-ui body .r544e .r544echests>button{grid-template-columns:38px minmax(0,1fr)!important;gap:4px!important}html.mobile-ui body .r544e .r544echests .art{width:38px!important;height:38px!important}html.mobile-ui body .r544e .r544echests :is(img,svg){width:36px!important;height:36px!important}}
+}
+
+</style>
+<style id="worldboss-catalog545">
+@layer desktopViewport421{
+html body .wb-catalog-content545{--wb-catalog-heading:14px;--wb-catalog-body:12px;color:#ede3ce!important;font-family:inherit!important;font-size:var(--wb-catalog-body)!important;text-shadow:none!important}
+html body .wb-catalog-content545 *{box-sizing:border-box!important;text-shadow:none!important;letter-spacing:normal!important}
+html.desktop-ui body .wb-catalog-content545{--wb-catalog-heading:16px;--wb-catalog-body:13px}
+html.desktop-ui body #app #page #hubScene413 .wb449.catalogue545{grid-template-rows:76px minmax(0,1fr)!important}
+html.desktop-ui body #app #page #hubScene413 .wb449.catalogue545 .wb-body449{grid-template-columns:minmax(0,1fr)!important}
+html.desktop-ui body #app #page #hubScene413 .wb449.catalogue545 :is(.wb-scene449,.wb-footer449){display:none!important}
+html.desktop-ui body #app #page #hubScene413 .wb449.catalogue545 .wb-details449{min-width:0!important;width:100%!important}
+html.desktop-ui body #app #page #hubScene413 .wb449.catalogue545 .wb-content449{padding:14px 20px!important}
+html body .wb-catalog-intro545{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;padding:0 2px 12px!important;font-size:var(--wb-catalog-body)!important;line-height:1.5!important;color:#aaa89f!important;margin:0!important}
+html body .wb-catalog-intro545 strong{font-size:inherit!important;font-weight:500!important;color:#dfcda9!important;white-space:nowrap!important}
+html body .wb-catalog-grid545{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px 16px!important}
+html body .wb-catalog-grid545 article{position:relative!important;display:grid!important;grid-template-columns:88px minmax(0,1fr)!important;align-items:center!important;gap:8px!important;padding:8px 10px 8px 0!important;min-width:0!important;min-height:98px!important;border:0!important;border-bottom:1px solid #aa926e44!important;border-radius:0!important;background:linear-gradient(105deg,#b3945420,#29313a80 50%,#29313a30)!important}
+html body .wb-catalog-art545{display:grid!important;place-items:center!important;width:88px!important;height:82px!important;background:radial-gradient(ellipse at 50% 75%,#ad92662b,transparent 65%)!important;filter:drop-shadow(0 4px 3px #0008)!important}
+html body .wb-catalog-art545 :is(img,svg){width:100%!important;height:100%!important;object-fit:contain!important;object-position:center!important}
+html body .wb-catalog-copy545{min-width:0!important;display:grid!important;gap:9px!important}
+html body .wb-catalog-content545 h3{font-size:var(--wb-catalog-heading)!important;line-height:1.4!important;color:#f0dbaf!important;font-weight:700!important;margin:0!important;overflow-wrap:anywhere!important}
+html body .wb-catalog-drop545{min-width:0!important}
+html body .wb-catalog-drop545>button{display:grid!important;grid-template-columns:30px minmax(0,1fr) 10px!important;align-items:center!important;gap:7px!important;border:0!important;border-radius:4px!important;background:#0e171d99!important;width:100%!important;min-height:36px!important;padding:3px 7px 3px 3px!important;text-align:left!important;box-shadow:none!important;font-family:inherit!important;font-size:var(--wb-catalog-body)!important;writing-mode:horizontal-tb!important;transform:none!important;color:#d7c398!important}
+html body .wb-catalog-drop545>button:hover{background:#493e2c!important;outline:1px solid #b3965a!important}
+html body .wb-catalog-drop545>button:focus-visible{outline:2px solid #ebc579!important;outline-offset:1px!important}
+html body .wb-catalog-drop545>button>span{position:static!important;display:grid!important;place-items:center!important;width:30px!important;height:30px!important;transform:none!important}
+html body .wb-catalog-drop545 :is(img,svg){width:28px!important;height:28px!important;max-width:28px!important;max-height:28px!important;object-fit:contain!important}
+html body .wb-catalog-drop545 b{font-size:var(--wb-catalog-body)!important;line-height:1.4!important;color:#c5c9cb!important;font-weight:500!important;overflow-wrap:anywhere!important}
+html body .wb-catalog-drop545 i{font-style:normal!important;color:#bca273!important}
+html.mobile-ui body .wb-catalog-grid545{grid-template-columns:minmax(0,1fr)!important;gap:5px!important}
+html.mobile-ui body .wb-catalog-grid545 article{grid-template-columns:84px minmax(0,1fr)!important;min-height:91px!important;padding:5px 10px 5px 0!important;gap:10px!important}
+html.mobile-ui body .wb-catalog-art545{width:84px!important;height:80px!important}
+html.mobile-ui body .wb-catalog-copy545{gap:7px!important}
+html.mobile-ui body .wb-catalog-intro545{padding:6px 3px 10px!important;gap:8px!important}
+@media(max-width:1050px){html.desktop-ui body .wb-catalog-grid545{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+}
+</style>
 </head>
 <body>
 <style id="bootStyle279">
@@ -11119,25 +11352,65 @@ function relicCursesHelp149_(forPlayer=false){
  return `<section class="relic-curse-help149"><h3>目前寶庫詛咒</h3>${ids.map(id=>{const c=relicCurseInfo144_(id);return `<div class="battle-status-help-item"><b>${escapeHtml(c.Name)}</b><span>${escapeHtml(c.Description)}</span></div>`;}).join('')}</section>`;
 }
 
-function relicPoolNames157_(type){
- const boot=bootstrapDataCache||{},types=type==='EQUIPMENT'?['EQUIPMENT','WEAPON']:[type];
- const ids=[...new Set((boot.RelicPools||[]).filter(r=>types.includes(String(r.PoolType||'').trim().toUpperCase())&&(r.Enabled===true||['true','1','yes'].includes(String(r.Enabled).trim().toLowerCase()))).map(r=>String(r.ContentID||'').trim()).filter(Boolean))];
- if(!ids.length)return '<p class="small">依已發布企劃設定的獎勵池隨機抽取。</p>';
- return '<div class="relic-pool-list157">'+ids.map(id=>{
-  if(type==='GEM'){const g=gemTemplates?.[id]||(boot.Gems||[]).find(r=>String(r.GemID)===id);return `<span>寶石：${escapeHtml(g?.name||g?.Name||id)}</span>`;}
-  const it=itemTemplates?.[id]||(boot.Equipment||[]).find(r=>String(r.ItemID)===id);return `<span>${escapeHtml(it?.name||it?.Name||id)}</span>`;
- }).join('')+'</div>';
+// v544: one preparation page and a planning-backed, categorized chest catalogue.
+let relicEntryTab544_='challenge',relicChestTab544_='normal';
+function relicPool544_(type){
+ const types=type==='EQUIPMENT'?['EQUIPMENT','WEAPON']:[type];
+ return [...new Set((bootstrapDataCache?.RelicPools||[]).filter(r=>types.includes(String(r.PoolType||'').trim().toUpperCase())&&(r.Enabled===true||['true','1','yes'].includes(String(r.Enabled).trim().toLowerCase()))).map(r=>String(r.ContentID||'').trim()).filter(Boolean))];
 }
+function relicItemDetail544_(type,id){
+ if(type==='EQUIPMENT'){const t=itemTemplates[id];return t?catalogEquipTooltip209_({...t,id,template:id,enhance:0}):'<p>此裝備的能力資料尚未載入。</p>';}
+ if(type==='GEM'){const t=gemTemplates[id];return t?gearTip404_({...t,template:id},true):'<p>此寶石的能力資料尚未載入。</p>';}
+ const t=dropTemplate351_({kind:'consumable',id});return `<div class="prepare-tip-title">${relicIcon149_({type,id})}<b>${escapeHtml(t.name||id)}</b></div><p>${escapeHtml(t.desc||'獲得後可至背包使用。')}</p>`;
+}
+function bindRelic544_(){document.querySelectorAll('[data-relic-item544]').forEach(el=>{el._holdInfo260_=()=>relicItemDetail544_(el.dataset.relicType544,el.dataset.relicItem544);});}
+function hoverRelic544_(ev,el){if(viewMode_==='mobile'||ev.sourceCapabilities?.firesTouchEvents)return;prepareTooltipShow_(ev,relicItemDetail544_(el.dataset.relicType544,el.dataset.relicItem544));}
+function focusRelic544_(ev,el){if(!el.matches(':focus-visible'))return;const r=el.getBoundingClientRect();prepareTooltipShow_({clientX:r.left,clientY:r.top},relicItemDetail544_(el.dataset.relicType544,el.dataset.relicItem544));}
+function clickRelic544_(el){
+ equipmentHoldCancel260_(true);document.getElementById('relicItemInfo544')?.close();
+ const d=document.createElement('dialog');d.id='relicItemInfo544';d.className='drop-dialog350';d.setAttribute('aria-label','物品能力');
+ d.innerHTML='<div class="drop-dialog-head350"><b>物品能力</b><button type="button" aria-label="關閉物品能力">✕</button></div><div class="drop-dialog-content350">'+relicItemDetail544_(el.dataset.relicType544,el.dataset.relicItem544)+'</div>';
+ document.body.append(d);d.querySelector('button').onclick=()=>d.close();d.addEventListener('close',()=>{d.remove();if(el.isConnected)el.focus({preventScroll:true});},{once:true});d.showModal();
+}
+
+function relicItem544_(type,id,name,meta='',gem=false){
+ const interactive=type!=='GOLD',tag=interactive?'button':'div';
+ const attrs=interactive?` type="button" class="r544-poolitem hold-info260" data-relic-type544="${type}" data-relic-item544="${escapeAttr(id)}" onmouseenter="hoverRelic544_(event,this)" onmousemove="moveHoverDrop350_(event)" onmouseleave="if(viewMode_!=='mobile')prepareTooltipHide_()" onfocus="focusRelic544_(event,this)" onblur="prepareTooltipHide_()" onclick="clickRelic544_(this)" aria-label="${escapeAttr(name)}，查看能力"`:' class="r544-poolitem"';
+ const label=gem?escapeHtml(name).replace(/(\+\d+%)$/,'<br>$1'):escapeHtml(name);
+ return `<${tag}${attrs}><span class="r544-itemart">${relicIcon149_({type,id})}</span><strong>${label}</strong>${meta?`<small>${escapeHtml(meta)}</small>`:''}</${tag}>`;
+}
+function relicChestPanel544_(boss=false){
+ const equipment=relicPool544_(boss?'BOSS_EQUIPMENT':'EQUIPMENT'),gems=boss?['goldenDragon']:relicPool544_('GEM').sort((a,b)=>{const x=Number(a.match(/_(\d+)$/)?.[1]),y=Number(b.match(/_(\d+)$/)?.[1]);return Number.isFinite(x)&&Number.isFinite(y)?x-y:0;});
+ const group=(title,rate,body,cl='',note='')=>`<section class="r544-poolgroup ${cl}"><header><b>${title}</b><span>${rate}</span></header>${note?`<p class="r544-groupnote">${note}</p>`:''}<div class="r544-itemgrid">${body||'<p class="r544-empty">尚未設定獎勵池</p>'}</div></section>`;
+ const equips=equipment.map(id=>relicItem544_('EQUIPMENT',id,itemTemplates[id]?.name||id)).join('');
+ const gemItems=gems.map(id=>relicItem544_('GEM',id,gemTemplates[id]?.name||id,boss?'×1':'',!boss)).join('');
+ return `<section class="r544-chestpanel ${boss?'r544-boss':'r544-normal'}"><div class="r544-chesthero"><div><small>${boss?'第 10 層':'第 4・5・7・8 層'}</small><h2>${boss?'王關寶箱':'詛咒寶箱'}</h2><p>${boss?'不附加詛咒':'選擇前可查看詛咒'} · 每箱抽取 1 項</p></div><span class="r544-chestart">${chestArt206_(boss?'boss':'curse')}</span></div>${group('裝備',boss?'85% 抽中此類':'15% 抽中此類',equips,'r544-equipment',boss?'0 洞 70% · 1 洞 10% · 2 洞 5%（整箱機率）':'裝備洞數：0 洞 85% · 1 洞 14% · 2 洞 1%')}${group('寶石',boss?'5% 抽中此類':'15% 抽中此類',gemItems,boss?'r544-bossgem':'r544-gems')}${group('其他獎勵','',relicItem544_('GOLD','','金幣',boss?'5%':'50%')+(boss?'':relicItem544_('BOX','luckyBox','神運寶盒 ×10','15%'))+relicItem544_('ENHANCEMENT','legendaryHammer','傳說之槌 ×'+(boss?'10':'5'),'5%'),'r544-other')}</section>`;
+}
+function relicChestCatalogue544_(single=''){
+ queueMicrotask(bindRelic544_);const desktop=viewMode_==='desktop'&&!single,kind=single||relicChestTab544_;
+ const switcher=desktop?'':`<div class="r544-chestswitch" role="group" aria-label="寶箱種類">${['normal','boss'].map(k=>`<button type="button" aria-pressed="${kind===k}" onclick="selectRelicChest544_('${k}',${!!single})"><span class="r544-switchart">${chestArt206_(k==='boss'?'boss':'curse')}</span><b>${k==='boss'?'王關寶箱':'詛咒寶箱'}</b></button>`).join('')}</div>`;
+ return `<section class="relic-loot544">${switcher}<div class="r544-twopools">${desktop?relicChestPanel544_(false)+relicChestPanel544_(true):relicChestPanel544_(kind==='boss')}</div><p class="r544-bottomnote">分類機率 ≠ 單件機率 · ${viewMode_==='mobile'?'長壓':'移入'}圖示查看能力</p></section>`;
+}
+function selectRelicChest544_(kind,modal=false){relicChestTab544_=kind==='boss'?'boss':'normal';equipmentHoldCancel260_(true);if(modal){relicChestInfo157_(relicChestTab544_);return;}selectRelicEntry544_('loot');}
 function relicChestInfo157_(kind='normal',inline=false){
- const boss=kind==='boss';
- const rows=boss?[
-  [70,'EQUIPMENT','0 洞裝備 ×1','王關裝備池隨機抽取'],[10,'EQUIPMENT','1 洞裝備 ×1','王關裝備池隨機抽取'],[5,'EQUIPMENT','2 洞裝備 ×1','王關裝備池隨機抽取'],[5,'GEM','寶石：黃金巨龍寶石 ×1','','goldenDragon'],[5,'ENHANCEMENT','傳說之槌 ×10',''],[5,'GOLD','金幣','']
- ]:[
-  [50,'GOLD','金幣',''],[15,'EQUIPMENT','裝備 ×1','0 洞 85%／1 洞 14%／2 洞 1%'],[15,'BOX','神運寶盒 ×10','','luckyBox'],[15,'GEM','寶石 ×1','寶石池隨機抽取'],[5,'ENHANCEMENT','傳說之槌 ×5','']
- ];
- const body=`<p class="relic-lead149">${boss?'第10層王關寶箱，不附加詛咒。':'第4、5、7、8層可選擇；附帶的詛咒會在選擇前顯示。'}每箱隨機獲得下列一項。</p><div class="relic-chest-table157">${rows.map(([chance,type,name,desc,id])=>`<div class="relic-chest-row157"><span class="relic-table-icon157">${relicIcon149_({type,id:id||(type==='ENHANCEMENT'?'legendaryHammer':'')})}</span><div><b>${escapeHtml(name)}</b>${desc?`<small>${escapeHtml(desc)}</small>`:''}</div><strong>${chance}%</strong></div>`).join('')}</div><details><summary>${boss?'王關':'一般'}裝備抽取池</summary>${relicPoolNames157_(boss?'BOSS_EQUIPMENT':'EQUIPMENT')}</details>${boss?'':`<details><summary>寶石抽取池</summary>${relicPoolNames157_('GEM')}</details>`}<p class="small">戰利品成功撤離後才入帳。</p>`;
- if(inline)return '<section class="panel"><h3>'+(boss?'王關寶箱':'詛咒寶箱')+'</h3>'+body+'</section>';
- relicModal144_(boss?'王關寶箱｜內容與機率':'詛咒寶箱｜內容與機率',body,`<button onclick="relicChestInfo157_('${boss?'normal':'boss'}')">查看${boss?'詛咒':'王關'}寶箱</button><button onclick="relicClose144_()">關閉</button>`);
+ if(inline)return relicChestCatalogue544_(kind);
+ relicModal144_('寶箱內容',relicChestCatalogue544_(kind),'<button onclick="relicClose144_()">關閉</button>');
+}
+function selectRelicEntry544_(tab){
+ relicEntryTab544_=tab==='loot'?'loot':'challenge';equipmentHoldCancel260_(true);
+ if(viewMode_==='desktop'&&hubActive413_()){hubOpen413_(relicEntryTab544_);return;}
+ const root=document.querySelector('[data-relic-entry544]');if(root)root.outerHTML=renderRelic144_();
+}
+function relicRules544_(){relicModal144_('遺物探險｜玩法說明','<p>六場守衛、三次補給，深入第 10 層挑戰貪金巨龍。</p><p>挑戰次數不限；戰鬥中無法使用消耗品。血量與技能冷卻跨場保留。</p><p>成功撤離才能帶走戰利品；戰敗失去本趟收穫。保存並離開可保留本趟進度，下次繼續。</p>','<button onclick="relicClose144_()">關閉</button>');}
+function relicStatus544_(){relicModal144_('本趟探險狀態',relicRun144_&&!relicRun144_.closed?relicState413_():'<p>目前沒有進行中的探險。</p>','<button onclick="relicClose144_()">關閉</button>');}
+function relicPrepare544_(){
+ const r=relicRun144_,active=!!r&&!r.closed,max=Math.max(1,totalStats().hp),hp=active?Math.max(0,Math.min(max,Number(r.hp)||0)):max,floor=active?Math.max(1,Math.min(10,Number(r.floor)||1)):0,loot=active?(r.loot||[]).filter(Boolean):[];
+ const disabled=!!(relicFlight144_||relicUiBusy149_||(!active&&!relicAvailable144_));
+ return `<section class="r544e" style="--relic-scene:url('${hubAsset413_('relic')}')"><header class="r544ehero"><small>深層寶庫</small><h2>遺物探險</h2><img class="r544elift" src="${hubEntryAsset422_('relic')}" alt="遺跡升降臺"><div class="r544edepth">${active?`第 <b>${floor}</b> 層 <span>/ 10</span>`:'<b class="r544e-new">準備出發</b>'}</div></header><div class="r544ebody"><div class="r544estatushead"><h3>本趟探險</h3><span>${active?'進行中':'尚未開始'}</span></div><section><div class="r544ehealthline"><span>♥ HP <b>${Math.floor(hp).toLocaleString()} / ${max.toLocaleString()}</b></span><button type="button" class="r544-link" onclick="relicStatus544_()">${active?'詛咒 ×'+(r.curses||[]).length+' · 狀態 ›':'尚未開始'}</button></div><div class="r544ebar" role="meter" aria-label="剩餘生命" aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${hp}"><i style="width:${hp/max*100}%!important"></i></div><div class="r544eroute" aria-label="${active?'目前第 '+floor+' 層':'尚未開始'}">${Array.from({length:10},(_,i)=>`<span class="${i+1<floor?'done':i+1===floor?'current':i===9?'boss':''}">${i+1<floor?'✓':i+1}</span>`).join('')}</div></section><button type="button" class="r544eloot" onclick="relicCurrentLoot162_()"><div><h3>本趟戰利品</h3><small>${loot.length?'尚未帶出寶庫':'尚未獲得戰利品'}</small></div><div class="r544elooticons">${loot.slice(0,3).map(o=>`<span>${relicIcon149_(o)}</span>`).join('')}<b>${loot.length} 項 ›</b></div></button><div class="r544echests">${['normal','boss'].map(kind=>`<button type="button" onclick="relicChestTab544_='${kind}';selectRelicEntry544_('loot')"><span class="art">${chestArt206_(kind==='boss'?'boss':'curse')}</span><span><b>${kind==='boss'?'王關寶箱':'詛咒寶箱'}</b><small>${kind==='boss'?'第 10 層獎勵':'內容與機率'} ›</small></span></button>`).join('')}</div><div class="r544etarget"><img src="${assetSrc393_('assets/images/icons/gems/gem_goldenDragon.svg')}" alt="黃金巨龍寶石"><div><small>王關寶箱可能獲得</small><b>黃金巨龍寶石</b></div><button type="button" class="r544-link hold-info260" data-relic-type544="GEM" data-relic-item544="goldenDragon" onclick="clickRelic544_(this)" onmouseenter="hoverRelic544_(event,this)" onmouseleave="if(viewMode_!=='mobile')prepareTooltipHide_()">查看能力 ›</button></div><footer class="r544efooter"><div class="r544erisk">◇ 成功撤離，才能帶走戰利品</div>${!active&&!relicAvailable144_?`<p class="r544-load">${escapeHtml(relicReason144_||'正在讀取企劃…')}</p>`:''}<button type="button" class="r544ecta" ${disabled?'disabled':''} onclick="relicAction149_(this,()=>${active?'relicResume144_()':'relicStart144_()'})">${active?'繼續探險':'開始探險'} →</button><div class="r544eextra"><span>6 場守衛 · 3 次補給</span><button type="button" class="r544-link" onclick="relicRules544_()">玩法說明 ›</button></div></footer></div></section>`;
+}
+function renderRelic144_(){
+ queueMicrotask(bindRelic544_);
+ return `<section class="relic-entry149 relic-entry544" data-relic-entry544><header class="r544-entryhead"><b>遺物探險</b><button type="button" class="r544-link" onclick="setPage('combatHub')">返回</button></header><nav class="r544-entrytabs" aria-label="遺物探險功能"><button type="button" aria-pressed="${relicEntryTab544_==='challenge'}" onclick="selectRelicEntry544_('challenge')">探險整備</button><button type="button" aria-pressed="${relicEntryTab544_==='loot'}" onclick="selectRelicEntry544_('loot')">寶箱內容</button></nav>${relicEntryTab544_==='loot'?relicChestCatalogue544_():relicPrepare544_()}</section>`;
 }
 
 function relicKey144_(){return 'relic144:'+cloudMeta.accountId;}
@@ -11210,12 +11483,12 @@ async function relicRequest144_(action,payload={}){
  finally{relicFlight144_=null;if(locked)endServerMutation_();}})();relicFlight144_=work;return work;
 }
 async function relicRecover144_(){entryPhase228_('relic','loading');const out=await relicRequest144_('status');entryPhase228_('relic',out?'ready':'error');if(out){state.currentBattle=null;state.page='relic';state.battleVisual={busy:false};render();await relicContinue144_();}}
-async function openRelic144_(){if(!requireModeUnlocked258_('relic'))return;return withPlanningEntry142_(async()=>{if(relicAccount144_!==cloudMeta.accountId){relicRun144_=null;relicAccount144_=cloudMeta.accountId;}entryPhase228_('relic','loading');state.page='relic';render();const out=await relicRequest144_('status');entryPhase228_('relic',out?'ready':'error');render();});}
+async function openRelic144_(){if(!requireModeUnlocked258_('relic'))return;relicEntryTab544_='challenge';return withPlanningEntry142_(async()=>{if(relicAccount144_!==cloudMeta.accountId){relicRun144_=null;relicAccount144_=cloudMeta.accountId;}entryPhase228_('relic','loading');state.page='relic';render();const out=await relicRequest144_('status');entryPhase228_('relic',out?'ready':'error');render();});}
 function relicCurrentLoot162_(){
  const r=relicRun144_,loot=r&&!r.closed?r.loot||[]:[];
  relicModal144_('當前戰利品',relicLootHtml144_(loot),'<button onclick="relicClose144_()">關閉</button>');
 }
-function renderRelic144_(){const r=relicRun144_,active=r&&!r.closed;return `<section class="extreme-mode131 relic-entry149"><div class="panel mode-challenge26"><h2>遺物探險</h2><p>六場隨機守衛、三次補給，深入第10層挑戰貪金巨龍。</p><div class="mode-kpis"><div class="mode-kpi">挑戰次數<b>無限</b></div><div class="mode-kpi">戰鬥消耗品<b>禁用</b></div><div class="mode-kpi">目前進度<b>${active?r.floor+'/10':'尚未開始'}</b></div></div><div class="notice">血量與技能CD跨場保留；戰敗失去本趟戰利品。成功撤離才能帶走獎勵。</div>${viewMode_==='desktop'?'':`<section class="relic-chest-entry157"><h3>寶箱內容與機率</h3><div><button onclick="relicAction149_(this,()=>relicChestInfo157_('normal'))"><b>詛咒寶箱</b><small>查看一般寶箱獎勵 →</small></button><button onclick="relicAction149_(this,()=>relicChestInfo157_('boss'))"><b>王關寶箱</b><small>查看第10層寶箱獎勵 →</small></button></div></section>`}${active?`<p>剩餘HP：${Math.floor(r.hp).toLocaleString()}｜主線進度：${r.cleared}層</p><div>${relicLabels144_(r.curses)}</div>` :''}${!relicAvailable144_?`<p class="small">${escapeHtml(relicReason144_||'正在讀取企劃…')}</p>`:''}<div class="row relic-entry-actions162"><button class="primary" ${relicFlight144_||(!active&&!relicAvailable144_)?'disabled':''} onclick="relicAction149_(this,()=>${active?'relicResume144_()':'relicStart144_()'})">${active?'繼續探險':'開始探險'}</button><button class="relic-current-loot162" onclick="relicAction149_(this,()=>relicCurrentLoot162_())">當前戰利品</button><button onclick="setPage('combatHub')">返回</button></div></div></section>`+(viewMode_==='desktop'?relicChestInfo157_('normal',true)+relicChestInfo157_('boss',true):'');}
+
 async function relicResume144_(){const out=await relicRequest144_('status');if(out)await relicContinue144_();}
 async function relicStart144_(){if(entryLoading228_('relic')||!entryReady228_('relic'))return;const out=await relicRequest144_('start');if(out){render();await relicContinue144_();}}
 async function relicContinue144_(){
@@ -17968,13 +18241,14 @@ function battleCaption406_(b,e){
 
 
 let worldTab26_='battle';
-function setWorldTab26_(tab){worldTab26_=tab==='chest'?'chest':'battle';render()}
+function setWorldTab26_(tab){worldTab26_=['battle','chest','catalogue'].includes(tab)?tab:'battle';render()}
 
 function modeTabs26_(kind,tabs,active){return `<div class="mode-tabs26" role="tablist" aria-label="${kind==='world'?'世界 BOSS':'極限挑戰'}功能">${tabs.map(([id,label])=>`<button role="tab" aria-selected="${active===id}" class="${active===id?'active':''}" onclick="${kind==='world'?'setWorldTab26_':'setExtremeTab131'}('${id}')">${label}</button>`).join('')}</div>`}
 function renderWorldBoss(){
  const html=renderWorldBossLegacy26_(),t=document.createElement('template');t.innerHTML=html;
  const battle=t.content.querySelector('[data-world26="battle"]'),chest=t.content.querySelector('[data-world26="chest"]');
- const tabs=modeTabs26_('world',[['battle','戰鬥'],['chest','寶箱']],worldTab26_);
+ const tabs=modeTabs26_('world',[['battle','戰鬥'],['chest','寶箱'],['catalogue','Boss一覽']],worldTab26_);
+ if(worldTab26_==='catalogue')return `<div class="mode-page26">${tabs}<div class="mode-scroll26">${renderWorldBossCatalogue545_()}</div></div>`;
  if(viewMode_==='desktop'&&(!battle||!chest))return html;
  if(!battle||!chest)return `<div class="mode-page26">${tabs}<div class="mode-scroll26">${html}</div></div>`;
  // Current boss rewards describe the current fight, while received chest records retain their own historical contents.
@@ -29590,9 +29864,9 @@ html.desktop-ui body #relicOverlay144.relic-ui413 #relicCard413 .relic-effect413
 const hubModes413_=['worldboss','extreme','relic','arena'];
 const hubNpcs413_=[{"id":"hub_worldboss_413","name":"討伐軍需官","mode":"worldboss","role":"軍需","column":0,"art":"assets/images/characters/npcs/mode-npcs413.webp","frame":{"x":0,"y":145,"width":362,"height":452},"interactionEnabled":false,"dialogueEnabled":false,"questEnabled":false,"dialogueId":null,"questIds":[]},{"id":"hub_extreme_413","name":"試煉監察員","mode":"extreme","role":"試煉","column":1,"art":"assets/images/characters/npcs/mode-npcs413.webp","frame":{"x":362,"y":145,"width":362,"height":452},"interactionEnabled":false,"dialogueEnabled":false,"questEnabled":false,"dialogueId":null,"questIds":[]},{"id":"hub_relic_413","name":"遺跡考古員","mode":"relic","role":"考古","column":3,"art":"assets/images/characters/npcs/mode-npcs413.webp","frame":{"x":1086,"y":145,"width":362,"height":452},"interactionEnabled":false,"dialogueEnabled":false,"questEnabled":false,"dialogueId":null,"questIds":[]},{"id":"hub_arena_413","name":"競技技師","mode":"arena","role":"維護","column":4,"art":"assets/images/characters/npcs/mode-npcs413.webp","frame":{"x":1448,"y":145,"width":362,"height":452},"interactionEnabled":false,"dialogueEnabled":false,"questEnabled":false,"dialogueId":null,"questIds":[]}]; // Authored static NPC catalog. No quests, dialogue, or click handlers.
 const hubLayout413_={
- worldboss:{label:'討伐號角',ground:660/828,exitX:0.16,exitY:0.6,x:.44,height:.48,tabs:{challenge:'討伐情報',ranking:'貢獻排行',rewards:'討伐獎勵'}},
+ worldboss:{label:'討伐號角',ground:660/828,exitX:0.16,exitY:0.6,x:.44,height:.48,tabs:{challenge:'討伐情報',ranking:'貢獻排行',catalogue:'Boss一覽',rewards:'討伐獎勵'}},
  extreme:{label:'解除封印',ground:620/828,exitX:0.1,exitY:0.57,x:.64,height:.22,tabs:{challenge:'極限挑戰',ranking:'永久紀錄排行',rewards:'首次達階獎勵'}},
- relic:{label:'遺跡升降臺',ground:600/828,exitX:0.06,exitY:0.58,x:.77,height:.60,tabs:{challenge:'探險整備',record:'探險紀錄',loot:'戰利品與寶箱'}},
+ relic:{label:'遺跡升降臺',ground:600/828,exitX:0.06,exitY:0.58,x:.77,height:.60,tabs:{challenge:'探險整備',loot:'寶箱內容'}},
  arena:{label:'競技終端',ground:650/828,exitX:0.065,exitY:0.58,x:.70,height:.37,tabs:{challenge:'進攻',defense:'防守配置',ranking:'積分排行',record:'戰績與復仇',rewards:'賽季獎勵'}}
 };
 let hubUI413_={mode:null,facility:null,quick:false},hubRun413_=null,hubFocus413_=null,hubQuickReturn413_=null;
@@ -29604,7 +29878,7 @@ function hubPending413_(id){
 
  if(id==='extreme')return !!hubStagePending413_();
  if(id==='arena')return !!(arenaCache_?.status?.pendingReward||arenaCache_?.pendingReward||arenaCache_?.rewards?.some?.(x=>x.claimable&&!x.claimed));
- if(id==='relic')return !!(relicRun144_&&!relicRun144_.closed&&relicRun144_.loot?.length);
+ if(id==='relic')return false;
  return false;
 }
 function hubStagePending413_(){
@@ -29637,7 +29911,7 @@ function hubPlaceLabels424_(r){
 const hubBrief424_={
  worldboss:['世界討伐','迎戰世界 BOSS，累積貢獻並爭取討伐獎勵。'],
  extreme:['封印試煉','擊敗不斷成長的敵人，挑戰更高階層。'],
- relic:['遺跡探索','整備後深入遺跡，查看本趟紀錄與戰利品。']
+ relic:['遺跡探索','整備後深入遺跡，成功撤離帶走戰利品。']
 };
 function hubEntrySheet424_(mode,body){
  const [title,description]=hubBrief424_[mode];
@@ -29698,11 +29972,7 @@ function hubContent413_(mode,facility){
   if(facility==='record')return `<div class="hub-arena-record413"><h3>對戰紀錄與復仇</h3>${renderArenaRevenge_()}</div>`;
   return arenaHero322_(arenaCache_?.status,arenaCache_?.status?.season)+renderArenaChallenge_();
  }
- if(mode==='relic'){
-  if(facility==='loot')return `<h3>本趟戰利品</h3>`+relicLootHtml144_(relicRun144_&&!relicRun144_.closed?relicRun144_.loot:[])+`<h3>寶箱內容與機率</h3><div class="row"><button onclick="relicChestInfo157_('normal')">詛咒寶箱</button><button onclick="relicChestInfo157_('boss')">王關寶箱</button></div>`;
-  if(facility==='record')return `<div class="hub-relic-record413"><h3>目前探險</h3>${relicRun144_&&!relicRun144_.closed?relicState413_()+relicAccum413_():`<p class="empty">目前沒有進行中的探險。</p>`}<div class="row"><button onclick="relicChestInfo157_('normal')">詛咒寶箱內容</button><button onclick="relicChestInfo157_('boss')">王關寶箱內容</button></div></div>`;
-  return hubSelectPanels413_(renderRelic144_(),'.mode-challenge26');
- }
+ if(mode==='relic'){queueMicrotask(bindRelic544_);return facility==='loot'?relicChestCatalogue544_():relicPrepare544_();}
  return '';
 }
 function hubRank422_(mode){
@@ -29728,8 +29998,8 @@ function hubShowRankReward422_(){
 }
 function hubDialog413_(mode,id){
  const c=hubLayout413_[mode],hasRewards=hubPending413_(mode);
- const raw=hubContent413_(mode,id),content=id==='challenge'&&hubBrief424_[mode]?hubEntrySheet424_(mode,raw):raw;
- const tabs=Object.entries(c.tabs).map(([key,title])=>`<button type="button" aria-pressed="${key===id}" data-hub-tab422="${key}" onclick="hubOpen413_('${key}')">${title}${hasRewards&&(key==='rewards'||key==='loot')?'<i aria-label="有待查看獎勵"></i>':''}</button>`).join('');
+ const raw=hubContent413_(mode,id),content=id==='challenge'&&mode!=='relic'&&hubBrief424_[mode]?hubEntrySheet424_(mode,raw):raw;
+ const tabs=Object.entries(c.tabs).map(([key,title])=>`<button type="button" aria-pressed="${key===id}" data-hub-tab422="${key}" onclick="hubOpen413_('${key}')">${title}${hasRewards&&mode!=='relic'&&(key==='rewards'||key==='loot')?'<i aria-label="有待查看獎勵"></i>':''}</button>`).join('');
  return `<div class="hub-overlay413" onclick="if(event.target===this)hubClose413_()"><section class="hub-dialog413" style="--hub-scene424:url('${hubAsset413_(mode)}')" role="dialog" aria-modal="true" aria-labelledby="hubTitle413" tabindex="-1"><header><h2 id="hubTitle413"><img class="hub-thumb422" src="${hubEntryAsset422_(mode)}" alt=""><span><small>${modeNames406_[mode]}</small>${c.label}</span></h2><button type="button" onclick="hubClose413_()" aria-label="關閉${c.label}">✕</button></header>
  ${`<nav class="hub-tabs422" aria-label="${c.label}功能">${tabs}</nav>`}<div class="hub-content413 ${mode} ${id}">${content}${id==='ranking'&&mode!=='extreme'?`<button class="hub-reward-link422" onclick="hubShowRankReward422_()">${hubRank422_(mode)>0?'查看我的名次獎勵':'查看排名獎勵'} →</button>`:''}</div></section></div>`;
 }
@@ -29851,7 +30121,7 @@ function hubTick413_(time){
  r.raf=requestAnimationFrame(hubTick413_);
 }
 document.addEventListener('keydown',e=>{
- if(e.isComposing||e.ctrlKey||e.altKey||e.metaKey)return;
+ if(e.isComposing||e.ctrlKey||e.altKey||e.metaKey||e.target.closest?.('dialog[open]'))return;
  const overlay=document.querySelector('#relicOverlay144.relic-ui413')||document.querySelector('.hub-overlay413');
  if(overlay&&!readyRoom24_&&!document.querySelector('.modal.open,.quick-picker')){
   if(e.key==='Tab'){const nodes=[...overlay.querySelectorAll('button:not([disabled]),input,select,summary,[tabindex="0"]')].filter(n=>n.getClientRects().length);const first=nodes[0],last=nodes.at(-1);if(!first){e.preventDefault();return;}if(!overlay.contains(document.activeElement)||e.shiftKey&&document.activeElement===first){e.preventDefault();(e.shiftKey?last:first).focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}
@@ -30853,7 +31123,7 @@ html.desktop-ui body #app #page #hubScene413 .wb449 .wb-hp-detail449 strong{font
 html.desktop-ui body #app #page #hubScene413 .wb449 .wb-hp-detail449 strong small{font-size:12px;font-weight:400;color:#a4a1a0}
 html.desktop-ui body #app #page #hubScene413 .wb449 .wb-respawn449{margin-top:12px;display:flex;justify-content:space-between;border-top:1px solid #74674877;padding-top:10px;color:#c2b397;font-size:12px}
 html.desktop-ui body #app #page #hubScene413 .wb449 .wb-details449{display:grid;grid-template-rows:61px minmax(0,1fr);min-width:0;min-height:0;background:linear-gradient(120deg,#292c32,#202329 80%)}
-html.desktop-ui body #app #page #hubScene413 .wb449 .wb-tabs449{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:14px 22px 10px;border-bottom:1px solid #89764e55}
+html.desktop-ui body #app #page #hubScene413 .wb449 .wb-tabs449{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;padding:14px 22px 10px;border-bottom:1px solid #89764e55}
 html.desktop-ui body #app #page #hubScene413 .wb449 .wb-tabs449 button{border-color:#6e624a!important;background:#181c2266!important;padding:7px 8px!important;white-space:nowrap;font-weight:700!important;color:#b4ad9f!important;position:relative}
 html.desktop-ui body #app #page #hubScene413 .wb449 .wb-tabs449 button[aria-pressed=true]{color:#f3ddb0!important;border-color:#bd9f62!important;background:linear-gradient(#8b704533,#6a523644)!important;box-shadow:inset 0 0 10px #cf9e3010!important}
 html.desktop-ui body #app #page #hubScene413 .wb449 .wb-tabs449 i{display:inline-grid;place-items:center;min-width:17px;height:17px;background:#b89959;color:#171b21;font-style:normal;font-size:10px;border-radius:3px;margin-left:7px}
@@ -30941,6 +31211,27 @@ html.desktop-ui body #app #page #hubScene413 .wb449 .wb-content449.ranking .wb-r
 html.desktop-ui body #app #page #hubScene413 .wb449 .wb-content449.ranking .wb-rank-meter449{margin-top:4px}
 </style>
 <script data-ui449="worldboss-desktop">
+// Read-only catalogue: follows the enabled pool used by World BOSS selection.
+function worldBossCatalogueRows545_(){
+ const seen=new Set();return (bootstrapDataCache?.WorldBossPool||[]).filter(r=>{const id=String(r.BossID||'').trim(),enabled=r.Enabled===true||['true','1'].includes(String(r.Enabled||'').toLowerCase());if(!id||!enabled||seen.has(id))return false;seen.add(id);return true;});
+}
+function worldBossCatalogueArt545_(row){
+ const id=String(row.BossID||'').trim(),entry=ENEMY_ART_MAP202_['world_'+id]||Object.values(ENEMY_ART_MAP202_).find(e=>e.name===row.Name),key=entry?.art,src=key?(PIXEL_ART202_[ENEMY_POSES265_?.[key]?.idle]||PIXEL_ART202_[key]):'';
+ return src?`<img src="${escapeAttr(src)}" alt="${escapeAttr(row.Name||id)}" loading="lazy" decoding="async">`:`<span aria-label="${escapeAttr(row.Name||id)}">${flatIcon313_('swords')}</span>`;
+}
+function renderWorldBossCatalogue545_(){
+ const rows=worldBossCatalogueRows545_();
+ return `<section class="wb-catalog-content545" aria-label="Boss一覽"><p class="wb-catalog-intro545"><strong>${rows.length} 位世界首領</strong><span>寶箱機率掉落 · 點寶石查看</span></p><div class="wb-catalog-grid545">${rows.length?rows.map(r=>{
+ const id=String(r.BossID).trim(),gemId=String(r.RewardGemID||'').trim(),gem=gemTemplates[gemId],raw=(bootstrapDataCache?.Gems||[]).find(x=>String(x.GemID)===gemId),name=gem?.name||raw?.Name||gemId;
+ return `<article data-world-boss545="${escapeAttr(id)}"><span class="wb-catalog-art545">${worldBossCatalogueArt545_(r)}</span><div class="wb-catalog-copy545"><h3>${escapeHtml(r.Name||id)}</h3><div class="wb-catalog-drop545">${gemId?`<button type="button" data-world-gem545="${escapeAttr(gemId)}" onclick="worldBossCatalogueDetail545_(this)"><span>${objectArt202_(gemId,'gem')||flatIcon313_('gem')}</span><b>${escapeHtml(name)}</b><i aria-hidden="true">›</i></button>`:'<p>尚未設定專屬寶石</p>'}</div></div></article>`;
+ }).join(''):'<p class="wb-catalog-empty545">目前沒有已啟用的 BOSS 資料，請重新開啟戰鬥入口更新企劃。</p>'}</div></section>`;
+}
+function worldBossCatalogueDetail545_(el){
+ const id=el.dataset.worldGem545,d=document.createElement('dialog');d.id='worldBossGem545';d.className='drop-dialog350';d.setAttribute('aria-label','專屬寶石能力');
+ d.innerHTML='<div class="drop-dialog-head350"><b>專屬寶石能力</b><button type="button" aria-label="關閉寶石能力">✕</button></div><div class="drop-dialog-content350">'+relicItemDetail544_('GEM',id)+'</div>';
+ document.body.append(d);d.querySelector('button').onclick=()=>d.close();d.addEventListener('close',()=>{d.remove();if(el.isConnected)el.focus({preventScroll:true});},{once:true});d.showModal();
+}
+
 function worldBossModel449_(){
  const d=worldBossCache||{},p=worldBossPlanningData_(),b=d.boss;
  const known=!!(p&&b),dead=known&&(String(b.status)==='DEAD'||Number(b.currentHp)<=0);
@@ -30982,12 +31273,12 @@ function worldBossDialog449_(tab){
  const m=worldBossModel449_(),{p,b,d,known,dead,pending}=m;
  const disabled=!known||dead||Number(d.attemptsLeft)<=0||worldBossChallengePending_||!!pending;
  const stateText=!known?'讀取討伐情報':dead?'本次討伐已結束':'全服討伐進行中';
- const tabs=[['challenge','討伐情報'],['ranking','貢獻排行'],['rewards','討伐獎勵']];
+ const tabs=[['challenge','討伐情報'],['ranking','貢獻排行'],['catalogue','Boss一覽'],['rewards','討伐獎勵']];
  const count=(d.pendingChests||[]).filter(c=>!c.opened&&String(c.status||'PENDING')==='PENDING'&&!worldBossChestOpened_.has(String(c.rewardId))&&(!c.expiresAt||new Date(c.expiresAt).getTime()>worldBossNowMs_())).length;
- return `<div class="hub-overlay413 wb-overlay449" onclick="if(event.target===this)hubClose413_()"><section class="hub-dialog413 wb449" role="dialog" aria-modal="true" aria-labelledby="hubTitle413" tabindex="-1" style="--wb-scene449:url('${hubAsset413_('worldboss')}')">
+ return `<div class="hub-overlay413 wb-overlay449" onclick="if(event.target===this)hubClose413_()"><section class="hub-dialog413 wb449 ${tab==='catalogue'?'catalogue545':''}" role="dialog" aria-modal="true" aria-labelledby="hubTitle413" tabindex="-1" style="--wb-scene449:url('${hubAsset413_('worldboss')}')">
  <header class="wb-header449"><span class="wb-heading-icon449">${flatIcon313_('swords')}</span><div><small>討伐號角</small><h2 id="hubTitle413">世界 BOSS</h2></div><span class="wb-status449 ${dead?'dead':''}"><i></i>${stateText}</span><button onclick="hubClose413_()" aria-label="關閉世界 BOSS">✕</button></header>
  <div class="wb-body449"><section class="wb-scene449 ${dead?'defeated':''}" aria-label="本次討伐目標"><div class="wb-scene-tag449"><span>本次討伐目標</span><b>${known?'全服共同挑戰':'等待情報'}</b></div><div class="wb-boss-art449">${m.art?`<img src="${escapeAttr(m.art)}" alt="${escapeAttr(p.name)}" draggable="false">`:''}</div><div class="wb-boss-caption449"><span class="wb-boss-kicker449">世界首領</span><h1>${escapeHtml(p?.name||'世界 BOSS')}</h1><div class="wb-hp-label449"><span>全服剩餘 HP</span><b>${known?Number(m.pct.toFixed(1))+'%':'—'}</b></div><div class="wb-hp449" role="progressbar" aria-label="Boss 剩餘血量" aria-valuenow="${m.pct}" aria-valuemin="0" aria-valuemax="100"><span style="width:${m.pct}%"></span></div><div class="wb-hp-detail449"><strong>${known?Number(b.currentHp).toLocaleString():'—'}<small> / ${p?.maxHp.toLocaleString()||'—'}</small></strong><span>${dead?'等待重生':'狀態依最近更新顯示'}</span></div>${dead?`<div class="wb-respawn449">下次討伐開放 <b data-wb-respawn449="${escapeAttr(b.respawnAt||'')}">${worldBossCountdown_(b.respawnAt)}</b></div>`:''}</div></section>
- <section class="wb-details449"><nav class="wb-tabs449" aria-label="世界 BOSS 功能">${tabs.map(([key,label])=>`<button data-hub-tab422="${key}" aria-pressed="${key===tab}" onclick="hubOpen413_('${key}')">${label}${key==='rewards'&&count?`<i>${count}</i>`:''}</button>`).join('')}</nav><div class="hub-content413 worldboss ${tab} wb-content449">${pending?`<div class="wb-pending449"><b>上次挑戰結果待確認</b><span>確認完成後即可繼續挑戰。</span><button onclick="settleWorldBossChallenge_('retry')" ${worldBossFlight448?'disabled':''}>確認結算</button></div>`:''}${tab==='ranking'?worldBossRanking449_(m):tab==='rewards'?worldBossChests449_(m):worldBossIntel449_(m)}</div></section></div>
+ <section class="wb-details449"><nav class="wb-tabs449" aria-label="世界 BOSS 功能">${tabs.map(([key,label])=>`<button data-hub-tab422="${key}" aria-pressed="${key===tab}" onclick="hubOpen413_('${key}')">${label}${key==='rewards'&&count?`<i>${count}</i>`:''}</button>`).join('')}</nav><div class="hub-content413 worldboss ${tab} wb-content449">${pending?`<div class="wb-pending449"><b>上次挑戰結果待確認</b><span>確認完成後即可繼續挑戰。</span><button onclick="settleWorldBossChallenge_('retry')" ${worldBossFlight448?'disabled':''}>確認結算</button></div>`:''}${tab==='ranking'?worldBossRanking449_(m):tab==='catalogue'?renderWorldBossCatalogue545_():tab==='rewards'?worldBossChests449_(m):worldBossIntel449_(m)}</div></section></div>
  <footer class="wb-footer449"><div class="wb-footer-note449"><b>${dead?'本次 Boss 已被擊敗':pending?'傷害紀錄已保留，請先確認上次結算':'準備好迎戰了嗎？'}</b><span>${dead?'更新狀態可確認下一次討伐。':'若 Boss 已先被其他玩家擊敗，本次挑戰不扣次數。'}</span></div><button id="worldBossRefreshBtn" onclick="refreshWorldBoss()" ${worldBossRefreshing_?'disabled':''}>${worldBossRefreshing_?'更新中…':'更新狀態'}</button><button id="worldBossChallengeBtn" class="primary wb-start449" onclick="startWorldBossChallenge(this)" ${disabled?'disabled':''}>${flatIcon313_('swords')}<span>${!known?'情報讀取中':dead?'等待下次討伐':pending?'結算待確認':Number(d.attemptsLeft)<=0?'今日次數已用完':'整備並挑戰'}</span></button></footer>
  </section></div>`;
 }
