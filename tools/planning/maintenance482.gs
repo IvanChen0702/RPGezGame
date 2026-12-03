@@ -31,7 +31,7 @@ const DB = {
   REDEEM_CODES: 'RedeemCodes_SCHEMA',
   REDEEM_REWARDS: 'RedeemCodeRewards_SCHEMA',
   REDEEM_CLAIMS: 'RedeemCodeClaims_SCHEMA',
-  PUBLIC_SHEETS: ["RelicConfig","RelicEnemies","RelicCurses","RelicPools","GameConfig","Equipment","Skills","Consumables","Gems","Enemies","ShopEntries","Enhancement","StatusEffects","EnemyBehaviors","BossPhases","Titles","Achievements","WorldBoss_SCHEMA","WorldBossPool","ExchangeConfig","ExchangeRecipes","ArenaConfig","ArenaRewards","ExtremeConfig","ExtremeStageRewards","ExtremeRankRewards","ArenaNPC","GiftBoxes","GiftBoxTiers","GiftBoxRewards","PetConfig","PetTrainingCosts","PetQualities","PetSpecies","PetTraits","QuestNPCs","Quests","QuestObjectives","QuestRewards","QuestDialogues","EnemyModules"]
+  PUBLIC_SHEETS: ["RelicConfig","RelicEnemies","RelicCurses","RelicPools","GameConfig","Equipment","Skills","Consumables","Gems","Enemies","ShopEntries","Enhancement","StatusEffects","EnemyBehaviors","BossPhases","Titles","Achievements","WorldBoss_SCHEMA","WorldBossPool","ExchangeConfig","ExchangeRecipes","ArenaConfig","ArenaRewards","ExtremeConfig","ExtremeStageRewards","ArenaNPC","GiftBoxes","GiftBoxTiers","GiftBoxRewards","PetConfig","PetTrainingCosts","PetQualities","PetSpecies","PetTraits","QuestNPCs","Quests","QuestObjectives","QuestRewards","QuestDialogues","EnemyModules"]
 };
 
 const TOKEN_TTL_SEC = 60 * 60 * 24 * 30;
@@ -153,6 +153,8 @@ function onOpen(){
     SpreadsheetApp.getUi().createMenu('🚀 遊戲資料')
       .addItem('預覽退役模式清理與交換所內容','previewRetiredMode529')
       .addItem('備份並清理退役模式','applyRetiredMode529')
+      .addItem('預覽極限挑戰永久排名與新獎勵','previewExtreme537')
+      .addItem('備份並套用極限挑戰新獎勵','applyExtreme537')
       .addItem('驗證企劃資料','validatePlanningDataForPublish')
       .addItem('發布正式資料','publishPlanningDataToGameServer')
       .addSeparator()
@@ -346,6 +348,7 @@ function planningValidatePackage_(data){
   errors.push(...planningArenaRewardErrors185_(data));
   errors.push(...planningNpcErrors140_(data));
   errors.push(...planningRelicErrors144_(data));
+  errors.push(...planningExtremeErrors537_(data));
   try{RPG411.validate(data);}catch(e){errors.push(e.message);}
   return {ok:errors.length===0,errors,warnings,sheetCount:DB.PUBLIC_SHEETS.length,rowCount:DB.PUBLIC_SHEETS.reduce((n,k)=>n+(data?.[k]?.length||0),0)};
 }
@@ -4798,3 +4801,39 @@ function applyExchange526(){
 // Only source planning sheets are changed; independent workbook backup is created first.
 function previewRetiredMode529(){return previewExchange526();}
 function applyRetiredMode529(){return applyExchange526();}
+
+// v537: new reward keys reset eligibility once without erasing historical receipts.
+function extremeStageRows537_(){return [{"RewardKey":"extreme537_stage_5","Enabled":true,"Stage":5,"RewardType":"CONSUMABLE","RewardID":"legendaryHammer","Quantity":5},{"RewardKey":"extreme537_stage_10","Enabled":true,"Stage":10,"RewardType":"CONSUMABLE","RewardID":"legendaryHammer","Quantity":10},{"RewardKey":"extreme537_stage_15","Enabled":true,"Stage":15,"RewardType":"CONSUMABLE","RewardID":"gemPowder","Quantity":150},{"RewardKey":"extreme537_stage_20","Enabled":true,"Stage":20,"RewardType":"CONSUMABLE","RewardID":"gemPowder","Quantity":200},{"RewardKey":"extreme537_stage_23","Enabled":true,"Stage":23,"RewardType":"CONSUMABLE","RewardID":"wargodBox","Quantity":50},{"RewardKey":"extreme537_stage_26","Enabled":true,"Stage":26,"RewardType":"CONSUMABLE","RewardID":"luckyBox","Quantity":50},{"RewardKey":"extreme537_stage_29","Enabled":true,"Stage":29,"RewardType":"CONSUMABLE","RewardID":"wargodBox","Quantity":100},{"RewardKey":"extreme537_stage_30","Enabled":true,"Stage":30,"RewardType":"CONSUMABLE","RewardID":"luckyBox","Quantity":100},{"RewardKey":"extreme537_stage_32","Enabled":true,"Stage":32,"RewardType":"CONSUMABLE","RewardID":"wargodBox","Quantity":200},{"RewardKey":"extreme537_stage_35","Enabled":true,"Stage":35,"RewardType":"CONSUMABLE","RewardID":"luckyBox","Quantity":200},{"RewardKey":"extreme537_stage_38","Enabled":true,"Stage":38,"RewardType":"CONSUMABLE","RewardID":"wargodBox","Quantity":300},{"RewardKey":"extreme537_stage_40","Enabled":true,"Stage":40,"RewardType":"CONSUMABLE","RewardID":"luckyBox","Quantity":300}];}
+function planningExtremeErrors537_(data){
+ const errors=[],rows=data.ExtremeStageRewards||[],seen=new Set();
+ if(!rows.length)errors.push('ExtremeStageRewards：請先執行 applyExtreme537 套用新的首次達階獎勵');
+ if((data.ExtremeRankRewards||[]).length)errors.push('極限挑戰已停用排名獎勵，請移除 ExtremeRankRewards');
+ for(const r of rows){
+  const stage=Number(r.Stage),q=Number(r.Quantity),key=String(r.RewardKey||'');
+  if(!/^extreme537_stage_[1-9][0-9]*$/.test(key)||seen.has(key)||!Number.isSafeInteger(stage)||stage<1||stage>1000||key!=='extreme537_stage_'+stage||!Number.isSafeInteger(q)||q<1||q>999999)errors.push('ExtremeStageRewards 無效或仍為舊版：'+key);
+  seen.add(key);
+  if(String(r.RewardType).toUpperCase()!=='CONSUMABLE'||!(data.Consumables||[]).some(x=>x.ContentID===r.RewardID))errors.push('ExtremeStageRewards 找不到消耗品：'+r.RewardID);
+ }
+ return errors;
+}
+function previewExtreme537(){
+ const book=ss_(),sh=book.getSheetByName('ExtremeStageRewards'),values=sh?sh.getDataRange().getValues():[],headers=values[0]||[];
+ const rows=values.slice(1).filter(r=>r.some(v=>v!=='' )).map(r=>Object.fromEntries(headers.map((k,i)=>[k,r[i]])));
+ // Once upgraded, retain subsequent designer adjustments instead of resetting again.
+ const upgraded=rows.length>0&&rows.every(r=>/^extreme537_stage_/.test(String(r.RewardKey||'')));
+ return {replaceRewards:!upgraded,removeRankSheet:!!book.getSheetByName('ExtremeRankRewards'),rewards:upgraded?rows:extremeStageRows537_(),published:false};
+}
+function applyExtreme537(){
+ const lock=LockService.getScriptLock();if(!lock.tryLock(1000))throw Error('其他企劃操作仍在進行');
+ try{
+  const book=ss_(),preview=previewExtreme537();
+  if(!preview.replaceRewards&&!preview.removeRankSheet)return {...preview,applied:false};
+  const backup=DriveApp.getFileById(book.getId()).makeCopy(book.getName()+'_before_extreme537_'+Utilities.formatDate(new Date(),'Asia/Taipei','yyyyMMdd_HHmmss'));
+  if(preview.replaceRewards){
+   const sh=book.getSheetByName('ExtremeStageRewards')||book.insertSheet('ExtremeStageRewards'),keys=['RewardKey','Enabled','Stage','RewardType','RewardID','Quantity'];
+   sh.clearContents();sh.getRange(1,1,preview.rewards.length+1,keys.length).setValues([keys,...preview.rewards.map(r=>keys.map(k=>r[k]))]);
+  }
+  if(preview.removeRankSheet)book.deleteSheet(book.getSheetByName('ExtremeRankRewards'));
+  SpreadsheetApp.flush();return {...preview,backupUrl:backup.getUrl(),applied:true};
+ }finally{lock.releaseLock();}
+}

@@ -165,7 +165,7 @@ const DB = {
   REDEEM_CODES: 'RedeemCodes_SCHEMA',
   REDEEM_REWARDS: 'RedeemCodeRewards_SCHEMA',
   REDEEM_CLAIMS: 'RedeemCodeClaims_SCHEMA',
-  PUBLIC_SHEETS: ['RelicConfig','RelicEnemies','RelicCurses','RelicPools','GameConfig','Equipment','Skills','Consumables','Gems','Enemies','EnemyModules','ShopEntries','Enhancement','StatusEffects','EnemyBehaviors','BossPhases','Titles','Achievements','WorldBoss_SCHEMA','WorldBossPool','ExchangeConfig','ExchangeRecipes','ArenaConfig','ArenaNPC','ArenaRewards','ExtremeConfig','ExtremeStageRewards','ExtremeRankRewards','GiftBoxes','GiftBoxTiers','GiftBoxRewards','PetConfig','PetTrainingCosts','PetQualities','PetSpecies','PetTraits','QuestNPCs','Quests','QuestObjectives','QuestRewards','QuestDialogues']
+  PUBLIC_SHEETS: ['RelicConfig','RelicEnemies','RelicCurses','RelicPools','GameConfig','Equipment','Skills','Consumables','Gems','Enemies','EnemyModules','ShopEntries','Enhancement','StatusEffects','EnemyBehaviors','BossPhases','Titles','Achievements','WorldBoss_SCHEMA','WorldBossPool','ExchangeConfig','ExchangeRecipes','ArenaConfig','ArenaNPC','ArenaRewards','ExtremeConfig','ExtremeStageRewards','GiftBoxes','GiftBoxTiers','GiftBoxRewards','PetConfig','PetTrainingCosts','PetQualities','PetSpecies','PetTraits','QuestNPCs','Quests','QuestObjectives','QuestRewards','QuestDialogues']
 };
 const TOKEN_TTL_SEC = 60 * 60 * 24 * 30; // 30 days
 const PASSWORD_ITERATIONS = 12000;
@@ -4944,7 +4944,7 @@ async function petApi297(body){
  if(active.getResponseCode()>=400)throw Error('PET_BATTLE_CHECK_FAILED');if(JSON.parse(active.getContentText()).length)throw Error('PET_BATTLE_ACTIVE');
  if(save.currentBattle&&!save.currentBattle.won&&!save.currentBattle.lost)throw Error('PET_BATTLE_ACTIVE');
  const relic=await secureRpc78('game_relic_read144',{p_account:auth.accountId,p_run:null});if(relic?.run?.phase==='battle'&&!relic.run.closed)throw Error('PET_BATTLE_ACTIVE');
- const extreme=await secureRpc78('game_extreme_status130',{p_account:auth.accountId,p_season:arenaSeasonInfo_().seasonId});if(extreme?.active)throw Error('PET_BATTLE_ACTIVE');
+ const extreme=await secureRpc78('game_extreme_status537',{p_account:auth.accountId});if(extreme?.active)throw Error('PET_BATTLE_ACTIVE');
  save.pets297=save.pets297||[];save.consumables=save.consumables||{};let result={};
  if(operation==='pet/buy'){
   const row=petRows297(data,'ShopEntries').find(r=>r.ContentID==='petEgg'),qty=petInteger297(body.quantity,1,999),price=petInteger297(row?.Price,1),cleared=Number(save.maxCleared||0);
@@ -5009,7 +5009,7 @@ async function questActivity392(body){
  if(body.active){
   if(!/^[0-9a-f-]{36}$/i.test(runId))throw Error('QUEST_ACTIVITY_INVALID');
   if(mode==='extreme'){
-   const status=await secureRpc78('game_extreme_status130',{p_account:auth.accountId,p_season:arenaSeasonInfo_().seasonId});
+   const status=await secureRpc78('game_extreme_status537',{p_account:auth.accountId});
    if(String(status?.active?.runId||'')!==runId)throw Error('QUEST_ACTIVITY_RUN_MISSING');
   }else{
    const status=await secureRpc78('game_relic_read144',{p_account:auth.accountId,p_run:runId});
@@ -5215,23 +5215,18 @@ function extremeConfig130Server(){
 }
 async function extreme130Api(body){
  const auth=requireAuth_(body.sessionToken),account=auth.accountId,action=body.action;
- const catalog={stageRows:arenaPlanningRows_('ExtremeStageRewards').filter(r=>toBool_(r.Enabled)),rankRows:arenaPlanningRows_('ExtremeRankRewards').filter(r=>toBool_(r.Enabled))};
- for(const row of [...catalog.stageRows,...catalog.rankRows]){const t=String(row.RewardType||'').toUpperCase(),q=Number(row.Quantity);if(!row.RewardKey||!['EQUIPMENT','GEM','CONSUMABLE','ENHANCEMENT','GOLD','STONE','TITLE','SKILL'].includes(t)||!Number.isSafeInteger(q)||q<1||q>999999||['EQUIPMENT','GEM'].includes(t)&&q>1000)throw Error('EXTREME_REWARD_INVALID');}
- await secureRpc78('game_extreme_catalog132',{p_version:String(EDGE_PLANNING.dataVersion),p_catalog:catalog});
- if(action==='extreme/status'){const season=arenaSeasonInfo_(),r=await secureRpc78('game_extreme_status130',{p_account:account,p_season:season.seasonId});return {...r,season:r.season||season};}
+ if(action==='extreme/status')return secureRpc78('game_extreme_status537',{p_account:account});
  if(action==='extreme/start'){
-  const rec=await findRowByValue_(DB.SAVES,'AccountID',account);if(!rec)throw Error('SAVE_NOT_FOUND');const save=await parseSaveRecord_(rec),config=extremeConfig130Server(),season=arenaSeasonInfo_();
-  const rankRanges=arenaRewardTiers57_(season.seasonId);
-  const rankRows=arenaPlanningRows_('ExtremeRankRewards').filter(r=>toBool_(r.Enabled)&&rankRanges.some(x=>Number(x.RankMin)===Number(r.RankMin)&&Number(x.RankMax)===Number(r.RankMax))),stageRows=arenaPlanningRows_('ExtremeStageRewards').filter(r=>toBool_(r.Enabled));
-  for(const r of [...rankRows,...stageRows]){if(!r.RewardKey||!['EQUIPMENT','GEM','CONSUMABLE','GOLD','STONE','TITLE','SKILL','ENHANCEMENT'].includes(String(r.RewardType).toUpperCase())||!Number.isSafeInteger(Number(r.Quantity))||Number(r.Quantity)<1||Number(r.Quantity)>999999||['EQUIPMENT','GEM'].includes(String(r.RewardType).toUpperCase())&&Number(r.Quantity)>1000)throw Error('EXTREME_REWARD_INVALID');}
-  const snapshot={config,stats:secureStats78(save,secureRules78()).stats,planningVersion:EDGE_PLANNING.dataVersion,stageRows};
-  return secureRpc78('game_extreme_start130',{p_account:account,p_request:body.requestId,p_snapshot:snapshot,p_season:{...season,rankRows,rankRanges}});
+  const rec=await findRowByValue_(DB.SAVES,'AccountID',account);if(!rec)throw Error('SAVE_NOT_FOUND');const save=await parseSaveRecord_(rec),config=extremeConfig130Server();
+  const snapshot={config,stats:secureStats78(save,secureRules78()).stats,planningVersion:EDGE_PLANNING.dataVersion};
+  return secureRpc78('game_extreme_start537',{p_account:account,p_request:body.requestId,p_snapshot:snapshot});
  }
  if(action==='extreme/progress'){
   const c=body.combat;if(!c||c.extremeId130!==body.runId||!c.extreme130||!Number.isSafeInteger(Number(body.stage))||body.stage<1||!Number.isSafeInteger(Number(body.score))||body.score<0||Number(c.extremeStage130)!==Number(body.stage)||Number(c.extremeScore130)!==Number(body.score))throw Error('EXTREME_PROGRESS_INVALID');
   return secureRpc78('game_extreme_progress130',{p_account:account,p_run:body.runId,p_seq:body.sequence,p_score:body.score,p_stage:body.stage,p_combat:c,p_finish:!!body.finish});
  }
  if(action==='extreme/claim'){
+  if(body.kind!=='stage')throw Error('EXTREME_RANK_REWARDS_REMOVED');
   const info=await secureRpc78('game_extreme_claim_info130',{p_account:account,p_kind:body.kind,p_key:body.key});
   const rec=await findRowByValue_(DB.SAVES,'AccountID',account);if(!rec)throw Error('SAVE_NOT_FOUND');const save=await parseSaveRecord_(rec),revision=Number(rec.Revision);
   if(info.claimed)return{ok:true,duplicate:true,accountId:account,save,revision};

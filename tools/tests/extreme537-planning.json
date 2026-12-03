@@ -1,0 +1,291 @@
+{
+  "ExtremeConfig": [
+    {
+      "Key": "Name",
+      "Value": "黑暗史萊姆王",
+      "__row": 2
+    },
+    {
+      "Key": "HP",
+      "Value": 100,
+      "__row": 3
+    },
+    {
+      "Key": "DEF",
+      "Value": 3,
+      "__row": 4
+    },
+    {
+      "Key": "PATK",
+      "Value": 3,
+      "__row": 5
+    },
+    {
+      "Key": "MATK",
+      "Value": 1,
+      "__row": 6
+    },
+    {
+      "Key": "Growth",
+      "Value": 1.5,
+      "__row": 7
+    },
+    {
+      "Key": "ShieldRate",
+      "Value": 0.1,
+      "__row": 8
+    },
+    {
+      "Key": "Enabled",
+      "Value": true,
+      "__row": 9
+    }
+  ],
+  "Consumables": [
+    {
+      "Kind": "redPotion",
+      "Name": "紅藥水",
+      "Price": 200,
+      "__row": 2,
+      "AutoUse": false,
+      "Enabled": true,
+      "ContentID": "redPotion",
+      "Description": "恢復 50% 最大 HP",
+      "ShopEnabled": true
+    },
+    {
+      "Kind": "eyeDrops",
+      "Name": "淨化藥水",
+      "Price": 150,
+      "__row": 3,
+      "AutoUse": false,
+      "Enabled": true,
+      "ContentID": "eyeDrops",
+      "Description": "解除所有異常效果（暈眩、冰凍除外）",
+      "ShopEnabled": true
+    },
+    {
+      "Kind": "sacrificeGoat",
+      "Name": "替罪羊",
+      "Price": 300,
+      "__row": 4,
+      "AutoUse": true,
+      "Enabled": true,
+      "ContentID": "sacrificeGoat",
+      "Description": "受到致死傷害時，自動消耗一個替罪羊並發動：該致死傷害無效，並獲得一回合【無敵】。\n反射傷害不會觸發。",
+      "ShopEnabled": true
+    },
+    {
+      "Kind": "poisonItem",
+      "Name": "毒藥",
+      "Price": 100,
+      "__row": 5,
+      "AutoUse": false,
+      "Enabled": true,
+      "ContentID": "poisonItem",
+      "Description": "降低敵人物攻 20%，持續 2 回合，並賦予敵人 1 層【中毒】。",
+      "ShopEnabled": true
+    },
+    {
+      "Kind": "enhancement",
+      "Name": "強化石 ×10",
+      "Price": 50,
+      "__row": 6,
+      "AutoUse": false,
+      "Enabled": true,
+      "ContentID": "stonePack10",
+      "Description": "購買後立即獲得 10 顆強化石。",
+      "ShopEnabled": true
+    },
+    {
+      "Kind": "enhancement",
+      "Name": "強化石 ×100",
+      "Price": 500,
+      "__row": 7,
+      "AutoUse": false,
+      "Enabled": true,
+      "ContentID": "stonePack100",
+      "Description": "購買後立即獲得 100 顆強化石。",
+      "ShopEnabled": true
+    },
+    {
+      "Kind": "enhancement",
+      "Name": "傳說之鎚",
+      "Price": 10000,
+      "__row": 8,
+      "AutoUse": false,
+      "Enabled": true,
+      "ContentID": "legendaryHammer",
+      "Description": "有機率將裝備孔數+1（2孔裝備無法使用）",
+      "ShopEnabled": true
+    },
+    {
+      "Kind": "gift",
+      "Name": "神運寶盒",
+      "Price": 2000,
+      "__row": 9,
+      "AutoUse": false,
+      "Enabled": true,
+      "ContentID": "luckyBox",
+      "Description": "前往背包的禮盒分類開啟，可選擇 1 抽或 10 連抽。",
+      "ShopEnabled": true
+    },
+    {
+      "Kind": "gift",
+      "Name": "榮耀寶盒",
+      "Price": 500,
+      "__row": 10,
+      "AutoUse": false,
+      "Enabled": true,
+      "ContentID": "wargodBox",
+      "Description": "前往背包的禮盒分類開啟，可選擇 1 抽或 10 連抽。",
+      "ShopEnabled": true
+    },
+    {
+      "Kind": "gift",
+      "Name": "寵物蛋",
+      "Price": 5000,
+      "__row": 11,
+      "AutoUse": false,
+      "Enabled": true,
+      "ContentID": "petEgg",
+      "Description": "隨機取得寵物、強化石或寵物經驗藥水。",
+      "ShopEnabled": true
+    },
+    {
+      "Kind": "petExp",
+      "Name": "寵物經驗藥水",
+      "Price": 0,
+      "__row": 12,
+      "AutoUse": false,
+      "Enabled": true,
+      "ContentID": "petExpPotion",
+      "Description": "寵物管理頁使用，每罐增加100經驗。",
+      "ShopEnabled": false
+    },
+    {
+      "Kind": "gift",
+      "Name": "渾沌寶箱",
+      "Price": 0,
+      "__row": 13,
+      "AutoUse": false,
+      "Enabled": true,
+      "ContentID": "chaosBox",
+      "Description": "每次隨機獲得裝備、寶石、混沌寵物蛋、金幣或寵物藥水其中一項。",
+      "ShopEnabled": false
+    },
+    {
+      "Kind": "gift",
+      "Name": "混沌寵物蛋",
+      "Price": 0,
+      "__row": 14,
+      "AutoUse": false,
+      "Enabled": true,
+      "ContentID": "chaosPetEgg",
+      "Description": "隨機孵化混沌系列8隻寵物之一。",
+      "ShopEnabled": false
+    },
+    {
+      "Kind": "gift",
+      "Name": "小雞寵物蛋",
+      "Price": 0,
+      "__row": 15,
+      "AutoUse": false,
+      "Enabled": true,
+      "ContentID": "chickEgg368",
+      "Description": "開啟後，獲得「小雞」。",
+      "ShopEnabled": false
+    },
+    {
+      "Kind": "gift",
+      "Name": "靈鹿寵物蛋",
+      "Price": 0,
+      "__row": 16,
+      "AutoUse": false,
+      "Enabled": true,
+      "ContentID": "spiritDeerEgg368",
+      "Description": "開啟後，獲得「靈鹿」。",
+      "ShopEnabled": false
+    },
+    {
+      "Kind": "gift",
+      "Name": "布偶貓寵物蛋",
+      "Price": 0,
+      "__row": 17,
+      "AutoUse": false,
+      "Enabled": true,
+      "ContentID": "ragdollEgg368",
+      "Description": "開啟後，獲得「布偶貓」。",
+      "ShopEnabled": false
+    },
+    {
+      "Kind": "other",
+      "Name": "寶石粉末",
+      "Price": 0,
+      "__row": 18,
+      "AutoUse": false,
+      "Enabled": true,
+      "ContentID": "gemPowder",
+      "Description": "分解寶石取得，用於交換所兌換物品。一般寶石每顆 2～5 份；世界 BOSS 來源寶石每顆 20～50 份。",
+      "ShopEnabled": false
+    }
+  ],
+  "GiftBoxes": [
+    {
+      "Name": "神運寶盒",
+      "BoxID": "luckyBox",
+      "__row": 2,
+      "Enabled": true,
+      "Description": "開啟神運寶盒，獲得隨機獎品。"
+    },
+    {
+      "Name": "榮耀寶盒",
+      "BoxID": "wargodBox",
+      "__row": 3,
+      "Enabled": true,
+      "Description": "開啟榮耀寶盒，獲得隨機獎品。"
+    },
+    {
+      "Name": "寵物蛋",
+      "BoxID": "petEgg",
+      "__row": 4,
+      "Enabled": true,
+      "Description": "每顆隨機獲得1項：寵物20%、強化石40%、經驗藥水40%。"
+    },
+    {
+      "Name": "渾沌寶箱",
+      "BoxID": "chaosBox",
+      "__row": 5,
+      "Enabled": true,
+      "Description": "每次隨機獲得裝備、寶石、混沌寵物蛋、金幣或寵物藥水其中一項。"
+    },
+    {
+      "Name": "混沌寵物蛋",
+      "BoxID": "chaosPetEgg",
+      "__row": 6,
+      "Enabled": true,
+      "Description": "每顆必得1隻混沌寵物，8種等機率。"
+    },
+    {
+      "Name": "小雞寵物蛋",
+      "BoxID": "chickEgg368",
+      "__row": 7,
+      "Enabled": true,
+      "Description": "開啟後，獲得「小雞」。"
+    },
+    {
+      "Name": "靈鹿寵物蛋",
+      "BoxID": "spiritDeerEgg368",
+      "__row": 8,
+      "Enabled": true,
+      "Description": "開啟後，獲得「靈鹿」。"
+    },
+    {
+      "Name": "布偶貓寵物蛋",
+      "BoxID": "ragdollEgg368",
+      "__row": 9,
+      "Enabled": true,
+      "Description": "開啟後，獲得「布偶貓」。"
+    }
+  ]
+}
