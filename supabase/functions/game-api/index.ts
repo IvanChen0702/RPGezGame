@@ -4825,10 +4825,16 @@ async function arenaReports_(body) {
     season = arenaSeasonInfo_(),
     limit = Math.max(1, Math.min(100, Math.trunc(Number(body.limit) || 30)));
   const rows = await arenaSbRequest_('get', 'ArenaBattleReports', 'season_id=' + arenaEq_(season.seasonId) + '&owner_account_id=' + arenaEq_(auth.accountId) + '&select=*&order=created_at.desc&limit=' + limit);
+  // The report owner is the defender; never resolve portraits by non-unique nicknames.
+  const reportRows=Array.isArray(rows)?rows:[],battleIds=[...new Set(reportRows.map(r=>r.battle_id).filter(Boolean).map(String))];
+  const battles=battleIds.length?await arenaSbRequest_('get','ArenaBattles','season_id='+arenaEq_(season.seasonId)+'&defender_account_id='+arenaEq_(auth.accountId)+'&battle_id=in.'+encodeURIComponent('('+battleIds.map(id=>JSON.stringify(id)).join(',')+')')+'&select=battle_id,attacker_account_id'):[];
+  const attackers=new Map((Array.isArray(battles)?battles:[]).map(b=>[String(b.battle_id),String(b.attacker_account_id||'')]));
+  const avatars=await arenaAvatarRows325_([...attackers.values()]);
   return {
     ok: true,
     season: season,
-    rows: (Array.isArray(rows) ? rows : []).map(r => ({
+    rows: reportRows.map(r => ({
+      opponentAvatarId: avatars.get(attackers.get(String(r.battle_id)))||1,
       reportId: String(r.report_id),
       battleId: String(r.battle_id),
       type: String(r.report_type),
