@@ -3,29 +3,43 @@ const fs=require('fs'),assert=require('assert/strict');
 const {chromium}=require('/opt/codex/runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
 const base=require('./exchange525-planning.json'),extra=require('./mode544-planning.json');
 const data={...base,...extra,Equipment:[...base.Equipment.filter(x=>!extra.Equipment.some(y=>y.ItemID===x.ItemID)),...extra.Equipment],Gems:[...base.Gems.filter(x=>!extra.Gems.some(y=>y.GemID===x.GemID)),...extra.Gems]};
-const out='/workspace/outputs/entry547';fs.mkdirSync(out,{recursive:true});
+const out='/workspace/outputs/entry548';fs.mkdirSync(out,{recursive:true});
 (async()=>{const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});try{
 for(const [view,width,height]of [['mobile',390,664],['mobile',320,568],['mobile',844,390],['desktop',1280,900]]){
  const page=await browser.newPage({viewport:{width,height},hasTouch:view==='mobile',reducedMotion:'reduce'}),errors=[];
  page.on('pageerror',e=>errors.push(e.message));await page.route('**/*',r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.continue():r.abort());
  await page.goto('http://127.0.0.1:8443',{waitUntil:'networkidle'});await page.addScriptTag({content:fs.readFileSync('tools/tests/game-preview529.js','utf8')});
  await page.evaluate(({data,view})=>{installGamePreview529({data},view);applyBootstrapTables_(data);state.maxCleared=65;state.base={hp:5371,patk:100,matk:100,def:30,crit:0,critDamage:100};withPlanningEntry142_=async fn=>fn();cloudMeta.ready=true;render=previewOriginalRender529;worldBossCache={boss:{bossId:'frostDragon',name:'冰霜巨龍',currentHp:850000,status:'ALIVE'},attemptsLeft:3,attemptsMax:3,ranking:{top10:[],mine:null},pendingChests:[]};relicAccount144_=cloudMeta.accountId;relicAvailable144_=true;entryPhase228_('relic','ready');entryPhase228_('worldboss','ready');entryPhase228_('extreme','ready');},{data,view});
+ let reference;
+ if(view==='mobile'){
+  await page.evaluate(()=>{state.page='worldboss';worldTab26_='battle';render();});
+  reference=await page.evaluate(()=>{
+   const h=document.querySelector('.mode-entry-head547'),t=document.querySelector('.mode-tabs26 button');
+   const css=getComputedStyle(t),rect=h.getBoundingClientRect();
+   return {head:[rect.width,rect.height],tab:[t.getBoundingClientRect().height,css.backgroundImage,css.backgroundColor,css.borderColor,css.boxShadow,css.fontSize,css.borderRadius]};
+  });
+ }
  for(const active of [false,true]){
   await page.evaluate(active=>{state.page='relic';hubUI413_={mode:'relic',facility:'challenge',quick:false};relicEntryTab544_='challenge';relicRun144_=active?{id:'fixture547',floor:4,hp:2680,phase:'ready',curses:['crit'],skills:[],passive:[],cooldowns:{},loot:[{type:'GOLD',quantity:100},{type:'ENHANCEMENT',id:'legendaryHammer',quantity:5}],closed:false}:null;render();},active);
   await page.locator('.r544ecta').waitFor();await page.waitForTimeout(100);
   assert.equal(await page.getByText('準備出發',{exact:true}).count(),0);
   if(view==='mobile'){
-   const fit=await page.evaluate(()=>{const root=document.querySelector('.relic-entry544'),r=root.getBoundingClientRect(),nav=document.querySelector('#mainNav').getBoundingClientRect();return {bottom:r.bottom,limit:nav.top,overflow:root.scrollWidth-root.clientWidth,head:document.querySelector('.r547-banner').getBoundingClientRect().height};});
+   const fit=await page.evaluate(()=>{
+    const root=document.querySelector('.relic-entry544'),r=root.getBoundingClientRect(),nav=document.querySelector('#mainNav').getBoundingClientRect(),head=root.querySelector('.mode-entry-head547'),h=head.getBoundingClientRect(),t=root.querySelector('.mode-tabs26 button'),css=getComputedStyle(t),cta=root.querySelector('.r544ecta').getBoundingClientRect();
+    return {bottom:Math.max(cta.bottom,root.querySelector('.r544eextra').getBoundingClientRect().bottom),limit:Math.min(nav.top,root.querySelector('.mode-scroll26').getBoundingClientRect().bottom),overflow:root.scrollWidth-root.clientWidth,head:[h.width,h.height],tab:[t.getBoundingClientRect().height,css.backgroundImage,css.backgroundColor,css.borderColor,css.boxShadow,css.fontSize,css.borderRadius],tabsAbove:t.getBoundingClientRect().bottom<=h.top};
+   });
    assert(fit.bottom<=fit.limit+1,`${width}×${height}: preparation blocked by nav ${JSON.stringify(fit)}`);assert(fit.overflow<=1);
-   if(width<height)assert.equal(fit.head,88);
-   assert.equal(await page.locator('.r547-banner .r544-entrytabs button').count(),2);
+   assert(fit.tabsAbove,'tabs must be above banner');
+   assert.deepEqual(fit.head,reference.head,'banner dimensions match World BOSS');
+   assert.deepEqual(fit.tab,reference.tab,'tab dimensions and effects match World BOSS');
+   assert.equal(await page.locator('.relic-entry544>.mode-tabs26 button').count(),2);
    await page.screenshot({path:`${out}/relic-${width}-${height}-${active?'active':'new'}.png`});
   }
  }
  await page.evaluate(()=>selectRelicEntry544_('loot'));await page.locator('.relic-loot544').waitFor();
  if(view==='mobile'){
   await page.locator('.r544-bottomnote').scrollIntoViewIfNeeded();assert(await page.locator('.r544-other').isVisible());
-  await page.locator('.r547-banner').scrollIntoViewIfNeeded();await page.screenshot({path:`${out}/relic-chests-${width}-${height}.png`});
+  await page.locator('.relic-entry544>.mode-tabs26').scrollIntoViewIfNeeded();await page.screenshot({path:`${out}/relic-chests-${width}-${height}.png`});
  }
  // Every mode's return is right aligned and returns through the same portal route.
  const scenarios=[['worldboss','battle'],['worldboss','chest'],['worldboss','catalogue'],['extreme','battle'],['extreme','ranking'],['extreme','rewards'],['relic','challenge'],['relic','loot'],['main',''],['challenge','']];
