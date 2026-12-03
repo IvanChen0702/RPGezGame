@@ -13074,7 +13074,7 @@ let accountSubmitPending_=false;
 async function submitAccountForm(){
   if(accountSubmitPending_){setAccountMessage('登入／註冊處理中，請稍候…');return;}
   if(serverMutationBusy_()||characterLogoutBusy_){setAccountMessage('操作處理中，完成後再登入。');return;}
-  characterSessionGeneration_++;supabaseRefreshPromise_=null;
+  characterSessionGeneration_++;supabaseRefreshPromise_=null;arenaEntrance540_=null;document.getElementById('arenaReports540')?.close();
   clearTimeout(characterAutoTimer_);characterStartupReady_=false;
   const username=document.getElementById('accountUsername')?.value.trim()||'';
   const password=document.getElementById('accountPassword')?.value||'';
@@ -13201,7 +13201,7 @@ async function logoutCloud(){
     }
   }catch(err){lastCloudSaveError_=err;}
   if(!saved){characterLogoutBusy_=false;toast(lastCloudSaveError_?.message||'尚未成功存檔，已取消登出並保留進度。');return;}
-  characterSessionGeneration_++;supabaseRefreshPromise_=null;
+  characterSessionGeneration_++;supabaseRefreshPromise_=null;arenaEntrance540_=null;document.getElementById('arenaReports540')?.close();
   characterStartupReady_=false;characterSyncBase_=null;
   closeGiftbox101_();relicClose144_();relicRun144_=null;relicAccount144_=null;
   const remoteSignOut=signOutSupabaseGame_();
@@ -17552,7 +17552,77 @@ function battleModeArt349_(id){
  const keys={story:'family_bat',challenge:'main_boss100',worldboss:'world_darkTree',extreme:'extreme_slime',relic:'family_ghost',arena:'family_knight'},key=keys[id]||'family_ghost',src=PIXEL_ART202_[key],m=artBounds351_[src],nativeSize=m?Math.min(m[0],m[1]):128,lowResolution=nativeSize<=256,limit=viewMode_==='mobile'&&lowResolution?Math.max(24,Math.floor(Math.min(128,(m?m[4]-m[2]:90)*.8))):m?Math.min(520,nativeSize):128,ratio=m?(m[4]-m[2])/(m[5]-m[3]):1;
  return `<span class="mode-fit351" data-native356="${nativeSize}" data-lowres356="${lowResolution}" style="--figure-max351:${limit}px;--figure-ratio352:${ratio}">${modeFigure352_(key)}</span>`;
 }
-function battleCardsHtml349_(){return `<div class="mode-grid349">${battleModeCards349_().map(c=>`<button type="button" class="mode-card349 mode-${c.id}349" data-mode352="${c.id}" ${modeEntryAttrs508_(c.id)} data-stance352="${['story','challenge','relic'].includes(c.id)?'float':'ground'}" style="--entry-art:url('${sceneUrl351_(entranceTheme351_(c.id))}')" onclick="activateMode352_(this,'${c.id}')" aria-label="進入${escapeHtml(c.title)}"><span class="mode-scene352" aria-hidden="true"><span class="mode-art349"></span><span class="mode-creature349">${battleModeArt349_(c.id)}</span><span class="mode-tag349">${battleIcon349_(c.icon)}<span>${escapeHtml(c.note)}</span></span></span><span class="mode-copy349"><span class="mode-title352">${modeTitle473_(c)}</span><span class="mode-status352">${escapeHtml(modeUnlocked258_(c.id)?c.status:modeUnlockMessage258_(c.id))}</span></span></button>`).join('')}</div>`;}
+// Mobile arena entrance: account-scoped prefetch; no battle or match creation here.
+let arenaEntrance540_=null;
+function arenaEntranceData540_(){
+ const session=characterSessionContext_();
+ if(!arenaEntrance540_||arenaEntrance540_.session.accountId!==session.accountId||arenaEntrance540_.session.generation!==session.generation)arenaEntrance540_={session,status:null,ranking:null,report:null,reportLoaded:false,busy:false,attemptAt:0,loadedAt:0,error:false};
+ return arenaEntrance540_;
+}
+function arenaEntranceCurrent540_(data){const s=characterSessionContext_();return arenaEntrance540_===data&&data.session.accountId===s.accountId&&data.session.generation===s.generation&&isCloudLoggedIn();}
+function arenaEntranceDay540_(){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());}
+function arenaEntranceFresh540_(data){return arenaEntranceCurrent540_(data)&&data.loadedAt>0&&Date.now()-data.loadedAt<30000&&data.day===arenaEntranceDay540_();}
+function paintArenaEntrance540_(){
+ const el=document.querySelector('#page .arena-entry540');if(!el||viewMode_!=='mobile'||mobilePrepareModeTab_!=='arena'||battleView349_.story)return;
+ const focus=el.contains(document.activeElement)?document.activeElement.dataset.focus540:null,scroll=el.parentElement.scrollTop,parent=el.parentElement;
+ el.outerHTML=renderArenaEntrance540_();parent.scrollTop=scroll;
+ if(focus)parent.querySelector(`[data-focus540="${focus}"]`)?.focus({preventScroll:true});
+}
+async function loadArenaEntrance540_(force=false){
+ const data=arenaEntranceData540_();
+ if(!isCloudLoggedIn()||!modeUnlocked258_('arena'))return false;
+ if(data.busy)return data.flight;
+ if(!force&&data.day===arenaEntranceDay540_()&&Date.now()-data.attemptAt<30000)return !data.error;
+ data.busy=true;data.attemptAt=Date.now();data.day=arenaEntranceDay540_();data.error=false;data.status=null;data.ranking=null;data.report=null;data.reportLoaded=false;data.loadedAt=0;paintArenaEntrance540_();
+ data.flight=(async()=>{
+  try{
+   const status=await apiPost('arena/status',{sessionToken:cloudMeta.sessionToken},{silentLoading:true,maxRetry:0});
+   if(!arenaEntranceCurrent540_(data))return false;
+   if(!status?.ok)throw Error('ARENA_STATUS_FAILED');data.status=status;
+   const results=await Promise.allSettled([
+    apiPost('arena/ranking',{sessionToken:cloudMeta.sessionToken,limit:100},{silentLoading:true,maxRetry:0}),
+    apiPost('arena/reports',{sessionToken:cloudMeta.sessionToken,limit:1},{silentLoading:true,maxRetry:0})
+   ]);
+   if(!arenaEntranceCurrent540_(data))return false;
+   const [ranking,reports]=results.map(r=>r.status==='fulfilled'&&r.value?.ok&&r.value?.season?.seasonId===status.season?.seasonId?r.value:null);
+   if(ranking&&Array.isArray(ranking.rows))data.ranking=ranking;else data.error=true;
+   if(reports&&Array.isArray(reports.rows)){data.report=reports.rows[0]||null;data.reportLoaded=true;}else data.error=true;
+   if(!data.error)data.loadedAt=Date.now();return !data.error;
+  }catch(e){if(arenaEntranceCurrent540_(data))data.error=true;return false;}
+  finally{data.busy=false;data.flight=null;if(arenaEntranceCurrent540_(data))paintArenaEntrance540_();}
+ })();return data.flight;
+}
+function arenaReportTime540_(value,full=false){
+ const date=new Date(value);if(!Number.isFinite(date.getTime()))return '時間未提供';
+ const opts={timeZone:'Asia/Taipei',hour:'2-digit',minute:'2-digit',hourCycle:'h23'};
+ const sameDay=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).format(date)===arenaEntranceDay540_();
+ return new Intl.DateTimeFormat('zh-TW',{...opts,...(full?{year:'numeric',month:'2-digit',day:'2-digit'}:sameDay?{}:{month:'2-digit',day:'2-digit'})}).format(date)+(full?'（台灣時間）':'');
+}
+function arenaReportHtml540_(row,compact=false){
+ const type=row.result==='WIN'?'win':row.result==='LOSS'?'loss':'draw',label={win:'防守成功',loss:'防守失敗',draw:'平手'}[type],delta=Number(row.pointsDelta)||0;
+ return `<span class="arena-entry-portrait540">${avatarArt314_(arenaAvatarId324_({avatarId:row.opponentAvatarId}))}</span><span class="arena-entry-reportcopy540"><b>${escapeHtml(row.opponentNickname||'冒險者')}</b><span class="arena-entry-result540 ${type}">${label}<strong>${delta>0?'+':''}${delta}</strong><span class="sr-only">積分</span></span>${compact?'':`<time>${escapeHtml(arenaReportTime540_(row.createdAt,true))}</time>`}</span>${compact?`<time class="arena-entry-time540" title="${escapeAttr(arenaReportTime540_(row.createdAt,true))}">${escapeHtml(arenaReportTime540_(row.createdAt))}</time><span class="arena-entry-arrow540" aria-hidden="true">›</span>`:''}`;
+}
+function renderArenaEntrance540_(){
+ const data=arenaEntranceData540_(),unlocked=modeUnlocked258_('arena'),logged=isCloudLoggedIn(),points=data.status?.player?.points,rank=data.ranking?.myRank?.rank,pending=!!data.status?.pendingReward;
+ const message=!unlocked?modeUnlockMessage258_('arena'):!logged?'登入後查看競技場資訊':data.busy?'讀取競技場資料中…':data.error?'部分資料讀取失敗，請按 ↻ 重試':'';
+ const report=data.report?`<button type="button" class="arena-entry-report540 ${data.report.result==='WIN'?'win':data.report.result==='DRAW'?'draw':'loss'}" data-focus540="reports" onclick="openArenaReports540_()" aria-label="查看被攻擊紀錄">${arenaReportHtml540_(data.report,true)}</button>`:`<div class="arena-entry-report540 empty" role="status">${!unlocked?'競技場尚未解鎖':!logged?'登入後查看最新戰報':data.busy?'讀取最新戰報…':data.reportLoaded?'目前沒有被攻擊紀錄':'戰報讀取失敗，請按 ↻ 重試'}</div>`;
+ return `<section class="arena-entry540" style="--arena-scene540:url('${sceneUrl351_('arena')}')" aria-label="競技場入口"><div class="arena-entry-scene540" aria-hidden="true"></div><header class="arena-entry-hero540"><h2>競技場</h2><button type="button" class="arena-entry-refresh540" data-focus540="refresh" aria-label="更新競技場資料" aria-busy="${data.busy}" onclick="loadArenaEntrance540_(true)" ${data.busy||!unlocked||!logged?'disabled':''}>↻</button><img class="arena-entry-machine540" src="${hubEntryAsset422_('arena')}" alt="" decoding="async"><div class="arena-entry-score540"><b>${points==null?'—':Number(points).toLocaleString()}</b><span>積分</span></div><div class="arena-entry-rank540"><i aria-hidden="true">♛</i><b>${data.ranking?(Number(rank)>0?'第 '+Number(rank).toLocaleString()+' 名':'尚未排名'):'—'}</b></div></header><div class="arena-entry-body540"><section><div class="arena-entry-reporthead540"><h3>最新戰報</h3></div>${report}</section><footer class="arena-entry-footer540"><p class="arena-entry-status540" role="status">${escapeHtml(message)}</p><button type="button" class="arena-entry-cta540" data-focus540="enter" onclick="activateMode352_(this,'arena')" ${modeEntryAttrs508_('arena')}>進入競技場 <span aria-hidden="true">→</span>${pending?'<i class="arena-entry-dot540" role="img" aria-label="有待領獎勵"></i>':''}</button></footer></div></section>`;
+}
+async function openArenaReports540_(){
+ if(!isCloudLoggedIn()||!modeUnlocked258_('arena'))return;
+ const data=arenaEntranceData540_();document.getElementById('arenaReports540')?.close();
+ const dialog=document.createElement('dialog');dialog.id='arenaReports540';dialog.className='arena-reports540';dialog.setAttribute('aria-labelledby','arenaReportsTitle540');
+ dialog.innerHTML='<header><h2 id="arenaReportsTitle540">被攻擊紀錄</h2><button type="button" aria-label="關閉">×</button></header><div class="arena-reports-list540" aria-live="polite">讀取中…</div>';
+ document.body.append(dialog);dialog.querySelector('button').onclick=()=>dialog.close();dialog.addEventListener('close',()=>dialog.remove(),{once:true});dialog.showModal();
+ try{
+  const result=await apiPost('arena/reports',{sessionToken:cloudMeta.sessionToken,limit:100},{silentLoading:true,maxRetry:0});
+  if(!dialog.isConnected)return;if(!arenaEntranceCurrent540_(data)){dialog.close();return;}
+  if(!result?.ok||!Array.isArray(result.rows))throw Error('ARENA_REPORTS_FAILED');
+  dialog.querySelector('.arena-reports-list540').innerHTML=result.rows.length?result.rows.map(r=>`<article class="arena-entry-report540 ${r.result==='WIN'?'win':r.result==='DRAW'?'draw':'loss'}">${arenaReportHtml540_(r)}</article>`).join(''):'目前沒有被攻擊紀錄';
+ }catch(e){if(!arenaEntranceCurrent540_(data)){dialog.close();return;}if(dialog.isConnected)dialog.querySelector('.arena-reports-list540').innerHTML='讀取失敗，請關閉後重試。';}
+}
+
+function battleCardsHtml349_(){if(viewMode_==='mobile'&&mobilePrepareModeTab_==='arena'){queueMicrotask(()=>{if(document.querySelector('#page .arena-entry540'))void loadArenaEntrance540_();});return renderArenaEntrance540_();}return `<div class="mode-grid349">${battleModeCards349_().map(c=>`<button type="button" class="mode-card349 mode-${c.id}349" data-mode352="${c.id}" ${modeEntryAttrs508_(c.id)} data-stance352="${['story','challenge','relic'].includes(c.id)?'float':'ground'}" style="--entry-art:url('${sceneUrl351_(entranceTheme351_(c.id))}')" onclick="activateMode352_(this,'${c.id}')" aria-label="進入${escapeHtml(c.title)}"><span class="mode-scene352" aria-hidden="true"><span class="mode-art349"></span><span class="mode-creature349">${battleModeArt349_(c.id)}</span><span class="mode-tag349">${battleIcon349_(c.icon)}<span>${escapeHtml(c.note)}</span></span></span><span class="mode-copy349"><span class="mode-title352">${modeTitle473_(c)}</span><span class="mode-status352">${escapeHtml(modeUnlocked258_(c.id)?c.status:modeUnlockMessage258_(c.id))}</span></span></button>`).join('')}</div>`;}
 let modeEntryBusy352_=false;
 async function activateMode352_(button,id){
  if(modeEntryBusy352_||button.disabled||!requireModeUnlocked258_(id))return;
@@ -25844,11 +25914,16 @@ function renderArena_(){
 }
 async function openArena_Local284_(){if(!requireModeUnlocked258_('arena'))return;
  if(arenaBusy_)return;
- arenaCache_=arenaCache_||{};arenaCache_.defenseEditorLoadedAt=null;arenaCache_.defenseDirty=false;
+ const entry=viewMode_==='mobile'?arenaEntranceData540_():null,session=characterSessionContext_(),page=state.page;
+ if(entry?.busy)await entry.flight;
+ if(session.accountId!==cloudMeta.accountId||session.generation!==characterSessionGeneration_||state.page!==page)return;
+ const prefetched=entry&&arenaEntranceFresh540_(entry)?entry.status:null;
+ arenaCache_=entry?{}:(arenaCache_||{});arenaCache_.defenseEditorLoadedAt=null;arenaCache_.defenseDirty=false;
+ if(prefetched){arenaCache_.status=prefetched;arenaCache_.ranking=entry.ranking.rows;arenaCache_.myRank=entry.ranking.myRank;arenaCache_.rankingLoaded=true;}
  state.page='arena';arenaTab_='challenge';render();
- await refreshArena_();
-
+ await refreshArena_(null,prefetched);
 }
+
 function arenaLoadCloudDefenseIntoEditor_(){
  if(arenaCache_?.defenseEditorLoadedAt)return true;
  const cloud=arenaCache_?.status?.defense?.snapshot;
@@ -25888,29 +25963,33 @@ function arenaRefreshCooldownUi_(){
  b.setAttribute('aria-label',arenaBusy_?'競技場重新整理中':'重新整理競技場');
  b.innerHTML='<span aria-hidden="true">↻</span><span class="arena-refresh-label322">重新整理</span>';
 }
-async function refreshArena_(btn=null){
+async function refreshArena_(btn=null,prefetchedStatus=null){
  if(arenaBusy_){arenaRefreshCooldownUi_();return}
+ const cache=arenaCache_||(arenaCache_={}),session=characterSessionContext_();
  arenaBusy_=true;entryPhase228_('arena','loading');arenaRefreshCooldownUi_();
  if(btn){btn.disabled=true;btn.classList.add('arena-refresh-loading323');btn.setAttribute('aria-busy','true');}
  try{
-  const status=await apiPost('arena/status',{sessionToken:cloudMeta.sessionToken},{silentLoading:true,maxRetry:0});
+  const status=prefetchedStatus||await apiPost('arena/status',{sessionToken:cloudMeta.sessionToken},{silentLoading:true,maxRetry:0});
+  if(!arenaReadCurrent450_(cache,session))return;
   if(!status?.ok)throw new Error(status?.error||'ARENA_STATUS_FAILED');
   arenaCache_=arenaCache_||{};arenaCache_.status=status;
   arenaLoadCloudDefenseIntoEditor_();
   if(!status.needsDefense){
    const m=await apiPost('arena/matches',{sessionToken:cloudMeta.sessionToken},{silentLoading:true,maxRetry:0});
+   if(!arenaReadCurrent450_(cache,session))return;
    if(!m?.ok)throw new Error(m?.error||'ARENA_MATCHES_FAILED');
    arenaCache_.matches=m.matches||[];
   }else arenaCache_.matches=[];
   try{
    const rv=await apiPost('arena/revenge/list',{sessionToken:cloudMeta.sessionToken},{silentLoading:true,maxRetry:1});
+   if(!arenaReadCurrent450_(cache,session))return;
    if(!rv?.ok)throw new Error(rv?.error||'ARENA_REVENGE_FAILED');
    arenaCache_.revenge=rv.rows||[];arenaCache_.revengeLoaded=true;arenaCache_.revengeLoadError='';
-  }catch(re){arenaCache_.revengeLoadError=String(re?.message||re);console.warn('Arena revenge refresh failed',re)}
- entryPhase228_('arena','ready');}catch(e){entryPhase228_('arena','error');toast('競技場讀取失敗：'+e.message)}
+  }catch(re){if(!arenaReadCurrent450_(cache,session))return;arenaCache_.revengeLoadError=String(re?.message||re);console.warn('Arena revenge refresh failed',re)}
+ entryPhase228_('arena','ready');if(arenaEntrance540_)arenaEntrance540_.attemptAt=0;}catch(e){if(arenaReadCurrent450_(cache,session)){entryPhase228_('arena','error');toast('競技場讀取失敗：'+e.message)}}
  finally{
   arenaBusy_=false;
-  if(state.page==='arena')render();
+  if(arenaReadCurrent450_(cache,session)&&state.page==='arena')render();
   arenaRefreshCooldownUi_();
  }
 }
@@ -31808,5 +31887,56 @@ html body .extreme-claim538{font-size:11px!important}
 }
 }</style>
 
+<style id="arena-entrance540">@layer desktopViewport421 {
+html body .arena-entry540,html body .arena-entry540 *{box-sizing:border-box!important}
+html body .arena-entry540{--arena-hero540:clamp(230px,calc(100svh - 472px),372px);position:relative!important;isolation:isolate!important;display:flex!important;flex-direction:column!important;min-height:100%!important;overflow:hidden!important;border:1px solid #8d754b!important;border-radius:12px!important;background:#101722!important;color:#e8dfce!important;text-align:left!important}
+html body .arena-entry540 :is(h2,h3,p){margin:0!important}
+html body .arena-entry-scene540{position:absolute!important;inset:0 0 auto!important;height:calc(var(--arena-hero540) + 71px)!important;z-index:-1!important;background-image:linear-gradient(180deg,#08101dbd 0%,#0c142340 38%,#101722a8 68%,#101722 100%),linear-gradient(90deg,#08111baa,#09121c40 60%,#0b142260),var(--arena-scene540)!important;background-size:cover!important;background-position:center!important;pointer-events:none!important}
+html body .arena-entry-hero540{position:relative!important;height:var(--arena-hero540)!important;flex:0 0 var(--arena-hero540)!important;padding:24px 22px 0!important}
+html body .arena-entry-hero540 h2{font-size:28px!important;line-height:1.3!important;letter-spacing:3px!important;color:#ffe7b6!important;text-shadow:0 2px 4px #000,0 0 15px #000b!important}
+html body .arena-entry-machine540{position:absolute!important;top:23%!important;left:50%!important;transform:translateX(-50%)!important;width:min(76%,266px)!important;height:55%!important;object-fit:contain!important;filter:drop-shadow(0 10px 12px #050713)!important;pointer-events:none!important}
+html body .arena-entry-refresh540{position:absolute!important;top:22px!important;right:18px!important;width:34px!important;height:34px!important;min-height:0!important;padding:0!important;border:0!important;background:#0a14247a!important;border-radius:50%!important;color:#c0bcae!important;box-shadow:none!important;font-size:22px!important}
+html body .arena-entry-refresh540:disabled{opacity:.5!important;cursor:default!important}
+html body .arena-entry-score540{position:absolute!important;bottom:27px!important;left:23px!important;display:flex!important;align-items:baseline!important;gap:9px!important;max-width:55%!important}
+html body .arena-entry-score540 b{font-size:clamp(28px,10vw,44px)!important;line-height:1!important;letter-spacing:-2px!important;font-weight:750!important;color:#ffe7b4!important;text-shadow:0 2px 4px #000,0 0 18px #000b!important}
+html body .arena-entry-score540 span{font-size:12px!important;color:#b8c7d7!important;white-space:nowrap!important}
+html body .arena-entry-rank540{position:absolute!important;bottom:30px!important;right:24px!important;display:flex!important;align-items:center!important;gap:7px!important;color:#efcc80!important;text-shadow:0 1px 4px #000!important}
+html body .arena-entry-rank540 b{font-size:20px!important;color:#ecd6a5!important;font-weight:700!important;line-height:1.2!important}
+html body .arena-entry-rank540 i{font-size:24px!important;font-style:normal!important}
+html body .arena-entry-body540{padding:0 19px 24px!important;display:flex!important;flex-direction:column!important;gap:18px!important;flex:1!important}
+html body .arena-entry-reporthead540{display:flex!important;align-items:center!important;justify-content:space-between!important;margin-bottom:10px!important}
+html body .arena-entry-reporthead540 h3{font-size:12px!important;color:#b8c5d0!important;font-weight:500!important;letter-spacing:2px!important}
+html body .arena-entry-report540{position:relative!important;display:flex!important;align-items:center!important;gap:12px!important;background:linear-gradient(100deg,#4b303a99,#25304280)!important;border:0!important;border-left:2px solid #d38979!important;padding:15px 13px!important;border-radius:0 7px 7px 0!important;min-height:88px!important;width:100%!important;text-align:left!important;white-space:normal!important;box-shadow:none!important;min-width:0!important}
+html body .arena-entry-report540.win{border-left-color:#91bca1!important;background:linear-gradient(100deg,#29473999,#25304280)!important}
+html body .arena-entry-report540.draw,html body .arena-entry-report540.empty{border-left-color:#8496ab!important;background:#25304280!important}
+html body .arena-entry-report540.empty{color:#b2c0cf!important;justify-content:center!important;font-size:12px!important}
+html body .arena-entry-portrait540{display:grid!important;place-items:center!important;flex:none!important;width:48px!important;height:48px!important;border:1px solid #b89b69!important;border-radius:6px!important;overflow:hidden!important;background:#101825!important}
+html body .arena-entry-portrait540 :is(svg,img){width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:cover!important;display:block!important;border:0!important;border-radius:0!important;margin:0!important}
+html body .arena-entry-reportcopy540{display:flex!important;flex-direction:column!important;flex:1!important;min-width:0!important;padding-right:28px!important}
+html body .arena-entry-reportcopy540>b{display:block!important;color:#eee5d7!important;font-size:14px!important;line-height:1.6!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+html body .arena-entry-result540{display:flex!important;align-items:baseline!important;gap:8px!important;margin-top:5px!important;font-size:12px!important;color:#efa79b!important;font-weight:500!important;white-space:nowrap!important}
+html body .arena-entry-result540 strong{font-size:12px!important;font-weight:500!important;color:inherit!important}
+html body .arena-entry-result540.win{color:#a0c6af!important}
+html body .arena-entry-result540.draw{color:#b7c8da!important}
+html body .arena-entry-time540{position:absolute!important;right:13px!important;top:17px!important;font-size:9px!important;color:#9ca9b7!important;font-weight:400!important}
+html body .arena-entry-arrow540{color:#b0aab0!important;align-self:flex-end!important;font-size:19px!important;line-height:1!important}
+html body .arena-entry-footer540{margin-top:auto!important}
+html body .arena-entry-cta540{position:relative!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:12px!important;background:linear-gradient(#efd49b,#c9a56a)!important;color:#302414!important;min-height:49px!important;border:1px solid #f3d99e!important;border-radius:6px!important;width:100%!important;font-size:16px!important;font-weight:750!important;white-space:nowrap!important}
+html body .arena-entry-cta540:disabled{background:#343943!important;border-color:#606a77!important;color:#aab4c2!important;cursor:not-allowed!important}
+html body .arena-entry-dot540{position:absolute!important;right:11px!important;top:10px!important;width:6px!important;height:6px!important;background:#b74d44!important;border-radius:50%!important;box-shadow:0 0 0 2px #ffe5b34d!important}
+html body .arena-entry-status540{min-height:20px!important;font-size:10px!important;line-height:1.4!important;color:#b7c5d3!important;padding:0 0 10px!important}
+html body .arena-entry540 button:focus-visible{outline:2px solid #ffe3a0!important;outline-offset:-3px!important}
+html body .arena-entry540 .sr-only,html body .arena-reports540 .sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+html body dialog.arena-reports540{width:min(560px,calc(100vw - 24px))!important;max-height:80svh!important;padding:16px!important;border:1px solid #8d754b!important;border-radius:10px!important;background:#101722!important;color:#e8dfce!important;overflow:auto!important}
+html body dialog.arena-reports540::backdrop{background:#000b!important}
+html body .arena-reports540>header{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;margin-bottom:16px!important}
+html body .arena-reports540 h2{font-size:18px!important;margin:0!important}
+html body .arena-reports540>header>button{min-width:36px!important;min-height:36px!important;font-size:20px!important}
+html body .arena-reports-list540{display:flex!important;flex-direction:column!important;gap:10px!important;font-size:12px!important}
+html body .arena-reports540 .arena-entry-reportcopy540{padding-right:0!important}
+html body .arena-reports540 time{margin-top:6px!important;font-size:10px!important;color:#aab8c8!important}
+@media(max-width:350px){html body .arena-entry-score540{left:16px!important;gap:5px!important}html body .arena-entry-rank540{right:16px!important;gap:4px!important}html body .arena-entry-rank540 b{font-size:17px!important}html body .arena-entry-body540{padding-left:12px!important;padding-right:12px!important}html body .arena-entry-report540{gap:8px!important;padding-left:9px!important;padding-right:9px!important}html body .arena-entry-portrait540{width:40px!important;height:40px!important}}
+}
+</style>
 </body>
 </html>

@@ -30,6 +30,7 @@ function fixture(mode){
   Accounts:mode==='fallback'?[]:[{account_id:'target',nickname:'Target',disabled:false}],
   ArenaPlayers:[target,own],game_player_profiles325:[{account_id:'self',avatar_id:3},{account_id:'target',avatar_id:7}],
   ArenaRevenge:[{revenge_id:'rv1',owner_account_id:'self',target_account_id:'target',season_id:own.season_id,status:'AVAILABLE',created_at:'2026-11-14T01:00:00Z',expires_at:'2026-11-15T01:00:00Z'},{revenge_id:'private-revenge',owner_account_id:'other',status:'AVAILABLE'}],
+  ArenaBattles:[{battle_id:'battle1',season_id:own.season_id,attacker_account_id:'target',defender_account_id:'self'},{battle_id:'private-battle',season_id:own.season_id,attacker_account_id:'other',defender_account_id:'other'}],
   ArenaBattleReports:[{report_id:'report1',owner_account_id:'self',season_id:own.season_id,battle_id:'battle1',report_type:'DEFENSE',result:'LOSS',points_delta:-2,is_read:false},{report_id:'private-report',owner_account_id:'other'}],
   WorldBossState:[{boss_instance_id:'boss1',status:'DEAD',current_hp:0}],
   WorldBossAttempts:[{boss_instance_id:'boss1',account_id:'self',nickname:'Self',status:'DONE',damage:10},{boss_instance_id:'boss1',account_id:'self',nickname:'Self',status:'DONE',damage:20},{boss_instance_id:'boss1',account_id:'target',nickname:'Target',status:'DONE',damage:100},{boss_instance_id:'boss2',account_id:'self',status:'DONE',damage:9999}],
@@ -67,6 +68,7 @@ for(const action of actions)for(const mode of ['normal','empty','fallback','outs
   assert.equal(now.result.ok,true,action);
   assert.ok(!JSON.stringify(now.result).includes('private-'),action+' leaked another owner');
   if(action==='worldboss/ranking'){assert.equal(now.result.ranking.mine.damage,30);assert.equal(now.result.ranking.totalPlayers,2);}
+  if(action==='arena/reports'){assert.equal(now.result.rows[0].opponentAvatarId,7);assert(!JSON.stringify(now.result).includes('attacker_account_id'));}
   if(action==='arena/revenge/list')assert.equal(now.result.rows[0].targetNickname,'Target');
   if(action==='auction/my-sales'){assert.equal(now.result.pendingGold,120);assert.equal(now.result.pendingCount,2);}
  }
