@@ -15,6 +15,11 @@ const out='/workspace/outputs/worldboss545';fs.mkdirSync(out,{recursive:true});
   const expected=await p.evaluate(()=>worldBossCatalogueRows545_().length);assert.equal(await p.locator('[data-world-boss545]').count(),expected);assert(expected>10);assert.equal(await p.locator('[data-world-gem545]').count(),expected);
   await p.evaluate(()=>Promise.all([...document.querySelectorAll('.wb-catalog-content545 img')].map(i=>{i.loading='eager';return i.decode().catch(()=>{});})));assert.deepEqual(await p.locator('.wb-catalog-content545').evaluate(d=>[d.scrollWidth>d.clientWidth+1,[...d.querySelectorAll('img')].some(i=>!i.naturalWidth)]),[false,false]);
   assert.equal(await p.locator('.wb-catalog-content545 h3').evaluateAll(es=>new Set(es.map(e=>getComputedStyle(e).fontSize)).size),1);
+  assert(await p.locator('[data-world-boss545]').first().evaluate(e=>e.getBoundingClientRect().height<=110),'compact BOSS row');
+  if(view==='desktop'){
+   assert.equal(await p.locator('.wb-catalog-grid545').evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length),3);
+   assert.equal(await p.locator('.wb-footer449').isVisible(),false,'catalogue hides unrelated challenge footer');
+  }
   await p.screenshot({path:`${out}/boss-tab-${view}-${width}.png`});
   await p.locator('[data-world-gem545]').first().click();await p.locator('#worldBossGem545').waitFor();assert.match(await p.locator('#worldBossGem545').innerText(),/寶石/);await p.keyboard.press('Escape');await p.locator('#worldBossGem545').waitFor({state:'detached'});assert(await p.locator('.wb-catalog-content545').isVisible());
   await p.locator('[data-world-boss545]').last().scrollIntoViewIfNeeded();const last=await p.locator('[data-world-boss545]').last().boundingBox();assert(last.y+last.height<=height);
