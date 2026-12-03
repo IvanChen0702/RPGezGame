@@ -10057,9 +10057,6 @@ html.desktop-ui body #hubScene413 .hub-content413.relic.challenge:has(.r544e){pa
 
 @layer desktopViewport421{
 html body .relic-entry544{display:block!important;width:100%!important;min-width:0!important;margin:0!important;padding:0!important}
-html body .r544-entryhead{display:flex!important;align-items:center!important;justify-content:space-between!important;margin:0!important;padding:10px 14px!important;color:#f0dca7!important;background:#142021!important;border:1px solid #796e50!important;border-bottom:0!important;border-radius:8px 8px 0 0!important}
-html body .r544-entryhead b{font-size:18px!important}
-html body .r544-entrytabs{display:flex!important;align-items:center!important;gap:10px!important;padding:6px 12px!important;background:#142021!important;border:1px solid #796e50!important;border-top:0!important;margin:0 0 8px!important}
 html body .r544-entrytabs button{font-size:12px!important;padding:8px 14px!important;border:1px solid #657260!important;border-radius:4px!important;color:#aebcaf!important;background:#17241f!important;white-space:nowrap!important}
 html body .r544-entrytabs button[aria-pressed=true]{background:#49402b!important;border-color:#d1b36c!important;color:#f3d698!important}
 html body .relic-loot544 .r544-poolitem{width:100%!important;border:0!important;border-radius:4px!important;background:none!important;box-shadow:none!important;margin:0!important;min-height:0!important;transform:none!important;writing-mode:horizontal-tb!important;text-indent:0!important;cursor:pointer!important}
@@ -10079,10 +10076,9 @@ html body .r544e button{box-shadow:none!important;text-shadow:none!important;wri
 html body .r544e .r544-link,html body .r544-link{border:0!important;background:none!important;box-shadow:none!important;padding:2px!important;min-height:0!important;color:#cfb880!important;font-size:11px!important;line-height:1.4!important;white-space:nowrap!important}
 html body .r544e button.r544eloot{width:100%!important;margin:0!important;border:0!important;border-bottom:1px solid #a6b9ac24!important;border-radius:0!important;background:none!important;text-align:left!important}
 html body .r544e .r544echests>button{display:grid!important;grid-template-columns:50px minmax(0,1fr)!important;align-items:center!important;gap:7px!important;min-width:0!important;padding:0!important;border:0!important;background:none!important;text-align:left!important;font-weight:400!important}
-html body .r544e .r544echests>button>span{position:static!important;transform:none!important}
+html body .r544e .r544echests>button>span:not(.ui-ripple){position:static!important;transform:none!important}
 html body .r544e .r544echests>button b,html body .r544e .r544echests>button small{position:static!important;transform:none!important;text-align:left!important;white-space:nowrap!important}
 html body .r544e .r544estatushead{min-height:0!important}
-html body .r544e .r544edepth .r544e-new{font-size:28px!important}
 html body .r544e .r544-load{font-size:12px!important;color:#d5be90!important;margin:0 0 8px!important}
 html body .r544e .r544ecta:disabled{filter:grayscale(.7)!important;opacity:.6!important}
 html body .relic-loot544 .r544-other .r544-itemgrid{grid-template-columns:repeat(auto-fit,minmax(85px,1fr))!important}
@@ -10100,6 +10096,80 @@ html body .relic-loot544 .r544-chestart{flex-shrink:0!important}
 @media(max-width:359px){html.mobile-ui body .relic-loot544 .r544-equipment .r544-itemgrid{grid-template-columns:repeat(3,minmax(0,1fr))!important}html.mobile-ui body .relic-loot544 .r544-gems .r544-itemgrid{grid-template-columns:repeat(4,minmax(0,1fr))!important}html.mobile-ui body .r544e .r544echests{gap:6px!important}html.mobile-ui body .r544e .r544echests>button{grid-template-columns:38px minmax(0,1fr)!important;gap:4px!important}html.mobile-ui body .r544e .r544echests .art{width:38px!important;height:38px!important}html.mobile-ui body .r544e .r544echests :is(img,svg){width:36px!important;height:36px!important}}
 }
 
+</style>
+
+<style id="relic-mobile547">
+@layer desktopViewport421{
+html.mobile-ui body .r547-banner{position:relative!important;isolation:isolate!important;box-sizing:border-box!important;height:88px!important;min-height:88px!important;padding:9px 12px 7px!important;margin:0 0 6px!important;overflow:hidden!important;border:1px solid #88784e!important;border-radius:8px!important;background:linear-gradient(90deg,#071519eb,#07151980),var(--relic-scene) center 55%/cover!important;color:#efdeb8!important}
+html.mobile-ui body .r547-title{position:relative!important;z-index:1!important;display:flex!important;align-items:center!important;gap:10px!important;height:27px!important;margin:0 55px 7px 0!important}
+html.mobile-ui body .r547-title h2{font-size:20px!important;line-height:1.25!important;margin:0!important;color:#f6dfaa!important;text-shadow:0 2px 3px #000!important}
+html.mobile-ui body .r547-title>span{font-size:11px!important;color:#d4c9aa!important;white-space:nowrap!important}
+html.mobile-ui body .r547-lift{position:absolute!important;right:68px!important;top:-6px!important;width:94px!important;height:100px!important;object-fit:contain!important;opacity:.65!important;z-index:-1!important;pointer-events:none!important}
+html.mobile-ui body .r547-back{position:absolute!important;right:10px!important;top:8px!important;min-height:30px!important;padding:3px 9px!important;border:1px solid #89754e!important;border-radius:4px!important;background:#151b1bd9!important;color:#e8d09b!important;font-size:12px!important;white-space:nowrap!important}
+html.mobile-ui body .r547-banner .r544-entrytabs{display:flex!important;gap:7px!important;padding:0!important;margin:0!important;border:0!important;background:none!important}
+html.mobile-ui body .r547-banner .r544-entrytabs button{min-height:31px!important;height:31px!important;padding:4px 13px!important;line-height:1.3!important}
+html.mobile-ui body .relic-entry544>.r544e{border-radius:8px!important}
+html.mobile-ui body .r544ebody{padding:12px!important;gap:10px!important}
+html.mobile-ui body .r544efooter{margin-top:0!important}
+html.mobile-ui body .r544erisk{margin-bottom:6px!important}
+html.mobile-ui body .r544eextra{margin-top:6px!important}
+html.mobile-ui body .r544ecta{min-height:42px!important;padding:8px!important}
+html.mobile-ui body .r544eloot{padding:6px 0!important}
+html.mobile-ui body .relic-loot544 .r544-chestswitch{padding:6px 10px 0!important;gap:6px!important}
+html.mobile-ui body .relic-loot544 .r544-chestswitch>button{height:32px!important;min-height:32px!important}
+html.mobile-ui body .relic-loot544 .r544-twopools{padding:0 10px!important}
+html.mobile-ui body .relic-loot544 .r544-chesthero{height:33px!important;min-height:0!important;background:none!important}
+html.mobile-ui body .relic-loot544 .r544-chesthero>div{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:2px 6px!important}
+html.mobile-ui body .relic-loot544 .r544-chesthero h2,html.mobile-ui body .relic-loot544 .r544-chestart{display:none!important}
+html.mobile-ui body .relic-loot544 .r544-chesthero p,html.mobile-ui body .relic-loot544 .r544-chesthero small{font-size:9px!important}
+html.mobile-ui body .relic-loot544 .r544-poolgroup{padding:4px 0!important}
+html.mobile-ui body .relic-loot544 .r544-poolgroup header{margin-bottom:3px!important}
+html.mobile-ui body .relic-loot544 .r544-itemgrid{gap:3px!important}
+html.mobile-ui body .relic-loot544 .r544-bottomnote{padding:4px 0!important}
+@media(max-height:620px){
+html.mobile-ui body .r544ebody{padding:9px 12px!important;gap:7px!important}
+}
+}
+</style>
+
+<style id="mode-return547">
+@layer desktopViewport421{
+html body .mode-entry-head547{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;flex:none!important;min-height:36px!important;margin:0!important;padding:2px 3px!important}
+html body .mode-entry-head547 h2{margin:0!important;color:#efdab0!important;font-size:16px!important;line-height:1.3!important}
+html body .mode-entry-back547,html.desktop-ui body #app #page #hubScene413 .hub-dialog413>header>.mode-entry-back547{width:auto!important;height:32px!important;min-height:32px!important;flex:none!important;padding:4px 10px!important;font-size:12px!important;line-height:1.3!important;white-space:nowrap!important;border:1px solid #89754e!important;border-radius:4px!important;background:#181c1c!important;color:#ead4a4!important}
+html body .story-top349>.mode-entry-back547{margin-left:auto!important}
+html.mobile-ui body .r547-title{margin-right:79px!important;gap:7px!important}
+html.mobile-ui body .r547-title h2{font-size:19px!important}
+html.mobile-ui body .r547-lift{right:89px!important}
+html.mobile-ui body .r547-back{top:8px!important;right:10px!important}
+@media(orientation:landscape) and (max-height:480px){
+html.mobile-ui body .relic-entry544:has(>.r544e){display:grid!important;gap:8px!important}
+html.mobile-ui body .relic-entry544:has(>.r544e){grid-template-columns:190px minmax(0,1fr)!important}
+html.mobile-ui body .relic-entry544:has(>.r544e) .r547-banner{height:100%!important;min-height:190px!important;margin:0!important}
+html.mobile-ui body .relic-entry544:has(>.r544e) .r547-title{margin:0 0 9px!important;display:block!important;height:auto!important}
+html.mobile-ui body .relic-entry544:has(>.r544e) .r547-back{top:8px!important;bottom:auto!important;left:auto!important;right:8px!important}
+html.mobile-ui body .relic-entry544:has(>.r544e) .r547-title h2{font-size:16px!important}
+html.mobile-ui body .relic-entry544:has(>.r544e) .r547-title{margin-right:78px!important}
+html.mobile-ui body .relic-entry544:has(>.r544e) .r544-entrytabs{flex-direction:column!important;align-items:flex-start!important}
+html.mobile-ui body .relic-entry544:has(>.r544e) .r547-lift{right:0!important;top:65px!important;height:140px!important;width:120px!important}
+html.mobile-ui body .r544ebody{display:grid!important;grid-template-columns:1fr 1fr!important;gap:5px 8px!important;padding:7px 10px!important}
+html.mobile-ui body .r544eloot{padding:2px 0!important;gap:5px!important}
+html.mobile-ui body .r544eloot h3{font-size:11px!important;white-space:nowrap!important}
+html.mobile-ui body .r544eloot small{font-size:9px!important}
+html.mobile-ui body .r544elooticons{gap:3px!important}
+html.mobile-ui body .r544elooticons>span{width:20px!important;height:20px!important}
+html.mobile-ui body .r544elooticons :is(img,svg){width:18px!important;height:18px!important}
+html.mobile-ui body .r544elooticons b{font-size:10px!important}
+html.mobile-ui body .r544ebody>section{grid-column:1/-1!important}
+html.mobile-ui body .r544efooter{grid-column:1/-1!important}
+html.mobile-ui body .r544eextra{margin-top:3px!important}
+html.mobile-ui body .r544erisk{margin-bottom:3px!important}
+html.mobile-ui body .r544ecta{min-height:34px!important;padding:5px!important}
+html.mobile-ui body .r544echests .art{width:30px!important;height:30px!important}
+html.mobile-ui body .r544echests :is(img,svg){width:28px!important;height:28px!important}
+html.mobile-ui body .r544e .r544echests>button{grid-template-columns:30px minmax(0,1fr)!important;gap:4px!important}
+}
+}
 </style>
 <style id="worldboss-catalog545">
 @layer desktopViewport421{
@@ -11406,11 +11476,12 @@ function relicStatus544_(){relicModal144_('本趟探險狀態',relicRun144_&&!re
 function relicPrepare544_(){
  const r=relicRun144_,active=!!r&&!r.closed,max=Math.max(1,totalStats().hp),hp=active?Math.max(0,Math.min(max,Number(r.hp)||0)):max,floor=active?Math.max(1,Math.min(10,Number(r.floor)||1)):0,loot=active?(r.loot||[]).filter(Boolean):[];
  const disabled=!!(relicFlight144_||relicUiBusy149_||(!active&&!relicAvailable144_));
- return `<section class="r544e" style="--relic-scene:url('${hubAsset413_('relic')}')"><header class="r544ehero"><small>深層寶庫</small><h2>遺物探險</h2><img class="r544elift" src="${hubEntryAsset422_('relic')}" alt="遺跡升降臺"><div class="r544edepth">${active?`第 <b>${floor}</b> 層 <span>/ 10</span>`:'<b class="r544e-new">準備出發</b>'}</div></header><div class="r544ebody"><div class="r544estatushead"><h3>本趟探險</h3><span>${active?'進行中':'尚未開始'}</span></div><section><div class="r544ehealthline"><span>♥ HP <b>${Math.floor(hp).toLocaleString()} / ${max.toLocaleString()}</b></span><button type="button" class="r544-link" onclick="relicStatus544_()">${active?'詛咒 ×'+(r.curses||[]).length+' · 狀態 ›':'尚未開始'}</button></div><div class="r544ebar" role="meter" aria-label="剩餘生命" aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${hp}"><i style="width:${hp/max*100}%!important"></i></div><div class="r544eroute" aria-label="${active?'目前第 '+floor+' 層':'尚未開始'}">${Array.from({length:10},(_,i)=>`<span class="${i+1<floor?'done':i+1===floor?'current':i===9?'boss':''}">${i+1<floor?'✓':i+1}</span>`).join('')}</div></section><button type="button" class="r544eloot" onclick="relicCurrentLoot162_()"><div><h3>本趟戰利品</h3><small>${loot.length?'尚未帶出寶庫':'尚未獲得戰利品'}</small></div><div class="r544elooticons">${loot.slice(0,3).map(o=>`<span>${relicIcon149_(o)}</span>`).join('')}<b>${loot.length} 項 ›</b></div></button><div class="r544echests">${['normal','boss'].map(kind=>`<button type="button" onclick="relicChestTab544_='${kind}';selectRelicEntry544_('loot')"><span class="art">${chestArt206_(kind==='boss'?'boss':'curse')}</span><span><b>${kind==='boss'?'王關寶箱':'詛咒寶箱'}</b><small>${kind==='boss'?'第 10 層獎勵':'內容與機率'} ›</small></span></button>`).join('')}</div><div class="r544etarget"><img src="${assetSrc393_('assets/images/icons/gems/gem_goldenDragon.svg')}" alt="黃金巨龍寶石"><div><small>王關寶箱可能獲得</small><b>黃金巨龍寶石</b></div><button type="button" class="r544-link hold-info260" data-relic-type544="GEM" data-relic-item544="goldenDragon" onclick="clickRelic544_(this)" onmouseenter="hoverRelic544_(event,this)" onmouseleave="if(viewMode_!=='mobile')prepareTooltipHide_()">查看能力 ›</button></div><footer class="r544efooter"><div class="r544erisk">◇ 成功撤離，才能帶走戰利品</div>${!active&&!relicAvailable144_?`<p class="r544-load">${escapeHtml(relicReason144_||'正在讀取企劃…')}</p>`:''}<button type="button" class="r544ecta" ${disabled?'disabled':''} onclick="relicAction149_(this,()=>${active?'relicResume144_()':'relicStart144_()'})">${active?'繼續探險':'開始探險'} →</button><div class="r544eextra"><span>6 場守衛 · 3 次補給</span><button type="button" class="r544-link" onclick="relicRules544_()">玩法說明 ›</button></div></footer></div></section>`;
+ return `<section class="r544e" style="--relic-scene:url('${hubAsset413_('relic')}')">${viewMode_==='mobile'?'':`<header class="r544ehero"><small>深層寶庫</small><h2>遺物探險</h2><img class="r544elift" src="${hubEntryAsset422_('relic')}" alt="遺跡升降臺"><div class="r544edepth">${active?`第 <b>${floor}</b> 層 <span>/ 10</span>`:''}</div></header>`}<div class="r544ebody"><div class="r544estatushead"><h3>本趟探險</h3><span>${active?'進行中':'尚未開始'}</span></div><section><div class="r544ehealthline"><span>♥ HP <b>${Math.floor(hp).toLocaleString()} / ${max.toLocaleString()}</b></span><button type="button" class="r544-link" onclick="relicStatus544_()">${active?'詛咒 ×'+(r.curses||[]).length+' · 狀態 ›':'尚未開始'}</button></div><div class="r544ebar" role="meter" aria-label="剩餘生命" aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${hp}"><i style="width:${hp/max*100}%!important"></i></div><div class="r544eroute" aria-label="${active?'目前第 '+floor+' 層':'尚未開始'}">${Array.from({length:10},(_,i)=>`<span class="${i+1<floor?'done':i+1===floor?'current':i===9?'boss':''}">${i+1<floor?'✓':i+1}</span>`).join('')}</div></section><button type="button" class="r544eloot" onclick="relicCurrentLoot162_()"><div><h3>本趟戰利品</h3><small>${loot.length?'尚未帶出寶庫':'尚未獲得戰利品'}</small></div><div class="r544elooticons">${loot.slice(0,3).map(o=>`<span>${relicIcon149_(o)}</span>`).join('')}<b>${loot.length} 項 ›</b></div></button><div class="r544echests">${['normal','boss'].map(kind=>`<button type="button" onclick="relicChestTab544_='${kind}';selectRelicEntry544_('loot')"><span class="art">${chestArt206_(kind==='boss'?'boss':'curse')}</span><span><b>${kind==='boss'?'王關寶箱':'詛咒寶箱'}</b><small>${kind==='boss'?'第 10 層獎勵':'內容與機率'} ›</small></span></button>`).join('')}</div><div class="r544etarget"><img src="${assetSrc393_('assets/images/icons/gems/gem_goldenDragon.svg')}" alt="黃金巨龍寶石"><div><small>王關寶箱可能獲得</small><b>黃金巨龍寶石</b></div><button type="button" class="r544-link hold-info260" data-relic-type544="GEM" data-relic-item544="goldenDragon" onclick="clickRelic544_(this)" onmouseenter="hoverRelic544_(event,this)" onmouseleave="if(viewMode_!=='mobile')prepareTooltipHide_()">查看能力 ›</button></div><footer class="r544efooter"><div class="r544erisk">◇ 成功撤離，才能帶走戰利品</div>${!active&&!relicAvailable144_?`<p class="r544-load">${escapeHtml(relicReason144_||'正在讀取企劃…')}</p>`:''}<button type="button" class="r544ecta" ${disabled?'disabled':''} onclick="relicAction149_(this,()=>${active?'relicResume144_()':'relicStart144_()'})">${active?'繼續探險':'開始探險'} →</button><div class="r544eextra"><span>6 場守衛 · 3 次補給</span><button type="button" class="r544-link" onclick="relicRules544_()">玩法說明 ›</button></div></footer></div></section>`;
 }
 function renderRelic144_(){
  queueMicrotask(bindRelic544_);
- return `<section class="relic-entry149 relic-entry544" data-relic-entry544><header class="r544-entryhead"><b>遺物探險</b><button type="button" class="r544-link" onclick="setPage('combatHub')">返回</button></header><nav class="r544-entrytabs" aria-label="遺物探險功能"><button type="button" aria-pressed="${relicEntryTab544_==='challenge'}" onclick="selectRelicEntry544_('challenge')">探險整備</button><button type="button" aria-pressed="${relicEntryTab544_==='loot'}" onclick="selectRelicEntry544_('loot')">寶箱內容</button></nav>${relicEntryTab544_==='loot'?relicChestCatalogue544_():relicPrepare544_()}</section>`;
+ const r=relicRun144_,active=r&&!r.closed;
+ return `<section class="relic-entry149 relic-entry544" data-relic-entry544><header class="r547-banner" style="--relic-scene:url('${hubAsset413_('relic')}')"><div class="r547-title"><h2>遺物探險</h2>${active?`<span>第 ${Math.max(1,Math.min(10,Number(r.floor)||1))} / 10 層</span>`:''}</div><img class="r547-lift" src="${hubEntryAsset422_('relic')}" alt=""><button type="button" class="r547-back mode-entry-back547" onclick="returnModeEntrance547_()">回到入口</button><nav class="r544-entrytabs" aria-label="遺物探險功能"><button type="button" aria-pressed="${relicEntryTab544_==='challenge'}" onclick="selectRelicEntry544_('challenge')">探險整備</button><button type="button" aria-pressed="${relicEntryTab544_==='loot'}" onclick="selectRelicEntry544_('loot')">寶箱內容</button></nav></header>${relicEntryTab544_==='loot'?relicChestCatalogue544_():relicPrepare544_()}</section>`;
 }
 
 function relicKey144_(){return 'relic144:'+cloudMeta.accountId;}
@@ -17925,7 +17996,7 @@ function renderStory349_(){
  const coords=[[12,52],[31,35],[50,52],[69,35],[88,52]];
  const rows=Math.max(1,Math.ceil(entries.length/5));
  const nodes=entries.map((f,i)=>{const st=battleStage349_(f),xy=challenge?[12+(i%5)*19,(Math.floor(i/5)+.5)*100/rows]:coords[i],selected=f===battleView349_.floor;return `<button type="button" id="stage349-${f}" ${entryLockedAttrs508_(!st.canStart,!st.exists?'關卡資料尚未開放':st.locked?'通關第 '+(f-1)+' 關後解鎖':'通關第 10 關後可重新挑戰')} class="stage-node349 ${st.locked?'locked349':st.cleared?'cleared349':'ready349'} ${st.boss?'boss349':''} ${selected?'selected349':''}" style="left:${xy[0]}%;top:${xy[1]}%" onclick="selectFloor349_(${f})" aria-pressed="${selected}" aria-label="第${f}關，${st.locked?'尚未解鎖':st.cleared?'已通關':'可挑戰'}"><b>${f}</b><i>${battleIcon349_(st.locked?'lock':st.cleared?'check':st.boss?'boss':'story')}</i></button>`;}).join('');
- return `<section class="story349"><div class="story-top349"><button type="button" class="return349" onclick="closeStory349_()">${battleIcon349_('back')}回到入口</button><h3>${challenge?'挑戰關卡':'主線冒險'}</h3><span>已通關 ${count} / ${challenge?Math.max(0,to-50):50}</span></div>${challenge?'':`<nav class="chapter-tabs349" aria-label="10個主線章節">${Array.from({length:10},(_,i)=>{const locked=max<(i*5);return `<button type="button" ${entryLockedAttrs508_(locked,'通關第 '+(i*5)+' 關後解鎖')} aria-pressed="${i===chap}" onclick="selectChapter349_(${i})"><span>第${i+1}章</span>${locked?battleIcon349_('lock'):''}</button>`}).join('')}</nav>`}<div class="chapter-title349"><div><small>${challenge?'BOSS CHALLENGE':'CHAPTER '+String(chap+1).padStart(2,'0')}</small><h4>${escapeHtml(meta.name)}</h4></div><span>第 ${from}–${to} 關</span></div><div class="route-map349 ${challenge?'challenge-map349':''}" style="--boss-rows351:${rows};--map-art:url('${routeBackground351_()}')"><div class="map-image349" aria-hidden="true"></div>${challenge?'':`<svg class="route-trail349" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M12 52 L31 35 50 52 69 35 88 52"/></svg>`}<div class="route-nodes349">${nodes}</div></div><div class="stage-info349" aria-live="polite">${renderStageInfo349_()}</div></section>`;
+ return `<section class="story349"><div class="story-top349"><h3>${challenge?'挑戰關卡':'主線冒險'}</h3><span>已通關 ${count} / ${challenge?Math.max(0,to-50):50}</span><button type="button" class="return349 mode-entry-back547" onclick="returnModeEntrance547_()">回到入口</button></div>${challenge?'':`<nav class="chapter-tabs349" aria-label="10個主線章節">${Array.from({length:10},(_,i)=>{const locked=max<(i*5);return `<button type="button" ${entryLockedAttrs508_(locked,'通關第 '+(i*5)+' 關後解鎖')} aria-pressed="${i===chap}" onclick="selectChapter349_(${i})"><span>第${i+1}章</span>${locked?battleIcon349_('lock'):''}</button>`}).join('')}</nav>`}<div class="chapter-title349"><div><small>${challenge?'BOSS CHALLENGE':'CHAPTER '+String(chap+1).padStart(2,'0')}</small><h4>${escapeHtml(meta.name)}</h4></div><span>第 ${from}–${to} 關</span></div><div class="route-map349 ${challenge?'challenge-map349':''}" style="--boss-rows351:${rows};--map-art:url('${routeBackground351_()}')"><div class="map-image349" aria-hidden="true"></div>${challenge?'':`<svg class="route-trail349" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M12 52 L31 35 50 52 69 35 88 52"/></svg>`}<div class="route-nodes349">${nodes}</div></div><div class="stage-info349" aria-live="polite">${renderStageInfo349_()}</div></section>`;
 }
 function stageDropRows349_(e){
  if(!e)return [];
@@ -18243,14 +18314,26 @@ function battleCaption406_(b,e){
 let worldTab26_='battle';
 function setWorldTab26_(tab){worldTab26_=['battle','chest','catalogue'].includes(tab)?tab:'battle';render()}
 
+function returnModeEntrance547_(){
+ if(activeBattleNow()||readyRoom24_||defeatResultSnapshot_)return;
+ if(viewMode_==='desktop'){
+  if(townWindow311_?.route==='combatHub'){closeStory349_();return;}
+  relicClose144_();hubStop413_();hubUI413_={mode:null,facility:null,quick:false};
+  return hubReturnPortalBase413_();
+ }
+ return setPage('combatHub',true);
+}
+function modeEntryHead547_(title){return `<header class="mode-entry-head547"><h2>${escapeHtml(title)}</h2><button type="button" class="mode-entry-back547" onclick="returnModeEntrance547_()">回到入口</button></header>`;}
 function modeTabs26_(kind,tabs,active){return `<div class="mode-tabs26" role="tablist" aria-label="${kind==='world'?'世界 BOSS':'極限挑戰'}功能">${tabs.map(([id,label])=>`<button role="tab" aria-selected="${active===id}" class="${active===id?'active':''}" onclick="${kind==='world'?'setWorldTab26_':'setExtremeTab131'}('${id}')">${label}</button>`).join('')}</div>`}
 function renderWorldBoss(){
  const html=renderWorldBossLegacy26_(),t=document.createElement('template');t.innerHTML=html;
+ if(viewMode_==='mobile')t.content.querySelectorAll('.mode-entry-back547,[onclick="setPage(\'prepare\')"]').forEach(el=>el.remove());
+ const head=viewMode_==='mobile'?modeEntryHead547_('世界 BOSS'):'';
  const battle=t.content.querySelector('[data-world26="battle"]'),chest=t.content.querySelector('[data-world26="chest"]');
  const tabs=modeTabs26_('world',[['battle','戰鬥'],['chest','寶箱'],['catalogue','Boss一覽']],worldTab26_);
- if(worldTab26_==='catalogue')return `<div class="mode-page26">${tabs}<div class="mode-scroll26">${renderWorldBossCatalogue545_()}</div></div>`;
+ if(worldTab26_==='catalogue')return `<div class="mode-page26">${head}${tabs}<div class="mode-scroll26">${renderWorldBossCatalogue545_()}</div></div>`;
  if(viewMode_==='desktop'&&(!battle||!chest))return html;
- if(!battle||!chest)return `<div class="mode-page26">${tabs}<div class="mode-scroll26">${html}</div></div>`;
+ if(!battle||!chest)return `<div class="mode-page26">${head}${tabs}<div class="mode-scroll26">${t.innerHTML}</div></div>`;
  // Current boss rewards describe the current fight, while received chest records retain their own historical contents.
  const rule=chest.querySelector(':scope > .small'),preview=chest.querySelector(':scope > .worldboss-chest');
  if(rule||preview){const rewards=document.createElement('section');rewards.className='current-boss-reward26';rewards.innerHTML='<h3>本次 BOSS 獎勵</h3>';if(rule)rewards.appendChild(rule);if(preview)rewards.appendChild(preview);battle.appendChild(rewards)}
@@ -18260,7 +18343,7 @@ function renderWorldBoss(){
   battle.querySelector('[onclick="showWorldBossSkills27_()"]')?.remove();battle.querySelector('[onclick="openWorldBossRanking()"]')?.remove();
   return battle.outerHTML+chest.outerHTML+'<section class="panel"><h3>敵人技能</h3>'+enemyDescriptionHtml40_(p.skillDescription||'尚無技能資料')+'</section><section class="panel"><div class="between"><h3>貢獻度排行</h3><button onclick="refreshWorldBossRanking_(this)">更新貢獻排行</button></div>'+worldBossRankRows_(worldBossCache)+'</section>';
  }
- return `<div class="mode-page26">${tabs}<div class="mode-scroll26">${(worldTab26_==='battle'?battle:chest).outerHTML}</div></div>`;
+ return `<div class="mode-page26">${head}${tabs}<div class="mode-scroll26">${(worldTab26_==='battle'?battle:chest).outerHTML}</div></div>`;
 }
 
 
@@ -20262,11 +20345,11 @@ function worldBossGemRewardText_(rc){const g=rc?.gem||{};const parts=[];if(g?.na
 function worldBossRewardDescription_(d){const rc=d?.rewardConfig||{};const top=Math.max(1,Number(rc.topRewardCount)||3),stones=Math.max(0,Number(rc.chestStone)||0),gmin=Math.max(0,Number(rc.chestGoldMin)||0),gmax=Math.max(0,Number(rc.chestGoldMax)||0),rate=Math.max(0,Math.min(1,Number(rc.chestGemRate)||0));return {top,stones,gmin,gmax,ratePct:Number((rate*100).toFixed(2)),gemText:worldBossGemRewardText_(rc)}}
 function renderWorldBossLegacy26_(){
   const d=worldBossCache,b=d?.boss,p=worldBossPlanningData_();
-  if(!isCloudLoggedIn())return `<div class="panel"><h3>世界 BOSS</h3><div class="notice">世界 BOSS 需要登入帳號。</div><button onclick="setPage('prepare')">返回整備</button></div>`;
-  if(!p)return `<div class="panel"><div class="between"><h3>世界 BOSS</h3><button onclick="setPage('prepare')">返回整備</button></div><div class="notice">缺少世界 BOSS 企劃資料，請先回整備頁執行「更新遊戲資料」。</div></div>`;
-  if(!b)return `<div class="panel"><div class="between"><h3>世界 BOSS</h3><button onclick="setPage('prepare')">返回整備</button></div><div class="empty">正在取得目前 BOSS 血量與剩餘挑戰次數…</div><div class="row"><button id="worldBossChallengeBtn" class="danger" disabled onclick="startWorldBossChallenge()">讀取中…</button><button id="worldBossRefreshBtn" onclick="refreshWorldBoss()">重新讀取</button></div></div>`;
+  if(!isCloudLoggedIn())return `<div class="panel"><h3>世界 BOSS</h3><div class="notice">世界 BOSS 需要登入帳號。</div><button class="mode-entry-back547" onclick="returnModeEntrance547_()">回到入口</button></div>`;
+  if(!p)return `<div class="panel"><div class="between"><h3>世界 BOSS</h3><button class="mode-entry-back547" onclick="returnModeEntrance547_()">回到入口</button></div><div class="notice">缺少世界 BOSS 企劃資料，請先回整備頁執行「更新遊戲資料」。</div></div>`;
+  if(!b)return `<div class="panel"><div class="between"><h3>世界 BOSS</h3><button class="mode-entry-back547" onclick="returnModeEntrance547_()">回到入口</button></div><div class="empty">正在取得目前 BOSS 血量與剩餘挑戰次數…</div><div class="row"><button id="worldBossChallengeBtn" class="danger" disabled onclick="startWorldBossChallenge()">讀取中…</button><button id="worldBossRefreshBtn" onclick="refreshWorldBoss()">重新讀取</button></div></div>`;
   const pct=Math.max(0,Math.min(100,(Number(b.currentHp||0)/Math.max(1,p.maxHp))*100)),dead=String(b.status)==='DEAD'||Number(b.currentHp)<=0,chests=d.pendingChests||[],reward={top:p.topRewardCount,stones:p.chestStone,gmin:p.chestGoldMin,gmax:p.chestGoldMax,ratePct:Number((p.chestGemRate*100).toFixed(2)),gemText:worldBossGemRewardText_({gem:p.gem,chestGemId:p.chestGemId})};
-  return `<div class="worldboss-grid worldboss-grid-single"><div><div class="panel" data-world26="battle"><div class="between"><div><h2 style="margin:0">${escapeHtml(p.name)} <button class="boss-help27" onclick="showWorldBossSkills27_()" aria-label="查看世界 BOSS 技能">?</button></h2><div class="small">世界 BOSS｜${dead?'已擊破':'討伐進行中'}</div></div><button onclick="setPage('prepare')">返回整備</button></div>
+  return `<div class="worldboss-grid worldboss-grid-single"><div><div class="panel" data-world26="battle"><div class="between"><div><h2 style="margin:0">${escapeHtml(p.name)} <button class="boss-help27" onclick="showWorldBossSkills27_()" aria-label="查看世界 BOSS 技能">?</button></h2><div class="small">世界 BOSS｜${dead?'已擊破':'討伐進行中'}</div></div><button class="mode-entry-back547" onclick="returnModeEntrance547_()">回到入口</button></div>
   <div style="margin-top:14px" class="worldboss-hp"><div style="width:${pct}%"></div></div><div class="between" style="margin-top:6px"><strong>${Number(b.currentHp||0).toLocaleString()} / ${Number(p.maxHp||0).toLocaleString()} HP</strong><span>${pct.toFixed(2)}%</span></div>
   <div class="small" style="margin-top:8px">防禦 ${p.def}｜物攻 ${p.patk}｜魔攻 ${p.matk}｜每次挑戰最多 ${p.maxTurns} 回合</div>
   <div class="notice" style="margin-top:12px">${dead?`${escapeHtml(p.name)}已被擊敗，約 <strong>${worldBossCountdown_(b.respawnAt)}</strong> 後重生。`:`今日挑戰次數：<strong>${d.attemptsLeft} / ${d.attemptsMax}</strong>`}</div>
@@ -20576,7 +20659,7 @@ function extremeRanking131(rows){
 function renderExtreme130(){
  const c=extremeConfig130(),v=extremeCache130,rows=v?.rankings||[],mine=v?.myRank||rows.find(r=>String(r.account_id||r.accountId||'')===String(cloudMeta.accountId||'')),best=Number(mine?.score||0);
  const tabs=modeTabs26_('extreme',[['battle','戰鬥'],['ranking','排名'],['rewards','獎勵']],extremeTab131);
- const header=`<div class="panel mode-heading26"><div class="between"><h3>◆ 極限挑戰</h3><button onclick="setPage('prepare')">返回</button></div><div class="small">永久最高紀錄排名 · 無每週結算</div><div class="small">排名不發獎勵，首次到達指定階數可領取一次獎勵。</div></div>`;
+ const header=`<div class="panel mode-heading26">${viewMode_==='desktop'?'<div class="between"><h3>◆ 極限挑戰</h3></div>':''}<div class="small">永久最高紀錄排名 · 無每週結算</div><div class="small">排名不發獎勵，首次到達指定階數可領取一次獎勵。</div></div>`;
  const section=tab=>{let content='';
  if(tab==='battle')content=`<div class="panel mode-challenge26"><div class="mode-kpis"><div class="mode-kpi">初始 HP<b>${Number(c?.hp||120).toLocaleString()}</b></div><div class="mode-kpi">永久最高階<b>${Number(v?.bestStage||1)}</b></div><div class="mode-kpi">每階成長<b>×${Number(c?.growth||1.5)}</b></div></div><div class="notice"><b>${escapeHtml(c?.name||'黑暗史萊姆王')}｜無限升階</b><div class="small">擊敗後滿血復活並成長，解除雙方異常。免疫燃燒。</div></div><div class="small">禁止使用消耗品。累計實際 HP 傷害；死亡或退出結算。多段技能擊殺後剩餘攻擊取消。</div><div class="row mode-actions26"><button id="extremeStartBtn131" class="primary" ${!c?.enabled||!isCloudLoggedIn()?'disabled':''} onclick="startExtreme130()">${v?.active?'繼續未完成挑戰':'開始挑戰'}</button></div>${!c?'<div class="notice">企劃資料尚未載入，背景更新完成後即可挑戰。</div>':''}${!isCloudLoggedIn()?'<div class="notice">請先登入帳號。</div>':''}</div>`;
  else if(tab==='ranking')content=`<div class="panel mode-ranking26"><div class="section-title"><h3>永久最高紀錄排行榜</h3><div class="row"><button onclick="refreshExtreme130()">更新排行</button></div></div><div class="small">${mine?`我的名次：第 ${Number(mine.rank||rows.indexOf(mine)+1)} 名 · 已登錄最高 ${best.toLocaleString()}`:'排行榜顯示前 100 名，每人保留歷史最高總傷害；同分依較早完成紀錄排序。'}</div><div class="mode-rank-list26">${extremeRanking131(rows)}</div></div>`;
@@ -20586,7 +20669,7 @@ function renderExtreme130(){
  return content;};
  if(viewMode_==='desktop')return header+section('battle')+section('ranking')+section('rewards');
  const content=section(extremeTab131);
- return `<div class="mode-page26 extreme-mode131">${tabs}<div class="mode-scroll26">${header}${content}</div></div>`;
+ return `<div class="mode-page26 extreme-mode131">${modeEntryHead547_('極限挑戰')}${tabs}<div class="mode-scroll26">${header}${content}</div></div>`;
 }
 
 function startExtreme130(){
@@ -30000,7 +30083,7 @@ function hubDialog413_(mode,id){
  const c=hubLayout413_[mode],hasRewards=hubPending413_(mode);
  const raw=hubContent413_(mode,id),content=id==='challenge'&&mode!=='relic'&&hubBrief424_[mode]?hubEntrySheet424_(mode,raw):raw;
  const tabs=Object.entries(c.tabs).map(([key,title])=>`<button type="button" aria-pressed="${key===id}" data-hub-tab422="${key}" onclick="hubOpen413_('${key}')">${title}${hasRewards&&mode!=='relic'&&(key==='rewards'||key==='loot')?'<i aria-label="有待查看獎勵"></i>':''}</button>`).join('');
- return `<div class="hub-overlay413" onclick="if(event.target===this)hubClose413_()"><section class="hub-dialog413" style="--hub-scene424:url('${hubAsset413_(mode)}')" role="dialog" aria-modal="true" aria-labelledby="hubTitle413" tabindex="-1"><header><h2 id="hubTitle413"><img class="hub-thumb422" src="${hubEntryAsset422_(mode)}" alt=""><span><small>${modeNames406_[mode]}</small>${c.label}</span></h2><button type="button" onclick="hubClose413_()" aria-label="關閉${c.label}">✕</button></header>
+ return `<div class="hub-overlay413" onclick="if(event.target===this)hubClose413_()"><section class="hub-dialog413" style="--hub-scene424:url('${hubAsset413_(mode)}')" role="dialog" aria-modal="true" aria-labelledby="hubTitle413" tabindex="-1"><header><h2 id="hubTitle413"><img class="hub-thumb422" src="${hubEntryAsset422_(mode)}" alt=""><span><small>${modeNames406_[mode]}</small>${c.label}</span></h2>${['extreme','relic'].includes(mode)?'<button type="button" class="mode-entry-back547" onclick="returnModeEntrance547_()">回到入口</button>':`<button type="button" onclick="hubClose413_()" aria-label="關閉${c.label}">✕</button>`}</header>
  ${`<nav class="hub-tabs422" aria-label="${c.label}功能">${tabs}</nav>`}<div class="hub-content413 ${mode} ${id}">${content}${id==='ranking'&&mode!=='extreme'?`<button class="hub-reward-link422" onclick="hubShowRankReward422_()">${hubRank422_(mode)>0?'查看我的名次獎勵':'查看排名獎勵'} →</button>`:''}</div></section></div>`;
 }
 function hubKit413_(root){
@@ -31276,7 +31359,7 @@ function worldBossDialog449_(tab){
  const tabs=[['challenge','討伐情報'],['ranking','貢獻排行'],['catalogue','Boss一覽'],['rewards','討伐獎勵']];
  const count=(d.pendingChests||[]).filter(c=>!c.opened&&String(c.status||'PENDING')==='PENDING'&&!worldBossChestOpened_.has(String(c.rewardId))&&(!c.expiresAt||new Date(c.expiresAt).getTime()>worldBossNowMs_())).length;
  return `<div class="hub-overlay413 wb-overlay449" onclick="if(event.target===this)hubClose413_()"><section class="hub-dialog413 wb449 ${tab==='catalogue'?'catalogue545':''}" role="dialog" aria-modal="true" aria-labelledby="hubTitle413" tabindex="-1" style="--wb-scene449:url('${hubAsset413_('worldboss')}')">
- <header class="wb-header449"><span class="wb-heading-icon449">${flatIcon313_('swords')}</span><div><small>討伐號角</small><h2 id="hubTitle413">世界 BOSS</h2></div><span class="wb-status449 ${dead?'dead':''}"><i></i>${stateText}</span><button onclick="hubClose413_()" aria-label="關閉世界 BOSS">✕</button></header>
+ <header class="wb-header449"><span class="wb-heading-icon449">${flatIcon313_('swords')}</span><div><small>討伐號角</small><h2 id="hubTitle413">世界 BOSS</h2></div><span class="wb-status449 ${dead?'dead':''}"><i></i>${stateText}</span><button type="button" class="mode-entry-back547" onclick="returnModeEntrance547_()">回到入口</button></header>
  <div class="wb-body449"><section class="wb-scene449 ${dead?'defeated':''}" aria-label="本次討伐目標"><div class="wb-scene-tag449"><span>本次討伐目標</span><b>${known?'全服共同挑戰':'等待情報'}</b></div><div class="wb-boss-art449">${m.art?`<img class="${m.artMirrored?'enemy-facing-left203':''}" src="${escapeAttr(m.art)}" alt="${escapeAttr(p.name)}" draggable="false">`:''}</div><div class="wb-boss-caption449"><span class="wb-boss-kicker449">世界首領</span><h1>${escapeHtml(p?.name||'世界 BOSS')}</h1><div class="wb-hp-label449"><span>全服剩餘 HP</span><b>${known?Number(m.pct.toFixed(1))+'%':'—'}</b></div><div class="wb-hp449" role="progressbar" aria-label="Boss 剩餘血量" aria-valuenow="${m.pct}" aria-valuemin="0" aria-valuemax="100"><span style="width:${m.pct}%"></span></div><div class="wb-hp-detail449"><strong>${known?Number(b.currentHp).toLocaleString():'—'}<small> / ${p?.maxHp.toLocaleString()||'—'}</small></strong><span>${dead?'等待重生':'狀態依最近更新顯示'}</span></div>${dead?`<div class="wb-respawn449">下次討伐開放 <b data-wb-respawn449="${escapeAttr(b.respawnAt||'')}">${worldBossCountdown_(b.respawnAt)}</b></div>`:''}</div></section>
  <section class="wb-details449"><nav class="wb-tabs449" aria-label="世界 BOSS 功能">${tabs.map(([key,label])=>`<button data-hub-tab422="${key}" aria-pressed="${key===tab}" onclick="hubOpen413_('${key}')">${label}${key==='rewards'&&count?`<i>${count}</i>`:''}</button>`).join('')}</nav><div class="hub-content413 worldboss ${tab} wb-content449">${pending?`<div class="wb-pending449"><b>上次挑戰結果待確認</b><span>確認完成後即可繼續挑戰。</span><button onclick="settleWorldBossChallenge_('retry')" ${worldBossFlight448?'disabled':''}>確認結算</button></div>`:''}${tab==='ranking'?worldBossRanking449_(m):tab==='catalogue'?renderWorldBossCatalogue545_():tab==='rewards'?worldBossChests449_(m):worldBossIntel449_(m)}</div></section></div>
  <footer class="wb-footer449"><div class="wb-footer-note449"><b>${dead?'本次 Boss 已被擊敗':pending?'傷害紀錄已保留，請先確認上次結算':'準備好迎戰了嗎？'}</b><span>${dead?'更新狀態可確認下一次討伐。':'若 Boss 已先被其他玩家擊敗，本次挑戰不扣次數。'}</span></div><button id="worldBossRefreshBtn" onclick="refreshWorldBoss()" ${worldBossRefreshing_?'disabled':''}>${worldBossRefreshing_?'更新中…':'更新狀態'}</button><button id="worldBossChallengeBtn" class="primary wb-start449" onclick="startWorldBossChallenge(this)" ${disabled?'disabled':''}>${flatIcon313_('swords')}<span>${!known?'情報讀取中':dead?'等待下次討伐':pending?'結算待確認':Number(d.attemptsLeft)<=0?'今日次數已用完':'整備並挑戰'}</span></button></footer>
