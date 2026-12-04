@@ -5467,7 +5467,9 @@ function fxParse_(key){
  if(m=key.match(/^fx_stat_(hp|def|patk|matk|crit|critDamage)_(flat|percent)_(-?\d+(?:\.\d+)?)$/))return {type:'stat',stat:m[1],mode:m[2],n:+m[3],condition:'always'};
  if(m=key.match(/^fx_stat_(def|patk|matk|crit|critDamage)_(flat|percent)_(-?\d+(?:\.\d+)?)_(fullhp|lowhp|no_buff|has_buff|enemy_debuff)$/))return {type:'stat',stat:m[1],mode:m[2],n:+m[3],condition:m[4]};
  if(m=key.match(/^fx_damage_(all|physical|magic)_percent_(-?\d+(?:\.\d+)?)(?:_(fullhp|lowhp|no_buff|has_buff|enemy_debuff|enemy_lowhp))?$/))return {type:'damage',kind:m[1],n:+m[2],condition:m[3]||'always'};
+ if(m=key.match(/^fx_reduce_direct_percent_(\d+(?:\.\d+)?)_hple_(\d+(?:\.\d+)?)$/))return {type:'reduce',n:+m[1],threshold:+m[2],condition:'direct_hple_'+m[2]};
  if(m=key.match(/^fx_reduce_all_percent_(\d+(?:\.\d+)?)(?:_(fullhp|lowhp|no_buff|has_buff))?$/))return {type:'reduce',n:+m[1],condition:m[2]||'always'};
+ if(m=key.match(/^fx_lifesteal_percent_(\d+(?:\.\d+)?)_hple_(\d+(?:\.\d+)?)$/))return {type:'lifesteal',n:+m[1],threshold:+m[2],condition:'hple_'+m[2]};
  if(m=key.match(/^fx_(lifesteal|healing_gain|shield_gain|reward_gold|reward_exp)_percent_(\d+(?:\.\d+)?)$/))return {type:m[1],n:+m[2]};
  if(m=key.match(/^fx_cooldown_tick_bonus_(-?\d+)$/))return {type:'tick',n:+m[1]};
  if(m=key.match(/^fx_(turnstart|onhit|oncrit|afterhit|cast)_(heal|shield)_maxhp_(\d+(?:\.\d+)?)(?:_(\d+))?$/))return {type:m[2],event:m[1],n:+m[3],duration:Math.max(1,Math.min(99,+(m[4]||2)))};
@@ -5483,6 +5485,10 @@ function fxParse_(key){
 }
 function fxCondition_(condition,ctx={}){
  const hp=Number(ctx.hp||0),max=Math.max(1,Number(ctx.maxHp)||1),enemyHp=Number(ctx.enemyHp||0),enemyMax=Math.max(1,Number(ctx.enemyMaxHp)||1);
+ const directThreshold=String(condition).match(/^direct_hple_(\d+(?:\.\d+)?)$/);
+ if(directThreshold)return ctx.directDamage===true&&hp>0&&hp*100<=max*Number(directThreshold[1]);
+ const hpThreshold=String(condition).match(/^hple_(\d+(?:\.\d+)?)$/);
+ if(hpThreshold)return hp>0&&hp*100<=max*Number(hpThreshold[1]);
  if(condition==='fullhp')return hp>=max;
  if(condition==='lowhp')return hp/max<=.3;
  if(condition==='no_buff')return !ctx.hasBuff;
