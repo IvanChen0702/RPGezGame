@@ -14012,7 +14012,7 @@ function effectDescriptionLegacy163_(effect=''){  if(effect==='first_below_hp_30
   const keys=String(effect||'').split(/[\n,;|]+/).map(x=>x.trim()).filter(Boolean);
   if(!keys.length)return '';
   const paired=keys.map(fxParse_),guard=paired.find(f=>f?.type==='reduce'&&f.threshold!=null),leech=paired.find(f=>f?.type==='lifesteal'&&f.threshold!=null);
-  if(keys.length===2&&guard&&leech&&guard.threshold===leech.threshold)return `HP ≤ ${guard.threshold}% 時，直擊減傷 ${guard.n}%，攻擊吸血 ${leech.n}%（不含持續傷害）。`;
+  if(keys.length===2&&guard&&leech&&guard.threshold===leech.threshold)return `HP ≤ ${guard.threshold}% 時，受到傷害 -${guard.n}%，攻擊吸血 ${leech.n}%。`;
   const special={
     reflect20:'反射受到傷害 20%（物理反傷）',
     reflect60:'反射受到傷害 60%（物理反傷）'
