@@ -306,24 +306,24 @@
       "TitleID": "p_boss116",
       "Name": "逆命破鎧者",
       "Color": "gold",
-      "BackgroundStyle": "chain_rift",
-      "BorderStyle": "chain_rift",
+      "BackgroundStyle": "fracture_armor",
+      "BorderStyle": "fracture_armor",
       "Enabled": true
     },
     {
       "TitleID": "p_boss117",
       "Name": "逆禱終結者",
       "Color": "silver",
-      "BackgroundStyle": "plague_clock",
-      "BorderStyle": "plague_clock",
+      "BackgroundStyle": "inverse_script",
+      "BorderStyle": "inverse_script",
       "Enabled": true
     },
     {
       "TitleID": "p_boss118",
       "Name": "噬界斷輪者",
       "Color": "magenta",
-      "BackgroundStyle": "chaos_nexus",
-      "BorderStyle": "chaos_nexus",
+      "BackgroundStyle": "devouring_current",
+      "BorderStyle": "devouring_current",
       "Enabled": true
     }
   ],
