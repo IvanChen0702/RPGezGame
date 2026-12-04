@@ -11040,10 +11040,10 @@ function fxDescription_(key){
  const stat={hp:'最大 HP',def:'防禦',patk:'物攻',matk:'魔攻',crit:'爆擊率',critDamage:'爆擊傷害'},cond={always:'',fullhp:'滿血時，',lowhp:'自身 HP ≤30% 時，',no_buff:'自身沒有裝備免疫之外的 BUFF 時，',has_buff:'自身有裝備免疫之外的 BUFF 時，',enemy_debuff:'敵人有 Debuff 時，',enemy_lowhp:'敵人 HP ≤30% 時，'},event={turnstart:'回合開始時，',onhit:'每次主動命中後，',oncrit:'每次物理爆擊命中後，',afterhit:'每次受到有效傷害後，',cast:'施放技能時，'},kind={all:'主動傷害',physical:'物理傷害',magic:'魔法傷害'};
  if(f.type==='stat')return `${cond[f.condition]}${stat[f.stat]} ${f.n>=0?'+':''}${f.n}${f.mode==='percent'?'%':(['crit','critDamage'].includes(f.stat)?' 個百分點':'')}`;
  if(f.type==='damage')return `${cond[f.condition]}${kind[f.kind]} ${f.n>=0?'+':''}${f.n}%`;
- if(f.type==='reduce'&&f.threshold!=null)return `【黃金龍鱗】受擊前 HP ≤ ${f.threshold}% 時，物理與魔法直擊傷害降低 ${f.n}%；不含中毒、燃燒等持續傷害（減傷系列合計上限90%）。`;
+ if(f.type==='reduce'&&f.threshold!=null)return `HP ≤ ${f.threshold}% 時，直擊減傷 ${f.n}%（不含持續傷害）。`;
  if(f.type==='reduce')return `${cond[f.condition]}受到傷害 -${f.n}%（此系列合計上限90%）`;
  if(f.type==='tick')return `每次自然 CD 倒數額外 ${f.n>=0?'+':''}${f.n} 回合（麻痺時不倒數）`;
- if(f.type==='lifesteal'&&f.threshold!=null)return `HP ≤ ${f.threshold}% 時獲得【攻擊吸血】：主動攻擊恢復實際造成傷害的 ${f.n}% HP；HP 超過 ${f.threshold}% 時立即失效，不含持續傷害與反傷。`;
+ if(f.type==='lifesteal'&&f.threshold!=null)return `HP ≤ ${f.threshold}% 時，攻擊恢復實際傷害 ${f.n}% 的 HP。`;
  const simple={lifesteal:'主動造成有效傷害的',healing_gain:'恢復量 +',shield_gain:'護盾量 +',reward_gold:'主線通關金幣 +',reward_exp:'主線通關經驗 +'};
  if(simple[f.type])return `${simple[f.type]}${f.n}%${f.type==='lifesteal'?'轉為自身恢復（上限100%）':''}`;
  if(f.type==='heal')return `${event[f.event]}${f.condition==='enemy_debuff'?'若敵人身上有 Debuff，':''}恢復最大 HP ${f.n}%`;
@@ -14011,6 +14011,8 @@ function effectDescriptionLegacy163_(effect=''){  if(effect==='first_below_hp_30
 
   const keys=String(effect||'').split(/[\n,;|]+/).map(x=>x.trim()).filter(Boolean);
   if(!keys.length)return '';
+  const paired=keys.map(fxParse_),guard=paired.find(f=>f?.type==='reduce'&&f.threshold!=null),leech=paired.find(f=>f?.type==='lifesteal'&&f.threshold!=null);
+  if(keys.length===2&&guard&&leech&&guard.threshold===leech.threshold)return `HP ≤ ${guard.threshold}% 時，直擊減傷 ${guard.n}%，攻擊吸血 ${leech.n}%（不含持續傷害）。`;
   const special={
     reflect20:'反射受到傷害 20%（物理反傷）',
     reflect60:'反射受到傷害 60%（物理反傷）'
