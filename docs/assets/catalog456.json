@@ -5805,6 +5805,20 @@
       "bytes": 476500,
       "sha256": "cf15c66711c68559c6f8550e8b931b3a3052d923564c3bf9f0ec87781b42afa5",
       "note": "559: original chaos boss art, stage 68, RGBA WebP q85; references stages 61–65"
+    },
+    {
+      "path": "assets/images/characters/enemies/main/main_boss119.webp",
+      "previous": null,
+      "bytes": 421024,
+      "sha256": "db2107a2d9759656633922b0cc0afebcf63e7e13f950c07a4402500295ee53ec",
+      "note": "561: original stage 69 chaos boss, generated with 61/65 visual references, left-facing, transparent WebP q85."
+    },
+    {
+      "path": "assets/images/characters/enemies/main/main_boss120.webp",
+      "previous": null,
+      "bytes": 428228,
+      "sha256": "2f5f883d876c5bf0fe7483c1ccec9b2de988360267a9187d10b4f2dfd6b680be",
+      "note": "561: original stage 70 chaos boss, generated with 61/65 visual references, left-facing, transparent WebP q85."
     }
   ]
 }

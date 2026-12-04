@@ -10295,6 +10295,16 @@ html.mobile-ui body .wb-catalog-intro545{padding:6px 3px 10px!important;gap:8px!
 @media(prefers-reduced-motion:reduce){.title-scene560 *{animation:none!important}.title-fracture560 .lit560{stroke-dasharray:none;opacity:.35}}
 </style>
 
+<style id="title-scenes561">
+.title-badge.title-bg-time_desync{background:linear-gradient(105deg,#191c2c,#10131e 50%,#222132);border:1px solid #b8c7e2;color:#e3f0ff;box-shadow:inset 0 0 6px #797caf22}
+.title-badge.title-bg-finality_dust{background:linear-gradient(120deg,#282014,#111418 50%,#292114);border:1px solid #ebce8c;color:#fff0c1;box-shadow:inset 0 0 7px #c3953020}
+.title-badge:is(.title-bg-time_desync,.title-bg-finality_dust) .title-text{animation:none;transform:none;background:none;-webkit-text-fill-color:currentColor;text-shadow:0 1px 2px #000}
+.title-desync561{stroke:#cfdef4;stroke-width:.65;fill:none;opacity:.65;animation:titleDesync561 4.2s steps(1,end) infinite}.title-desync561.echo561{stroke:#9281c7;animation-delay:-1.8s;opacity:.4}
+.title-dust561{fill:#f5d897;animation:titleDust561 5s ease-in-out infinite;transform-origin:center}.title-dust561.echo561{fill:#fff7d4;animation-delay:-2.5s}
+@keyframes titleDesync561{0%,78%,90%,100%{transform:translate(0,0);opacity:.45}80%,86%{transform:translate(2px,-1px);opacity:.8}83%{transform:translate(-1px,1px);opacity:.3}}
+@keyframes titleDust561{0%,100%{opacity:.15;transform:translateY(2px)}40%,60%{opacity:.85;transform:translateY(-1px)}80%{opacity:.05;transform:translateY(-3px)}}
+@media(prefers-reduced-motion:reduce){.title-desync561,.title-dust561{animation:none;opacity:.65}}
+</style>
 </head>
 <body>
 <style id="bootStyle279">
@@ -10309,7 +10319,11 @@ html.mobile-ui body .wb-catalog-intro545{padding:6px 3px 10px!important;gap:8px!
 /* Stable text over five independent animated backgrounds. */
 function titleScene560_(theme){
  let art='';
- if(theme==='fracture_armor'){
+ if(theme==='time_desync'){
+  art='<g class="title-desync561"><path d="M3 5h17M6 10h7M2 16h20M8 22h11M108 5h17M115 11h9M106 17h20M109 23h11"/></g><g class="title-desync561 echo561"><path d="M4 7h11M10 18h8M112 8h12M108 20h8"/></g>';
+ }else if(theme==='finality_dust'){
+  art='<g class="title-dust561"><path d="M3 4h2v2H3zM13 11h2v2h-2zM7 22h2v2H7zM118 5h2v2h-2zM110 18h2v2h-2zM124 23h1v1h-1z"/></g><g class="title-dust561 echo561"><path d="M7 9h1v1H7zM19 20h1v1h-1zM15 3h1v1h-1zM113 8h1v1h-1zM121 15h1v1h-1zM106 25h1v1h-1z"/></g>';
+ }else if(theme==='fracture_armor'){
   const cracks='M0 22 8 15 10 9 18 3 22 0M8 15 14 17 17 24M10 9 4 7 1 1M18 3 29 1M128 3 120 10 117 18 108 23 105 28M120 10 125 13 128 20M117 18 120 25M108 23 99 27';
   art='<g class="title-fracture560"><path d="'+cracks+'"/><path class="lit560" d="'+cracks+'"/></g><g class="title-sparks560"><circle cx="19" cy="20" r=".6"/><circle cx="109" cy="8" r=".5"/></g><g class="title-sparks560"><circle cx="6" cy="11" r=".5"/><circle cx="121" cy="22" r=".6"/></g>';
  }else if(theme==='inverse_script'){
@@ -10347,9 +10361,9 @@ function chaosLow558_(b=state.currentBattle){return b.enemyHp<battleEnemy(b).hp*
 function chaosGain558_(b,n=1){if(!b||b.enemyHp<=0||!chaosKind558_(b))return;const c=chaosState558_(b);c.stacks+=n;battleEffectText55_('enemy',`${chaosKind558_(b)===67?'混沌逆禱':'混沌饗宴'} ${c.stacks} 層`,'buff');}
 function chaosBuff558_(){const b=state.currentBattle;if(chaosKind558_(b)===68)chaosGain558_(b);}
 function chaosHealEvent558_(healed,b){if(healed<=0||chaosKind558_(b)!==67)return;const c=chaosState558_(b);if(c.healTurn===b.turn)return;c.healTurn=b.turn;chaosGain558_(b);}
-function chaosReduction558_(amount,b){const r=chaosRow558_('chaos_prayer558',b);return r&&chaosLow558_(b)?Math.max(0,Math.floor(amount*(1-Math.min(r.param2,chaosState558_(b).stacks*r.param1))+1e-9)):amount;}
+function chaosReduction558_(amount,b){amount=chaosReduction561_(amount,b);const r=chaosRow558_('chaos_prayer558',b);return r&&chaosLow558_(b)?Math.max(0,Math.floor(amount*(1-Math.min(r.param2,chaosState558_(b).stacks*r.param1))+1e-9)):amount;}
 function chaosAttackBonus558_(b){const r=chaosRow558_('chaos_feast558',b);return r&&!chaosLow558_(b)?1+chaosState558_(b).stacks*r.param1:1;}
-async function chaosReflect558_(b){if(!b)return;const c=b.chaos558;if(!c?.reflect)return;const damage=c.reflect;c.reflect=0;if(b.playerHp<=0)return;const taken=await applyIncomingDamage(damage,'混沌鎧甲反射',false,'magic');reflectAttackFx56_(document.getElementById('enemyCombatant'),document.getElementById('playerCombatant'));log(`【混沌鎧甲】反射 ${taken} 傷害。`);updateBattleNumbers();}
+async function chaosReflect558_(b){if(!b)return;const c=b.chaos558;if(!c?.reflect)return;const damage=c.reflect;c.reflect=0;if(b.playerHp<=0)return;const name=chaosKind561_(b)===70?'混沌終焉':'混沌鎧甲',taken=await applyIncomingDamage(damage,name+'反射',false,'magic');reflectAttackFx56_(document.getElementById('enemyCombatant'),document.getElementById('playerCombatant'));log(`【${name}】反射 ${taken} 傷害。`);updateBattleNumbers();}
 function chaosDebuffs558_(b){return [...new Set(['poison','burning','weakness',...Object.keys(b.statuses?.enemy||{})])].filter(id=>statusDef_(id).category==='debuff'&&(id==='weakness'&&b.enemyPatkDownTurns>0||hasBattleStatus('enemy',id)));}
 function chaosCleanse558_(b,id){removeBattleStatus_('enemy',id);if(id==='weakness'){b.enemyPatkDownTurns=0;b.enemyPatkDownRate=0;}}
 function chaosDispel558_(b){
@@ -10364,9 +10378,9 @@ function chaosDispel558_(b){
 function chaosTags558_(b){const k=chaosKind558_(b);if(!k)return [];const c=chaosState558_(b),low=chaosLow558_(b),r=chaosRow558_(k===66?'chaos_armor558':k===67?'chaos_prayer558':'chaos_feast558',b),tags=[compactStatusTag_('混沌型態',low?'二':'一','buff',r.message)];
  if(k===66)tags.push(compactStatusTag_(low?'三連普攻':'免疫異常／反射',low?'':`${Math.round(r.param1*100)}%`,'buff',r.message));
  else{tags.push(compactStatusTag_(k===67?'混沌逆禱':'混沌饗宴',`${c.stacks} 層`,'buff',r.message));if(k===67&&low)tags.push(compactStatusTag_('減傷',`${Math.round(Math.min(r.param2,c.stacks*r.param1)*100)}%`,'buff'));if(k===68)tags.push(compactStatusTag_('混沌返生',b.revivedOnce?'已使用':'剩餘1次','buff',chaosRow558_('chaos_revive558',b)?.message));}return tags;}
-async function chaosStrike558_(b,e,row,kind,hits,name,onHit){
+async function chaosStrike558_(b,e,row,kind,hits,name,onHit,rawOverride){
  for(let i=0;i<hits&&b.playerHp>0&&b.enemyHp>0;i++){
-  if(state.currentBattle!==b)return;const stats=battleEnemyStats_(),raw=Math.floor(stats[kind==='magic'?'matk':'patk']*row.param1),damage=Math.floor((kind==='magic'?raw:physicalDamage(raw,battlePlayerStats().def))*enemyDamageMultiplier_(b));
+  if(state.currentBattle!==b)return;const stats=battleEnemyStats_(),raw=Math.floor(rawOverride??stats[kind==='magic'?'matk':'patk']*row.param1),damage=Math.floor((kind==='magic'?raw:physicalDamage(raw,battlePlayerStats().def))*enemyDamageMultiplier_(b));
   setBattleVisual(name,`${name}｜第 ${i+1}/${hits} 擊`,'enemy');bossAttackFx55_(document.getElementById('enemyCombatant'),document.getElementById('playerCombatant'),kind,'shadow');playSfx(kind==='magic'?'magic':'physical',{side:'enemy'});await wait(230);
   const shield=pveShieldTotal111_('player',b),hp=b.playerHp,got=await applyIncomingDamage(damage,name,true,kind),landed=!b.playerDodged241&&!(b.invincibleTurns>0)&&(got>0||hp>b.playerHp||shield>pveShieldTotal111_('player',b));
   log(`【${name}】第 ${i+1}/${hits} 擊造成 ${got} 傷害。`);
@@ -10391,6 +10405,59 @@ async function chaosRevive558_(b,e){
  const c=chaosState558_(b),n=c.stacks,row=chaosRow558_('chaos_revive558',b);c.stacks=0;b.revivedOnce=true;b.enemyHp=1;b.enemyPoison=0;b.enemyBurning=0;b.enemyPatkDownTurns=0;if(b.statuses)b.statuses.enemy={};
  battleEffectText55_('enemy','混沌返生：1 HP','heal');updateBattleNumbers();log(`【混沌返生】消耗 ${n} 層，以1 HP復活，立即攻擊 ${1+n} 下。`);
  await chaosStrike558_(b,e,row,'magic',1+n,'混沌返生');
+}
+
+
+/* 69–70: the planning rows own all numerical tuning; one state per battle. */
+function chaosKind561_(b=state.currentBattle){return chaosRow558_('chaos_time561',b)?69:chaosRow558_('chaos_end561',b)?70:0;}
+function chaosState561_(b){return b.chaos561||(b.chaos561={stacks:0,third:false,endTurn:null,beginTurn:null,castTurn:null});}
+function chaosForm561_(b){return chaosState561_(b).third?3:chaosLow558_(b)?2:1;}
+function chaosCastStart561_(b,sk){return chaosKind561_(b)===69&&chaosForm561_(b)===1&&Number(sk.cd)>0&&chaosState561_(b).castTurn!==b.turn;}
+function chaosCastEnd561_(b,sk,eligible){if(!eligible||chaosState561_(b).castTurn===b.turn)return;chaosState561_(b).castTurn=b.turn;const extra=chaosRow558_('chaos_time561',b).duration;b.cooldowns[sk.name]=(b.cooldowns[sk.name]||0)+extra;log(`【混沌裂時】${sk.name} 冷卻額外 +${extra} 回合。`);}
+function chaosBegin561_(b){
+ if(chaosKind561_(b)!==69||b.enemyHp<=0||b.playerHp<=0)return;const c=chaosState561_(b);if(c.beginTurn===b.turn)return;c.beginTurn=b.turn;
+ if(chaosForm561_(b)!==2)return;const ids=chaosDebuffs558_(b);if(!ids.length)return;for(const id of ids)chaosCleanse558_(b,id);
+ const skills=[...new Set(state.equippedSkills||[])].map(id=>skillTemplates[id]).filter(sk=>Number(sk?.cd)>0);
+ if(skills.length){const sk=skills[Math.floor(Math.random()*skills.length)];b.cooldowns[sk.name]=Number(sk.cd);log(`【混沌裂時】解除所有異常，${sk.name} 冷卻重置為 ${sk.cd} 回合。`);}else log('【混沌裂時】解除所有異常。');
+ battleEffectText55_('enemy','混沌裂時：解除異常','buff');
+}
+function chaosEnd561_(b){
+ if(chaosKind561_(b)!==70||b.enemyHp<=0||b.playerHp<=0)return;const c=chaosState561_(b);if(c.endTurn===b.turn)return;c.endTurn=b.turn;
+ const row=chaosRow558_('chaos_end561',b);c.stacks=Math.min(row.stacks,c.stacks+1);
+}
+function chaosReduction561_(amount,b){const r=chaosRow558_('chaos_end561',b);return r&&chaosForm561_(b)===1?Math.max(0,Math.floor(amount*(1-Math.min(r.param2,chaosState561_(b).stacks*r.param1))+1e-9)):amount;}
+function chaosReflectRate561_(b){const r=chaosRow558_('chaos_return561',b);return r&&chaosForm561_(b)===2?chaosState561_(b).stacks*r.param1:0;}
+function chaosEvade561_(b,amount){const r=chaosRow558_('chaos_return561',b);if(!r||chaosForm561_(b)!==3||!(amount>0)||Math.random()>=chaosState561_(b).stacks*r.param2)return false;b.windDodged69=true;playSfx('evasion323');battleEffectText55_('enemy','終焉：迴避!','buff');log('【死亡回歸】迴避本次攻擊。');return true;}
+function chaosClearPlayerBuffs561_(b){
+ for(const id of Object.keys(b.statuses?.player||{}))if(statusDef_(id).category==='buff')removeBattleStatus_('player',id);
+ const buffs=ensureBattleBuffs();for(const k of ['patk','matk','def','omni','regen']){buffs[k+'Turns']=0;buffs[k]=0;}buffs.patkRate=0;buffs.matkRate=0;buffs.crit=0;buffs.regenRate241=0;b.invincibleTurns=0;
+ for(const fx of activeBattleBuffEffects_())fx.turns=0;
+ for(const sh of activeBattleShields_()){sh.hp=0;sh.turns=0;}
+ if(b.magicShield){b.magicShield.hp=0;b.magicShield.turns=0;}b.arcaneStacks=0;b.arcaneCastMultiplier=1;
+}
+function chaosTags561_(b){
+ const kind=chaosKind561_(b);if(!kind)return [];const c=chaosState561_(b),form=chaosForm561_(b),tags=[compactStatusTag_('混沌型態',['','一','二','三'][form],'buff',chaosRow558_(kind===69?'chaos_time561':'chaos_end561',b).message)];
+ if(kind===69)return [...tags,compactStatusTag_(form===1?'技能冷卻 +1':'回合開始淨化／重置冷卻','','buff')];
+ tags.push(compactStatusTag_('終焉',`${c.stacks} 層`,'buff'),compactStatusTag_('死亡回歸',c.third?'已使用':'剩餘1次','buff',chaosRow558_('chaos_rebirth561',b).message));
+ const r=chaosRow558_('chaos_end561',b),extra=chaosRow558_('chaos_return561',b),rate=form===1?Math.min(r.param2,c.stacks*r.param1):c.stacks*(form===2?extra.param1:extra.param2);
+ tags.push(compactStatusTag_(['','減傷','反傷','迴避'][form],`${Math.round(rate*100)}%`,'buff'));return tags;
+}
+async function performChaos561_(b,e){
+ const k=chaosKind561_(b);if(!k)return false;const label=r=>r.message?.match(/【([^】]+)】/)?.[1]||'混沌技能',status=(id,r)=>applyBattleStatus_('player',id,{duration:r.duration,stacks:r.stacks,meta:{skipNextTick47:true}});
+ const skill=chaosRow558_(k===69?'chaos_execution561':'chaos_zero561',b),special=b.turn%skill.value===0&&(k===69||chaosForm561_(b)!==3);
+ if(special&&k===69){await chaosStrike558_(b,e,skill,'physical',1,label(skill),()=>{status(skill.statusId,skill);status('curse',skill);},battlePlayerStats().hp*skill.param1);return true;}
+ if(special){
+  chaosClearPlayerBuffs561_(b);for(const id of chaosDebuffs558_(b))chaosCleanse558_(b,id);log('【萬界歸零】解除玩家所有強化效果與自身所有弱化效果。');
+  await chaosStrike558_(b,e,skill,'magic',1,label(skill));if(b.enemyHp>0)applyBattleStatus_('enemy',skill.statusId,{duration:skill.duration});return true;
+ }
+ const row=chaosRow558_(k===69?'chaos_blades561':'chaos_cut561',b);
+ if(k===69){for(const type of ['physical','magic'])await chaosStrike558_(b,e,row,type,1,label(row),()=>status(row.statusId,row));}
+ else await chaosStrike558_(b,e,row,'physical',row.stacks,label(row),()=>{if(Math.random()<row.chance)status(row.statusId,row);});return true;
+}
+function chaosRevive561_(b,e){
+ const c=chaosState561_(b),r=chaosRow558_('chaos_rebirth561',b);c.stacks=0;c.third=true;c.endTurn=b.turn; // Revival consumes the enemy action; start the new life at zero.
+ b.revivedOnce=true;b.enemyHp=Math.max(1,Math.floor(e.hp*r.param1));for(const id of chaosDebuffs558_(b))chaosCleanse558_(b,id);if(b.statuses)b.statuses.enemy={};b.enemyMirrorShieldHp=0;b.enemyMirrorShieldTurns=0;
+ log(`【死亡回歸】終焉歸零，以 ${Math.round(r.param1*100)}% HP 復活，永久進入第三型態。`);battleEffectText55_('enemy','死亡回歸：第三型態','heal');updateBattleNumbers();
 }
 
 /* 111–115 混沌地帶. Published planning tables own availability and tuning. */
@@ -15220,7 +15287,7 @@ function combatantStatusHtml_(target){
   if(target==='player'&&b.relic144)tags.push(relicLabels144_(b.relicCurses144));
   if(target==='enemy'&&b.relic144){const id=b.enemyData.id;if(id==='dragon'||id==='vampire')tags.push(compactStatusTag_('免疫無法行動','','immune','固有免疫'));if(id==='puppet')tags.push(compactStatusTag_(b.turn%2?'物理姿態':'魔法姿態','對應減傷50%','buff','每回合交替姿態'));if(id==='countdown')tags.push(compactStatusTag_('爆發倒數',`${3-(b.turn-1)%3}回合`,'buff','第3回合魔法攻擊3次'));}
   if(target==='player'&&b.gamblePct141<0&&b.gambleTurn141===b.turn)tags.push(compactStatusTag_('狂賭之骰',`雙攻${b.gamblePct141}%｜1R`,'equipment','本回合雙攻增益，正向加成無上限，最多降低100%（雙攻最低0）'));
-  if(target==='enemy')tags.push(...chaosTags558_(b),...extremeImmuneTags136_(b),...orderTags127_(b),...triStatusHtml117_(b));
+  if(target==='enemy')tags.push(...chaosTags561_(b),...chaosTags558_(b),...extremeImmuneTags136_(b),...orderTags127_(b),...triStatusHtml117_(b));
   if(target==='enemy'&&orion108_(b)){tags.push(compactStatusTag_('聖輝',`${radiance108_(b)}/${orionRow110_('orion_radiance',b)?.param2??0} 層`,'buff',orionRow110_('orion_radiance',b)?.message||'聖輝'));tags.push(compactStatusTag_('閃耀聖光',`閃避${Math.round((orionRow110_('orion_evasion',b)?.chance??0)*100)}%`,'buff','免疫效果依 EnemyBehaviors 設定。'));if(b.orionShield108>0)tags.push(compactStatusTag_('光耀庇護',`${b.orionShield108}｜${b.orionShieldTurns108}R`,'buff','聖光護盾'));}
 
   if(target==='enemy' && state.currentBattle?.worldBoss){
@@ -19334,10 +19401,10 @@ function titleBadgeHtml_(titleId){
   const color=String(t.color||'white').replace(/[^a-z0-9_]/g,'')||'white';
   const style=String(t.borderStyle||'thin').replace(/[^a-z0-9_]/g,'')||'thin';
   const bg=String(t.backgroundStyle||'dark').replace(/[^a-z0-9_]/g,'')||'dark';
-  const allowedBg=new Set(['fracture_armor','inverse_script','devouring_current','none','dark','dark_gradient','color_soft','color_deep','glass','metallic','royal','arcane','flame','ice','void','mirror','hologram','neon','blood','divine','thunder','life','fate','order','blood_eclipse','chain_rift','chitin_core','plague_clock','chaos_nexus']);
+  const allowedBg=new Set(['time_desync','finality_dust','fracture_armor','inverse_script','devouring_current','none','dark','dark_gradient','color_soft','color_deep','glass','metallic','royal','arcane','flame','ice','void','mirror','hologram','neon','blood','divine','thunder','life','fate','order','blood_eclipse','chain_rift','chitin_core','plague_clock','chaos_nexus']);
   const safeBg=allowedBg.has(bg)?bg:'dark';
   const styleMap={
-    fracture_armor:['none','fracture_armor'],inverse_script:['none','inverse_script'],devouring_current:['none','devouring_current'],
+    time_desync:['none','time_desync'],finality_dust:['none','finality_dust'],fracture_armor:['none','fracture_armor'],inverse_script:['none','inverse_script'],devouring_current:['none','devouring_current'],
     blood_eclipse:['blood_eclipse','blood_eclipse'],chain_rift:['chain_rift','chain_rift'],chitin_core:['chitin_core','chitin_core'],plague_clock:['plague_clock','plague_clock'],chaos_nexus:['chaos_nexus','chaos_nexus'],
     order:['order','order'],thunder:['thunder','thunder'],life:['life','life'],fate:['fate','fate'],divine:['divine','divine'],none:['none','none'],thin:['none','thin'],glow:['glow','glow'],strong_glow:['strong_glow','glow'],
     pulse:['pulse','glow'],shine:['shine','thin'],gold_shine:['gold_shine','metallic'],shimmer:['shimmer','thin'],
@@ -22577,6 +22644,7 @@ function worldBossDamageNote_(before,actual,source,b=state.currentBattle){
 async function applyDirectDamageToEnemyLegacy122_(amount,kind='physical',source='玩家攻擊',secondary462=false){
  const b=state.currentBattle;if(!b)return 0;
  b.windDodged69=false;
+ if(chaosEvade561_(b,amount))return 0;
  if(orion108_(b)&&amount>0&&Math.random()<Math.max(0,Math.min(1,orionRow110_('orion_evasion',b)?.chance??0))){playSfx('evasion323');b.windDodged69=true;log(`【閃耀聖光】迴避${source}。`);orionFx111_('radiance');battleEffectText55_('enemy','閃耀聖光：迴避!','buff');return 0;}
  if(shadowBoss77_(b)&&amount>0&&shadowEvasion77_(b)>0&&Math.random()<shadowEvasion77_(b)){playSfx('evasion323');b.windDodged69=true;log(`【暮影潛行】迴避${source}。`);battleEffectText55_('enemy','迴避!','buff');bossElementFx55_(document.getElementById('enemyCombatant'),'shadow');return 0;}
  if(windBoss69_(b)&&amount>0&&Math.random()<windRate69_(b)){playSfx('evasion323');b.windDodged69=true;log(`【狼嚎疾風】閃避${source}（${Math.round(windRate69_(b)*100)}%）。`);battleEffectText55_('enemy','迴避!','buff');bossElementFx55_(document.getElementById('enemyCombatant'),'wind');return 0;}
@@ -23101,6 +23169,7 @@ async function useSkill(i){
  if(!e){toast('敵人資料尚未載入，請重新確認本場戰鬥。');return;}
  const id=state.equippedSkills[i],sk=skillTemplates[id];if(!sk)return;
  if((b.cooldowns[sk.name]||0)>0)return;
+ const chaosCast561=chaosCastStart561_(b,sk);
  tickEnemyActionDebuffs494_();
  const s=battlePlayerStats();
 
@@ -23324,6 +23393,7 @@ async function useSkill(i){
  const petNoCd297=petAllowed297()&&Number(sk.cd||0)>0&&petRolls297(state,'noCooldown',Math.random).some(Boolean);
  const skillCooldown462=Number(sk.cd||0)+(relicCurse144_('cooldown',b)?1:0),equipmentNoCd462=equipmentNoCooldown462_({...sk,cd:skillCooldown462});
  b.cooldowns[sk.name]=petNoCd297||equipmentNoCd462?0:skillCooldown462;
+ chaosCastEnd561_(b,sk,chaosCast561);
  if(petNoCd297)log('【同行寵物】'+sk.name+'不進入冷卻。');
  if((b.healBlockTurns||0)>0)b.healBlockTurns--;
  await wait(BATTLE_PRESENTATION471_.turnTail);
@@ -23584,7 +23654,7 @@ function enemyDamageMultiplier_(b=state.currentBattle){
 }
 function enemyAttackGrowthMultiplier_(b=state.currentBattle){return 1+Math.max(0,Number(b?.enemyAttackBonusRate||0))+(0);}
 function enemyBehaviorMatches_(x,b,e,timing){
-  if(x.action.endsWith('558'))return false;
+  if(x.action.endsWith('558')||x.action.endsWith('561'))return false;
   if(x.action.startsWith('order_'))return false;
   if(x.action.startsWith('ph_'))return false;
   if(x.action.startsWith('tri_'))return false;
@@ -24152,6 +24222,7 @@ async function performCycleAttack47_(x,b,e,s,pc,ec){
 }
 
 async function performConfiguredEnemyAttack_(b,e,s,pc,ec){
+ if(chaosKind561_(b))return performChaos561_(b,e);
  if(chaosKind558_(b))return performChaos558_(b,e);
  if(chaosKind332_(b))return performChaos332_(b,e);
  if(b?.relic144)return relicEnemyAttack144_(b,e);
@@ -24654,7 +24725,7 @@ function mainLoadout74_(stats){
 function mainDamageEligible68_(b){return !!b&&Number.isSafeInteger(Number(b.floor))&&Number(b.floor)>=40&&!b.worldBoss;}
 function mainEnemyDamage68_(b,amount,adjusted558=false){
  if(!adjusted558)amount=chaosReduction558_(amount,b);
- const reflect558=chaosRow558_('chaos_armor558',b)&&!chaosLow558_(b)?chaosRow558_('chaos_armor558',b).param1:0;
+ const reflect558=chaosRow558_('chaos_armor558',b)&&!chaosLow558_(b)?chaosRow558_('chaos_armor558',b).param1:chaosReflectRate561_(b);
  if(b?.extreme130){
   if(b.extremeDefeated130)return 0;
   let n=Math.max(0,Math.trunc(Number(amount)||0)),hp=Math.max(0,b.enemyHp);
@@ -24770,7 +24841,8 @@ async function winBattle(){
   state.battleVisual={phase:'敵人復活',detail:`${e.name} 正在重新凝聚力量…`,busy:true,actor:'enemy'};render();
   document.getElementById('enemyCombatant')?.classList.add('extreme-rise130');playSfx('buff');await waitMs(1000);
   if(state.currentBattle!==b)return;
-  if(rule.row.action==='chaos_revive558')await chaosRevive558_(b,e);
+  if(rule.row.action==='chaos_rebirth561')chaosRevive561_(b,e);
+  else if(rule.row.action==='chaos_revive558')await chaosRevive558_(b,e);
   else if(rule.burn)tryBurningRevive_(b,e);
   else{const x=rule.row;b.revivedOnce=true;b.enemyHp=Math.max(1,Math.trunc(e.hp*(x.param1??.2)));b.enemyPoison=0;b.enemyBurning=0;if(b.statuses)b.statuses.enemy={};if(x.statusId)applyBattleStatus_('enemy',x.statusId,{duration:x.duration||1});log(x.message||`${e.name} 復活了！`);battleEffectText55_('enemy',`復活 +${b.enemyHp} HP`,'heal');}
   state.battleVisual.busy=true;
@@ -24783,6 +24855,7 @@ async function winBattle(){
 }
 
 async function finishEnemyAction134_(b,e){
+ chaosEnd561_(b);
  chaosEnd332_(b,e);
  b.playerDodged241=false;
  const paralyzed=hasBattleStatus('player','paralysis')||b.fxParalysisBlockCooldown;
@@ -24804,6 +24877,7 @@ async function finishEnemyAction134_(b,e){
 
  const __mirrorCycleBefore=mirrorGatekeeperCycleInfo_(b);
  b.turn++;
+ chaosBegin561_(b);
  chaosBegin332_(b,e);
  orderInit127_(b);
 
@@ -28024,7 +28098,9 @@ ENEMY_ART_MAP202_["main_boss115"]={"art": "main_boss115", "name": "混沌王骸�
 for(const [id,name,src,scale] of [
  ['boss116','混沌刑鎧・戈爾薩',assetSrc393_('assets/images/characters/enemies/main/main_boss116.webp'),.86],
  ['boss117','混沌逆禱者・伊格菈',assetSrc393_('assets/images/characters/enemies/main/main_boss117.webp'),.96],
- ['boss118','混沌噬界者・諾克斯',assetSrc393_('assets/images/characters/enemies/main/main_boss118.webp'),.86]
+ ['boss118','混沌噬界者・諾克斯',assetSrc393_('assets/images/characters/enemies/main/main_boss118.webp'),.86],
+ ['boss119','混沌裂時者・瑟拉克',assetSrc393_('assets/images/characters/enemies/main/main_boss119.webp'),.88],
+ ['boss120','混沌終焉・阿撒洛',assetSrc393_('assets/images/characters/enemies/main/main_boss120.webp'),.94]
 ]){
  const key='main_'+id;PIXEL_ART202_[key]=src;ENEMY_ART_MAP202_[key]={art:key,name};ENEMY_FACING203_[key]='left';BOSS_HD266_[key]={src,facing:'left',scale};
 }
