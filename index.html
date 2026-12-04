@@ -10799,7 +10799,9 @@ function fxParse_(key){
  if(m=key.match(/^fx_stat_(hp|def|patk|matk|crit|critDamage)_(flat|percent)_(-?\d+(?:\.\d+)?)$/))return {type:'stat',stat:m[1],mode:m[2],n:+m[3],condition:'always'};
  if(m=key.match(/^fx_stat_(def|patk|matk|crit|critDamage)_(flat|percent)_(-?\d+(?:\.\d+)?)_(fullhp|lowhp|no_buff|has_buff|enemy_debuff)$/))return {type:'stat',stat:m[1],mode:m[2],n:+m[3],condition:m[4]};
  if(m=key.match(/^fx_damage_(all|physical|magic)_percent_(-?\d+(?:\.\d+)?)(?:_(fullhp|lowhp|no_buff|has_buff|enemy_debuff|enemy_lowhp))?$/))return {type:'damage',kind:m[1],n:+m[2],condition:m[3]||'always'};
+ if(m=key.match(/^fx_reduce_direct_percent_(\d+(?:\.\d+)?)_hple_(\d+(?:\.\d+)?)$/))return {type:'reduce',n:+m[1],threshold:+m[2],condition:'direct_hple_'+m[2]};
  if(m=key.match(/^fx_reduce_all_percent_(\d+(?:\.\d+)?)(?:_(fullhp|lowhp|no_buff|has_buff))?$/))return {type:'reduce',n:+m[1],condition:m[2]||'always'};
+ if(m=key.match(/^fx_lifesteal_percent_(\d+(?:\.\d+)?)_hple_(\d+(?:\.\d+)?)$/))return {type:'lifesteal',n:+m[1],threshold:+m[2],condition:'hple_'+m[2]};
  if(m=key.match(/^fx_(lifesteal|healing_gain|shield_gain|reward_gold|reward_exp)_percent_(\d+(?:\.\d+)?)$/))return {type:m[1],n:+m[2]};
  if(m=key.match(/^fx_cooldown_tick_bonus_(-?\d+)$/))return {type:'tick',n:+m[1]};
  if(m=key.match(/^fx_(turnstart|onhit|oncrit|afterhit|cast)_(heal|shield)_maxhp_(\d+(?:\.\d+)?)(?:_(\d+))?$/))return {type:m[2],event:m[1],n:+m[3],duration:Math.max(1,Math.min(99,+(m[4]||2)))};
@@ -10828,6 +10830,10 @@ function fxArenaKeys_(actor){return [...(actor?.equipmentList||Object.values(act
 function fxSum_(keys,type){return keys.reduce((n,k)=>{const f=fxParse_(k);return n+(f?.type===type?f.n:0)},0)}
 function fxCondition_(condition,ctx={}){
  const hp=Number(ctx.hp||0),max=Math.max(1,Number(ctx.maxHp)||1),enemyHp=Number(ctx.enemyHp||0),enemyMax=Math.max(1,Number(ctx.enemyMaxHp)||1);
+ const directThreshold=String(condition).match(/^direct_hple_(\d+(?:\.\d+)?)$/);
+ if(directThreshold)return ctx.directDamage===true&&hp>0&&hp*100<=max*Number(directThreshold[1]);
+ const hpThreshold=String(condition).match(/^hple_(\d+(?:\.\d+)?)$/);
+ if(hpThreshold)return hp>0&&hp*100<=max*Number(hpThreshold[1]);
  if(condition==='fullhp')return hp>=max;
  if(condition==='lowhp')return hp/max<=.3;
  if(condition==='no_buff')return !ctx.hasBuff;
@@ -10850,6 +10856,16 @@ function fxStats_(stats,keys,ctx,conditional=false){
 }
 function fxDamage_(amount,kind,keys,ctx){let pct=0;for(const key of keys){const f=fxParse_(key);if(f?.type==='damage'&&(f.kind==='all'||f.kind===kind)&&fxCondition_(f.condition,ctx))pct+=f.n;}return Math.max(0,Math.trunc(amount*Math.max(0,(100+pct)/100)));}
 function fxReduce_(amount,keys,ctx){let pct=0;for(const key of keys){const f=fxParse_(key);if(f?.type==='reduce'&&fxCondition_(f.condition,ctx))pct+=f.n;}return Math.max(0,Math.trunc(amount*(100-Math.min(90,Math.max(0,pct)))/100));}
+// Conditional equipment buffs are derived from current HP, never stored as timed statuses.
+function fxLifestealKeys552_(keys,hp,maxHp){return keys.filter(k=>{const f=fxParse_(k);return f?.type==='lifesteal'&&fxCondition_(f.condition,{hp,maxHp})});}
+function fxLowHpLeech552_(actor=null){
+ const b=state.currentBattle;if(!actor&&!b)return [];
+ return fxLifestealKeys552_(actor?fxArenaKeys_(actor):fxMainKeys_(),actor?actor.hp:b.playerHp,actor?actor.maxHp:totalStats().hp).filter(k=>fxParse_(k)?.threshold!=null);
+}
+function fxLowHpBuffTags552_(actor=null){
+ const keys=fxLowHpLeech552_(actor);if(!keys.length)return [];
+ return [compactStatusTag_('攻擊吸血',`${Math.min(100,fxSum_(keys,'lifesteal'))}%`,'buff',keys.map(fxDescription_).join('；'))];
+}
 function fxArenaHeal_(actor,raw){
  const amount=Math.max(0,Math.trunc(raw*(100+(fxSum_(fxArenaKeys_(actor),'healing_gain')+arenaEffectNumber_(actor,'healing_received_',0)))/100));
  if(actor.hp<=0||actor.status?.heal_block?.turns>0)return 0;
@@ -10946,7 +10962,7 @@ async function fxEvent_(event,actor=null,target=null,extra=[]){
    const chance=(arena?actor.hp:b.playerHp)/max<f.threshold?f.lowChance:f.chance;if(Math.random()>=chance)continue;
    const raw=Math.trunc(Number(arena?target.maxHp:enemy.hp)*f.n/100),def=arena?Number(target.stats.def||0)*(target.status?.armor_break?.turns>0?.7:1):effectiveEnemyDef_(enemy,b),hit=Math.max(1,Math.trunc(raw-def));
    let actual=0;
-   if(arena){actual=arenaTakeDamage_(target,fxDamage_(hit,'physical',keys,fxArenaContext_(actor,target)),'equipmentProc462',actor);arenaEffectText_(target,`-${actual} 追加`,'damage');}
+   if(arena){actual=arenaTakeDamage_(target,fxDamage_(hit,'physical',keys,fxArenaContext_(actor,target)),'equipmentProc462',actor,'physical');arenaEffectText_(target,`-${actual} 追加`,'damage');}
    else{const missed=b.windDodged69;try{actual=await applyDirectDamageToEnemyLegacy122_(hit,'physical',effectSources44_(key),true);await flushEnemyReactions526_(b);}finally{b.windDodged69=missed;}floatText(document.getElementById('enemyFx'),`-${actual} 追加`,'damage');}
    damage+=actual;effectNotice44_(key,actor,`爆擊追加：敵人最大 HP ×${f.n}% = ${raw}，扣除防禦 ${def}，實際造成 ${actual} 物理傷害（觸發率 ${chance*100}%）。`,`追加傷害 ${actual}`);
   }else if(f.type==='skipCooldown462'){
@@ -11022,8 +11038,10 @@ function fxDescription_(key){
  const stat={hp:'最大 HP',def:'防禦',patk:'物攻',matk:'魔攻',crit:'爆擊率',critDamage:'爆擊傷害'},cond={always:'',fullhp:'滿血時，',lowhp:'自身 HP ≤30% 時，',no_buff:'自身沒有裝備免疫之外的 BUFF 時，',has_buff:'自身有裝備免疫之外的 BUFF 時，',enemy_debuff:'敵人有 Debuff 時，',enemy_lowhp:'敵人 HP ≤30% 時，'},event={turnstart:'回合開始時，',onhit:'每次主動命中後，',oncrit:'每次物理爆擊命中後，',afterhit:'每次受到有效傷害後，',cast:'施放技能時，'},kind={all:'主動傷害',physical:'物理傷害',magic:'魔法傷害'};
  if(f.type==='stat')return `${cond[f.condition]}${stat[f.stat]} ${f.n>=0?'+':''}${f.n}${f.mode==='percent'?'%':(['crit','critDamage'].includes(f.stat)?' 個百分點':'')}`;
  if(f.type==='damage')return `${cond[f.condition]}${kind[f.kind]} ${f.n>=0?'+':''}${f.n}%`;
+ if(f.type==='reduce'&&f.threshold!=null)return `【黃金龍鱗】受擊前 HP ≤ ${f.threshold}% 時，物理與魔法直擊傷害降低 ${f.n}%；不含中毒、燃燒等持續傷害（減傷系列合計上限90%）。`;
  if(f.type==='reduce')return `${cond[f.condition]}受到傷害 -${f.n}%（此系列合計上限90%）`;
  if(f.type==='tick')return `每次自然 CD 倒數額外 ${f.n>=0?'+':''}${f.n} 回合（麻痺時不倒數）`;
+ if(f.type==='lifesteal'&&f.threshold!=null)return `HP ≤ ${f.threshold}% 時獲得【攻擊吸血】：主動攻擊恢復實際造成傷害的 ${f.n}% HP；HP 超過 ${f.threshold}% 時立即失效，不含持續傷害與反傷。`;
  const simple={lifesteal:'主動造成有效傷害的',healing_gain:'恢復量 +',shield_gain:'護盾量 +',reward_gold:'主線通關金幣 +',reward_exp:'主線通關經驗 +'};
  if(simple[f.type])return `${simple[f.type]}${f.n}%${f.type==='lifesteal'?'轉為自身恢復（上限100%）':''}`;
  if(f.type==='heal')return `${event[f.event]}${f.condition==='enemy_debuff'?'若敵人身上有 Debuff，':''}恢復最大 HP ${f.n}%`;
@@ -15064,7 +15082,7 @@ function combatantStatusHtml_(target){
   if(target==='enemy'&&shadowBoss77_(b)){tags.push(compactStatusTag_('夜幕降臨',`爆擊 ${b.shadowCrit77||0}%`,'buff','每回合永久提升5%爆擊率，上限100%；物理爆擊傷害2倍。'));if(shadowEvasion77_(b)>0)tags.push(compactStatusTag_('暮影潛行',`閃避70%｜${Math.min(2,Math.max(0,b.shadowEvasionThrough77-b.turn+1))}R`,'buff','提升攻擊閃避率70%，持續兩個玩家回合；不閃避持續傷害與反傷。'));}
   if(target==='player'){
     // 裝備提供的異常免疫是常駐能力，無論本回合是否剛好擋到異常都直接顯示。
-    tags.push(...equippedImmunityTagsHtml_());
+    tags.push(...equippedImmunityTagsHtml_(),...fxLowHpBuffTags552_());
     if(viewMode_==='desktop')tags.push(...extraEquipment398_(equippedEffectKeys()));
     const buffs=ensureBattleBuffs ? ensureBattleBuffs() : (b.playerBuffs||{});
     for(const sh of activeBattleShields_())tags.push(shieldStatusTag60_(sh));
@@ -16635,6 +16653,8 @@ function artTag202_(key,extra=''){
  return `<img class="${cls}" data-art-key="${key}" src="${PIXEL_ART202_[key]}" ${BOSS_HD266_[key]?`onerror="bossFallback266_(this,'${key}')"`:``} alt="" aria-hidden="true" width="40" height="40" decoding="async">`;
 }
 function objectArt202_(value,kind='equipment'){if(!value)return '';let id=typeof value==='string'?value:value.template||value.ItemID||value.GemID||value.ContentID||value.id;let key=kind+'_'+id;if(!PIXEL_ART202_[key])key=PIXEL_ART_NAMES202_[typeof value==='string'?value:(value.name||value.template||value.id||'')];if(!key&&kind==='equipment'&&typeof value==='object')key=PIXEL_ART_FALLBACK202_[value.slot];return artTag202_(key);}
+PIXEL_ART202_.equipment_goldendragonArmor=assetSrc393_('assets/images/icons/equipment/armor/equipment_goldendragonArmor552.webp');
+PIXEL_ART_NAMES202_['黃金鎧甲']='equipment_goldendragonArmor';
 // v263: reuse ice-blue artwork under a normal-enemy key, preserving wyvern scale.
 PIXEL_ART202_.family_iceWyvern263=PIXEL_ART202_.world_frostDragon;
 ENEMY_FACING203_.family_iceWyvern263=ENEMY_FACING203_.world_frostDragon;
@@ -21997,7 +22017,7 @@ let mobileStatusObservers37_=[];
 function mobilePlayerStatusInfo37_(){
  if(!state.currentBattle)return;
  const shields=activeBattleShields_(),effects=activeBattleBuffEffects_();
- const rows=[];
+ const rows=fxLowHpLeech552_().map(k=>`<div class="battle-status-help-item"><b>攻擊吸血</b><span>${escapeHtml(fxDescription_(k))}</span></div>`);
  for(const sh of shields)rows.push(`<div class="battle-status-help-item"><b>${escapeHtml(sh.name||'護盾')}</b><span>剩餘 ${Number(sh.turns||0)} 回合；護盾 ${Math.max(0,Math.trunc(sh.hp||0))} / ${Math.trunc(sh.max||0)}，受到傷害時優先由護盾承受。</span></div>`);
  for(const fx of effects){const p=[];if(fx.def)p.push(`防禦 +${fx.def}`);if(fx.patkRate)p.push(`物攻 +${Math.round(fx.patkRate*100)}%`);if(fx.matkRate)p.push(`魔攻 +${Math.round(fx.matkRate*100)}%`);if(fx.crit)p.push(`爆擊 +${fx.crit}%`);rows.push(`<div class="battle-status-help-item"><b>${escapeHtml(fx.name||'增益')}</b><span>剩餘 ${Number(fx.turns||0)} 回合；${escapeHtml(p.join('、'))}</span></div>`)}
  const immunity=document.createElement('div');immunity.innerHTML=equippedImmunityTagsHtml_().join('');
@@ -22407,6 +22427,7 @@ async function applyDirectDamageToEnemyLegacy122_(amount,kind='physical',source=
  if(windBoss69_(b)&&amount>0&&Math.random()<windRate69_(b)){playSfx('evasion323');b.windDodged69=true;log(`【狼嚎疾風】閃避${source}（${Math.round(windRate69_(b)*100)}%）。`);battleEffectText55_('enemy','迴避!','buff');bossElementFx55_(document.getElementById('enemyCombatant'),'wind');return 0;}
  if(rockInvincible_(b)){log(`【不動如山】無敵，免疫${source}傷害。`);battleEffectText55_('enemy','無敵：傷害無效','buff');battleAuraFx_(document.getElementById('enemyCombatant'),'shield');return 0;}
  const hpBefore=Math.max(0,b.enemyHp),keys=[...fxMainKeys_(),...fxSkillKeys_(b.fxActiveSkillId)];
+ const leechKeys552=fxLifestealKeys552_(keys,b.playerHp,battlePlayerStats().hp);
  const before=fxDamage_(Math.max(0,Math.trunc(Number(amount)||0)),kind,keys,fxMainContext_(battlePlayerStats().hp));
  effectModifierReport44_(keys,'damage',null,Math.max(0,Math.trunc(Number(amount)||0)),before,fxMainContext_(battlePlayerStats().hp),kind);
  let actual=worldBossDamageAmount_(before,b);worldBossDamageNote_(before,actual,source,b);
@@ -22427,7 +22448,7 @@ async function applyDirectDamageToEnemyLegacy122_(amount,kind='physical',source=
   if(b.orderSkillActive127&&!secondary462)b.orderSkillDamage127=(b.orderSkillDamage127||0)+Math.max(0,Math.min(hpBefore,actual));
   if(landed117&&b.enemyHp>0)triGainCharge117_(b);
   if(rockBoss_(b))updateRockPhase_(b,battleEnemy(b));
-  const stolen=secondary462?0:Math.trunc(Math.min(hpBefore,actual)*Math.min(100,fxSum_(keys,'lifesteal'))/100);if(stolen>0){const restored=resolvePlayerHealing_(stolen,battlePlayerStats().hp,'吸血').healed;const k=keys.find(k=>fxParse_(k)?.type==='lifesteal');effectNotice44_(k,null,`有效傷害 ${Math.min(hpBefore,actual)}，吸血計算 ${stolen}，實際恢復 ${restored} HP。`,`吸血 +${restored}`);}if(!secondary462&&Math.min(hpBefore,actual)>0)await fxEvent_('onhit',null,null,fxSkillKeys_(b.fxActiveSkillId));
+  const stolen=secondary462?0:Math.trunc(Math.min(hpBefore,actual)*Math.min(100,fxSum_(leechKeys552,'lifesteal'))/100);if(stolen>0){const restored=resolvePlayerHealing_(stolen,battlePlayerStats().hp,'吸血').healed;const k=leechKeys552[0];effectNotice44_(k,null,`有效傷害 ${Math.min(hpBefore,actual)}，吸血計算 ${stolen}，實際恢復 ${restored} HP。`,`吸血 +${restored}`);}if(!secondary462&&Math.min(hpBefore,actual)>0)await fxEvent_('onhit',null,null,fxSkillKeys_(b.fxActiveSkillId));
   b.playerTurnDirectDamage=(b.playerTurnDirectDamage||0)+actual;
   const reflectRate=b.worldBoss&&String(b.worldBossSkillKey)==='ancient_xuanwu'?.35:enemyReflectRate_(b);
   if(actual>0&&reflectRate>0){
@@ -22599,8 +22620,9 @@ async function applyIncomingDamageLegacy122_(dmg,source='攻擊',allowReflect=tr
   if(hasBattleStatus('player','brand'))dmg=Math.trunc(dmg*Number(statusDef_('brand').value??1.5));
   if(damageKind==='magic')dmg=magicDefenseDamage525_(dmg,fxMainKeys_(),battlePlayerStats().def);
   const hpBefore=Math.max(0,b.playerHp);
-  let remaining=fxReduce_(Math.max(0,dmg),fxMainKeys_(),fxMainContext_(battlePlayerStats().hp));
-  effectModifierReport44_(fxMainKeys_(),'reduce',null,Math.max(0,dmg),remaining,fxMainContext_(battlePlayerStats().hp));
+  const reductionContext={...fxMainContext_(battlePlayerStats().hp),directDamage:['physical','magic'].includes(damageKind)&&!String(source).includes('反傷')};
+  let remaining=fxReduce_(Math.max(0,dmg),fxMainKeys_(),reductionContext);
+  effectModifierReport44_(fxMainKeys_(),'reduce',null,Math.max(0,dmg),remaining,reductionContext);
   remaining=Math.max(0,Math.trunc(remaining*balancedReduction241_()*(petAllowed297()?petReduction297(state):1)+1e-8));
  const noBuffMultiplier=equippedNoBuffDamageMultiplier_();
   if(remaining>0&&noBuffMultiplier<1&&!emptyMirrorPlayerHasBuff_()){const before44=remaining;remaining=Math.max(0,Math.trunc(remaining*noBuffMultiplier));effectNotice44_(equippedEffectKeys().find(k=>k.startsWith('no_buff_damage_reduction_'))||'no_buff_damage_reduction_10',null,`自身無 BUFF，受到傷害 ${before44}→${remaining}（降低 ${noBuffReductionPercent_(noBuffMultiplier)}%）。`,'無 BUFF 減傷');}
@@ -23332,6 +23354,7 @@ function activePlayerBuffCount_(includeEquipmentImmunity=true){
   const buffs=ensureBattleBuffs();
   if((buffs.patkTurns||0)>0)n++;if((buffs.matkTurns||0)>0)n++;if((buffs.regenTurns||0)>0)n++;
   n+=activeBattleBuffEffects_().length;
+  if(fxLowHpLeech552_().length)n++;
   if((b.invincibleTurns||0)>0)n++;
   const stores=ensureBattleStatuses_();
   for(const [id,entry] of Object.entries(stores?.player||{}))if(statusDef_(id).category==='buff'&&Number(entry?.duration||1)>0)n++;
@@ -24142,7 +24165,7 @@ async function enemyTurnVisualLegacy130(){
      const physical=Math.max(1,physicalDamage(patk,s.def));
      setBattleVisual(`${e.name}雙重猛擊`,`第一擊｜物攻 ${patk} − 玩家防禦 ${s.def}，造成 <strong>${physical}</strong> 物理傷害。`,'enemy');
      playSfx('physical');drawRay(ec,pc,'enemy');await wait(260);
-     const pTaken=await applyIncomingDamage(physical,`${e.name}物理攻擊`,true);actual+=pTaken;
+     const pTaken=await applyIncomingDamage(physical,`${e.name}物理攻擊`,true,'physical');actual+=pTaken;
      if(pTaken>0){hitFx(pc);floatText(document.getElementById('playerFx'),`-${pTaken} 物理`,'damage');log(`【狂暴雙擊】${e.name} 造成 ${pTaken} 物理傷害。`);}
      if(b.playerHp>0){
        setBattleVisual(`${e.name}雙重猛擊`,`第二擊｜魔攻 ${matk}，造成 <strong>${matk}</strong> 魔法傷害。`,'enemy');
@@ -26460,10 +26483,11 @@ function arenaEffectKeys_(x){return [...new Set(arenaEffectEntries46_(x).map(e=>
 function arenaEffectNumber_(x,prefix,fallback=0){for(const k of arenaEffectKeys_(x)){const m=k.match(new RegExp('^'+prefix+'(-?\\d+(?:\\.\\d+)?)$','i'));if(m&&Number.isFinite(Number(m[1])))return Number(m[1])}return fallback}
 function arenaHasEffect_(x,key){return arenaEffectKeys_(x).includes(key)}
 function emptyMirrorArenaHasBuff_(x){
+ if(fxLowHpLeech552_(x).length)return true;
  if(Object.values(x.buff||{}).some(turns=>Number(turns)>0)||arenaShieldTotal60_(x)>0)return true;
  return Object.entries(x.status||{}).some(([id,entry])=>statusDef_(id)?.category==='buff'&&Number(entry?.turns||0)>0);
 }
-function arenaHasBuff_(x){return Object.keys(x.buff||{}).length>0||arenaShieldTotal60_(x)>0}
+function arenaHasBuff_(x){return fxLowHpLeech552_(x).length>0||Object.keys(x.buff||{}).length>0||arenaShieldTotal60_(x)>0}
 async function arenaVisual_(actor,target,kind,text='',impactDelay=320){
  const audioOptions221={side:actor===arenaBattle_?.attacker?'player':'enemy',skillId:actor?.fxActiveSkillId};
  const a=arenaCombatantEl_(actor),t=arenaCombatantEl_(target),fx=arenaFxEl_(target);
@@ -26534,9 +26558,10 @@ function arenaResult59_(b){
 function arenaTakeDamage_(target,amount,kind='damage',source=null,damageKind='damage'){
  if(!target||target.hp<=0)return 0;
  if(damageKind==='magic'||kind==='shieldReflect'){arenaRefreshConditionalStats_(target);const def=Number(target.stats.def||0)*(target.status?.armor_break?.turns>0?Number(statusDef_('armor_break').value??.2):1);amount=magicDefenseDamage525_(amount,fxArenaKeys_(target),def);}
- let dmg=fxReduce_(Math.max(0,Math.trunc(Number(amount)||0)),fxArenaKeys_(target),fxArenaContext_(target,source));
+ const reductionContext={...fxArenaContext_(target,source),directDamage:['damage','equipmentProc462'].includes(kind)&&['physical','magic'].includes(damageKind)};
+ let dmg=fxReduce_(Math.max(0,Math.trunc(Number(amount)||0)),fxArenaKeys_(target),reductionContext);
  if(target.status.invincible?.turns>0){arenaLog_(`${target.name} 的【無敵】免疫 ${dmg} 傷害。`);arenaVisual_(target,source||target,'buff','無敵');return 0}
- effectModifierReport44_(fxArenaKeys_(target),'reduce',target,Math.max(0,Math.trunc(Number(amount)||0)),dmg,fxArenaContext_(target,source));
+ effectModifierReport44_(fxArenaKeys_(target),'reduce',target,Math.max(0,Math.trunc(Number(amount)||0)),dmg,reductionContext);
  dmg=Math.max(0,Math.trunc(dmg*balancedReduction241_(target)+1e-8));
  const multiplier=arenaNoBuffDamageMultiplier_(target);if(dmg>0&&multiplier<1&&!emptyMirrorArenaHasBuff_(target)){const before=dmg,reduce=noBuffReductionPercent_(multiplier);dmg=Math.max(0,Math.trunc(dmg*multiplier));const matched=arenaEffectKeys_(target).find(k=>String(k).startsWith('no_buff_damage_reduction_'))||'no_buff_damage_reduction_10',src=arenaEffectSourceName_(target,matched);arenaLog_(`${target.name} 的【${src}】觸發：受到傷害 ${before} → ${dmg}（-${reduce}%）。`);arenaEffectText_(target,`【${src}】觸發`,'buff',60);arenaEffectText_(target,`傷害 -${reduce}%`,'buff',260)}
  if(target.status.block?.turns>0&&dmg>0){const before=dmg;dmg=Math.max(0,Math.trunc(dmg*Number(statusDef_('block')?.value||.1)));delete target.status.block;playSfx('block221');arenaLog_(`${target.name}【格擋】${before} → ${dmg}。`);arenaEffectText_(target,`格擋 ${before-dmg}`,'buff')}
@@ -26595,6 +26620,7 @@ async function arenaHit_(actor,target,amount,visualKind='physical',text=''){
   if(pct>0){const before=amount;amount=Math.trunc(amount*(100+pct)/100);effectNotice44_(`magic_damage_vs_debuff_${pct}`,actor,`敵人有 Debuff，魔法傷害 ${before}→${amount}（+${pct}%）。`,`魔傷 +${pct}%`)}
  }
  const keys=[...fxArenaKeys_(actor),...fxSkillKeys_(actor.fxActiveSkillId)];
+ const leechKeys552=fxLifestealKeys552_(keys,actor.hp,actor.maxHp);
  const modifierBefore44=amount;
  amount=fxDamage_(amount,visualKind==='magic'?'magic':'physical',keys,fxArenaContext_(actor,target));if(text)text=text.replace(/^-\d+/,`-${amount}`);
  await arenaVisual_(actor,target,visualKind,text||`-${Math.max(0,Math.trunc(amount))}`);
@@ -26604,7 +26630,7 @@ async function arenaHit_(actor,target,amount,visualKind='physical',text=''){
  if(got>0||shield144>(target.shields||[]).reduce((n,s)=>n+s.hp,0))goldenHeal144_(golden144,actor);
  if(got<=0&&shield144>arenaShieldTotal60_(target)&&!actor.attackMissed241)await chaosFxEvent332_('onhit',actor,target,fxSkillKeys_(actor.fxActiveSkillId));
  if(actor.orderSkillActive127)actor.orderSkillDamage127=(actor.orderSkillDamage127||0)+got;
- if(got>0){const steal=Math.trunc(got*Math.min(100,fxSum_(keys,'lifesteal'))/100);const restored=fxArenaHeal_(actor,steal);if(steal>0)effectNotice44_(keys.find(k=>fxParse_(k)?.type==='lifesteal'),actor,`有效傷害 ${got}，吸血計算 ${steal}，實際恢復 ${restored} HP。`,`吸血 +${restored}`);await fxEvent_('onhit',actor,target,fxSkillKeys_(actor.fxActiveSkillId));if(visualKind==='crit')extraDamage462+=await fxEvent_('oncrit',actor,target,fxSkillKeys_(actor.fxActiveSkillId));}
+ if(got>0){const steal=Math.trunc(got*Math.min(100,fxSum_(leechKeys552,'lifesteal'))/100);const restored=fxArenaHeal_(actor,steal);if(steal>0)effectNotice44_(leechKeys552[0],actor,`有效傷害 ${got}，吸血計算 ${steal}，實際恢復 ${restored} HP。`,`吸血 +${restored}`);await fxEvent_('onhit',actor,target,fxSkillKeys_(actor.fxActiveSkillId));if(visualKind==='crit')extraDamage462+=await fxEvent_('oncrit',actor,target,fxSkillKeys_(actor.fxActiveSkillId));}
  arenaProcOnHitEffects_(actor,target,visualKind==='crit');
  render();return got+extraDamage462
 }
@@ -26975,7 +27001,7 @@ function opponentArcaneMeter187_(value,suppressed=false){
  return `<span class="arcane-meter arcane-meter187 ${suppressed?'arcane-disabled':''}" aria-label="魔導 ${n} 層，上限 3 層${suppressed?'，忘卻中':''}"><b>魔導</b><span class="arcane-pips" aria-hidden="true">${[1,2,3].map(i=>`<i class="${i<=n?'filled':''}"></i>`).join('')}</span></span>`;
 }
 function arenaCombatantStatusHtml_(x){
- const tags=[];if(x?.buff?.godspeedSlash368>0)tags.push(compactStatusTag_('神速斬擊',`迴避+15%｜${x.buff.godspeedSlash368}R`,'buff','增加15個百分點迴避'));if(x?.buff?.enchantedBlade368>0)tags.push(compactStatusTag_('附魔之刃',`雙攻+35%｜${x.buff.enchantedBlade368}R`,'buff','雙攻提升35%'));if(x?.gamblePct141<0)tags.push(compactStatusTag_('狂賭之骰',`雙攻${x.gamblePct141}%｜1R`,'equipment','本回合雙攻增益，正向加成無上限，最多降低100%（雙攻最低0）'));
+ const tags=fxLowHpBuffTags552_(x);if(x?.buff?.godspeedSlash368>0)tags.push(compactStatusTag_('神速斬擊',`迴避+15%｜${x.buff.godspeedSlash368}R`,'buff','增加15個百分點迴避'));if(x?.buff?.enchantedBlade368>0)tags.push(compactStatusTag_('附魔之刃',`雙攻+35%｜${x.buff.enchantedBlade368}R`,'buff','雙攻提升35%'));if(x?.gamblePct141<0)tags.push(compactStatusTag_('狂賭之骰',`雙攻${x.gamblePct141}%｜1R`,'equipment','本回合雙攻增益，正向加成無上限，最多降低100%（雙攻最低0）'));
  if(x?.passive==='mageAptitudeII')tags.push(x===arenaBattle_?.defender?opponentArcaneMeter187_(x.arcaneStacks,!arenaMageAptitudeIIActive_(x)):arcaneMeterHtml_(x.arcaneStacks,!arenaMageAptitudeIIActive_(x)));
  for(const [id,v] of Object.entries(x?.status||{})){
   if(Number(v?.turns||0)<=0)continue;

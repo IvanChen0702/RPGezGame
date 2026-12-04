@@ -1,0 +1,28 @@
+{
+  "Equipment": [
+    {
+      "ItemID": "goldendragonArmor",
+      "Name": "黃金鎧甲",
+      "Slot": "armor",
+      "Rarity": "傳說",
+      "等級": "85",
+      "HP": 220,
+      "DEF": 45,
+      "PATK": 0,
+      "MATK": 0,
+      "Crit": 0,
+      "CritDamage": 0,
+      "BasePrice": 500,
+      "BaseSockets": 0,
+      "IconSymbol": "🛡️",
+      "EffectKey": "fx_reduce_direct_percent_25_hple_50|fx_lifesteal_percent_25_hple_50"
+    }
+  ],
+  "RelicPools": [
+    {
+      "Enabled": true,
+      "PoolType": "BOSS_EQUIPMENT",
+      "ContentID": "goldendragonArmor"
+    }
+  ]
+}
