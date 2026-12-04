@@ -10157,6 +10157,16 @@ html.mobile-ui body .r544e .r544echests>button{grid-template-columns:30px minmax
 }
 }
 </style>
+
+<style id="challenge-chapters555">
+@layer desktopViewport421{
+html body #app #page .story349.challenge-chapters555{grid-template-rows:54px 36px 40px minmax(150px,1fr) 220px!important;}
+html body #app #page .challenge-tabs555{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:1fr!important;}
+html body #app #page .challenge-route555 .route-nodes349{inset:4px 12px!important;}
+html.mobile-ui body #app #page .story349.challenge-chapters555{grid-template-rows:40px 28px 28px minmax(100px,1fr) 174px!important;min-height:0!important;}
+html.mobile-ui body #app #page .challenge-chapters555{--node-size351:36px!important;}
+}
+</style>
 <style id="entry-header551">
 @layer desktopViewport421{
 html body #app #page .entry-heading549{box-sizing:border-box!important;position:relative!important;isolation:isolate!important;display:grid!important;grid-template-columns:minmax(0,1fr) 60px!important;align-items:center!important;gap:10px!important;flex:none!important;width:100%!important;min-width:0!important;height:54px!important;min-height:54px!important;max-height:54px!important;padding:7px 12px!important;margin:0!important;overflow:hidden!important;border:1px solid #756548!important;border-radius:7px!important;background:linear-gradient(90deg,#111a20ed 0%,#111a20a6 60%,#111a20e8 100%),var(--entry-art549) center 44%/cover!important;box-shadow:inset 0 1px #eed8a41a,inset 0 -1px #d4b87718!important;}
@@ -18026,13 +18036,13 @@ function renderEntrance349_(){
 }
 function renderLobby349_(){if(viewMode_==='desktop'&&townWindow311_?.route==='combatHub')return lobby402_();return `<nav class="mode-tabs349" aria-label="戰鬥模式">${battleTabs349_.map(([id,name])=>`<button type="button" aria-pressed="${id===mobilePrepareModeTab_}" onclick="selectBattleTab349_('${id}')">${escapeHtml(name)}</button>`).join('')}</nav><div class="mode-content349">${battleCardsHtml349_()}</div>`;}
 function renderStory349_(){
- const challenge=battleView349_.challenge,max=Number(state.maxCleared)||0,chap=battleView349_.chapter,from=challenge?51:chap*5+1,to=challenge?Math.max(51,mainRouteInfo47_(true).high):from+4;
- const count=challenge?Math.max(0,max-50):Math.min(50,max),meta=challenge?{name:'BOSS 挑戰',icon:'♜'}:battleChapterMeta_(from);
- const entries=challenge?Array.from({length:Math.max(0,to-50)},(_,i)=>i+51):Array.from({length:5},(_,i)=>from+i);
+ const challenge=battleView349_.challenge,max=Number(state.maxCleared)||0,chap=battleView349_.chapter,from=challenge?51+chap*10:chap*5+1,to=from+(challenge?9:4);
+ const count=challenge?Math.max(0,Math.min(20,max-50)):Math.min(50,max),meta=battleChapterMeta_(from);
+ const entries=Array.from({length:challenge?10:5},(_,i)=>from+i);
  const coords=[[12,52],[31,35],[50,52],[69,35],[88,52]];
  const rows=Math.max(1,Math.ceil(entries.length/5));
  const nodes=entries.map((f,i)=>{const st=battleStage349_(f),xy=challenge?[12+(i%5)*19,(Math.floor(i/5)+.5)*100/rows]:coords[i],selected=f===battleView349_.floor;return `<button type="button" id="stage349-${f}" ${entryLockedAttrs508_(!st.canStart,!st.exists?'關卡資料尚未開放':st.locked?'通關第 '+(f-1)+' 關後解鎖':'通關第 10 關後可重新挑戰')} class="stage-node349 ${st.locked?'locked349':st.cleared?'cleared349':'ready349'} ${st.boss?'boss349':''} ${selected?'selected349':''}" style="left:${xy[0]}%;top:${xy[1]}%" onclick="selectFloor349_(${f})" aria-pressed="${selected}" aria-label="第${f}關，${st.locked?'尚未解鎖':st.cleared?'已通關':'可挑戰'}"><b>${f}</b><i>${battleIcon349_(st.locked?'lock':st.cleared?'check':st.boss?'boss':'story')}</i></button>`;}).join('');
- return `<section class="story349 ${challenge?'':'compact-story550'}">${modeEntryHead547_(challenge?'挑戰關卡':'主線冒險',challenge?'challenge':'main',`已通關 ${count} / ${challenge?Math.max(0,to-50):50}`,'story-top349')}${challenge?'':`<nav class="chapter-tabs349" aria-label="10個主線章節">${Array.from({length:10},(_,i)=>{const locked=max<(i*5);return `<button type="button" ${entryLockedAttrs508_(locked,'通關第 '+(i*5)+' 關後解鎖')} aria-pressed="${i===chap}" onclick="selectChapter349_(${i})"><span>第${i+1}章</span>${locked?battleIcon349_('lock'):''}</button>`}).join('')}</nav>`}<div class="chapter-title349"><div><small>${challenge?'BOSS CHALLENGE':'CHAPTER '+String(chap+1).padStart(2,'0')}</small><h4>${escapeHtml(meta.name)}</h4></div><span>第 ${from}–${to} 關</span></div><div class="route-map349 ${challenge?'challenge-map349':''}" style="--boss-rows351:${rows};--map-art:url('${routeBackground351_()}')"><div class="map-image349" aria-hidden="true"></div>${challenge?'':`<svg class="route-trail349" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M12 52 L31 35 50 52 69 35 88 52"/></svg>`}<div class="route-nodes349">${nodes}</div></div><div class="stage-info349" aria-live="polite">${renderStageInfo349_()}</div></section>`;
+ return `<section class="story349 compact-story550 ${challenge?'challenge-chapters555':''}">${modeEntryHead547_(challenge?'挑戰關卡':'主線冒險',challenge?'challenge':'main',`已通關 ${count} / ${challenge?20:50}`,'story-top349')}${challenge?`<nav class="chapter-tabs349 challenge-tabs555" aria-label="挑戰章節">${['眾神殿堂','渾沌魔界'].map((name,i)=>`<button type="button" ${entryLockedAttrs508_(max<50+i*10,'通關第 '+(50+i*10)+' 關後解鎖')} aria-pressed="${i===chap}" onclick="selectChapter349_(${i})"><span>第${i+1}章 · ${name}</span>${max<50+i*10?battleIcon349_('lock'):''}</button>`).join('')}</nav>`:`<nav class="chapter-tabs349" aria-label="10個主線章節">${Array.from({length:10},(_,i)=>{const locked=max<(i*5);return `<button type="button" ${entryLockedAttrs508_(locked,'通關第 '+(i*5)+' 關後解鎖')} aria-pressed="${i===chap}" onclick="selectChapter349_(${i})"><span>第${i+1}章</span>${locked?battleIcon349_('lock'):''}</button>`}).join('')}</nav>`}<div class="chapter-title349"><div><small>${'CHAPTER '+String(chap+1).padStart(2,'0')}</small><h4>${escapeHtml(meta.name)}</h4></div><span>第 ${from}–${to} 關</span></div><div class="route-map349 ${challenge?'challenge-route555':''}" style="--boss-rows351:${rows};--map-art:url('${routeBackground351_()}')"><div class="map-image349" aria-hidden="true"></div>${challenge?'':`<svg class="route-trail349" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M12 52 L31 35 50 52 69 35 88 52"/></svg>`}<div class="route-nodes349">${nodes}</div></div><div class="stage-info349" aria-live="polite">${renderStageInfo349_()}</div></section>`;
 }
 function stageDropRows349_(e){
  if(!e)return [];
@@ -18090,12 +18100,13 @@ function replaceBattleBody349_(focusId){
 }
 function selectBattleTab349_(tab){if(!battleTabs349_.some(x=>x[0]===tab)||tab===mobilePrepareModeTab_)return;mobilePrepareModeTab_=tab;battleView349_.story=false;replaceBattleBody349_();}
 function closeStory349_(){battleView349_.story=false;replaceBattleBody349_();}
-function selectChapter349_(chapter){const c=Math.max(0,Math.min(9,Math.trunc(chapter)));if(c===battleView349_.chapter)return;battleView349_.chapter=c;battleView349_.floor=c*5+1;replaceBattleBody349_();}
+function stageChapter555_(floor){const f=Math.max(1,Math.trunc(Number(floor)||1));return f>50?Math.min(1,Math.floor((f-51)/10)):Math.min(9,Math.floor((f-1)/5));}
+function selectChapter349_(chapter){const challenge=battleView349_.challenge,c=Math.max(0,Math.min(challenge?1:9,Math.trunc(chapter))),from=challenge?51+c*10:c*5+1;if(c===battleView349_.chapter||Number(state.maxCleared)<from-1)return;battleView349_.chapter=c;battleView349_.floor=from;replaceBattleBody349_();}
 function selectFloor349_(floor){if(floor===battleView349_.floor)return;battleView349_.floor=floor;replaceBattleBody349_('stage349-'+floor);}
 async function openStory349_(challenge=false){
  if(activeBattleNow()){toast('戰鬥尚未結束，請先確認戰鬥結果。');return;}
  if(challenge&&Number(state.maxCleared)<50){await gameAlert_('通關第 50 關後開放挑戰關卡。','尚未解鎖');return;}
- return withPlanningEntry142_(()=>{const f=challenge?Math.min(mainRouteInfo47_(true).high,Math.max(51,(Number(state.maxCleared)||0)+1)):Math.min(50,Math.max(1,(Number(state.maxCleared)||0)+1));battleView349_={story:true,challenge,chapter:Math.min(9,Math.floor((f-1)/5)),floor:f};replaceBattleBody349_();});
+ return withPlanningEntry142_(()=>{const f=challenge?Math.min(mainRouteInfo47_(true).high,Math.max(51,(Number(state.maxCleared)||0)+1)):Math.min(50,Math.max(1,(Number(state.maxCleared)||0)+1));battleView349_={story:true,challenge,chapter:stageChapter555_(f),floor:f};replaceBattleBody349_();});
 }
 function startStage349_(){const st=battleStage349_(battleView349_.floor);if(!st.canStart||battleEntryPending_)return;return enterBattleFromPrepare_(st.floor);}
 let battleResize349_=null;
@@ -20196,7 +20207,7 @@ function catalogGoFloor_(floor){
  equipmentHoldCancel260_(true);prepareTooltipHide_();document._closeGemTooltip113?.();cancelDrop350_();
  document.getElementById('dropDialog350')?.close();
  mainStagePreviewFloor_=floor;mobilePrepareModeTab_='main';
- battleView349_={story:true,challenge:floor>50,chapter:Math.min(9,Math.floor((floor-1)/5)),floor};
+ battleView349_={story:true,challenge:floor>50,chapter:stageChapter555_(floor),floor};
  state.page=viewMode_==='mobile'?'combatHub':'prepare';render();toast(`已選定第 ${floor} 關，準備完成後按開始挑戰。`);
 }
 
@@ -21821,7 +21832,7 @@ function battleEquipmentListHtml_(){
 function battleChapterMeta_(floor){
  const f=Number(floor)||1,names=['荒野試煉・前篇','荒野試煉・後篇','火龍地帶','亡靈冰墓','帝都禁城','機械禁區','深海魔域','星霜遺跡','時之王城','終焉鏡界'];
  const idx=Math.max(0,Math.min(9,Math.floor((f-1)/5)));
- return {name:f>60?'混沌領域':f>50?'諸神試煉':names[idx],icon:'✦',chapter:idx+1};
+ return {name:f>60?'渾沌魔界':f>50?'眾神殿堂':names[idx],icon:'✦',chapter:idx+1};
 }
 function battleImpactFx_(target,kind='physical'){
   if(pixelEmit192_('hit',pixelSide192_(target),{duration:300}))return;
@@ -28873,11 +28884,11 @@ let questRewardScope376=0;
 const questMutationBase376=questMutation368;questMutation368=async function(action,payload){const rewards=['quest/accept','quest/claim'].includes(action);if(rewards)questRewardScope376++;try{return await questMutationBase376(action,payload);}finally{if(rewards)questRewardScope376--;}};
 const questShowAcquiredBase376=showAcquiredItems369;showAcquiredItems369=function(rows,key=''){if(!questRewardScope376)return Promise.resolve();return questShowAcquiredBase376(rows,key);};
 
-function questModeAfterBattle376(b){return Number(b.floor)>=51&&Number(b.floor)<=65?'challenge':'main';}
+function questModeAfterBattle376(b){return Number(b.floor)>=51&&Number(b.floor)<=70?'challenge':'main';}
 selectAfterWin92_=async function(){
  const b=state.currentBattle;if(!b?.won||(b.ticket78&&!b.settled78))return;
  const mode=questModeAfterBattle376(b),floor=Number(b.floor);await afterWin('shop');if(state.currentBattle)return;
- mobilePrepareModeTab_='main';battleView349_={story:true,challenge:mode==='challenge',chapter:Math.min(9,Math.max(0,Math.floor((floor-1)/5))),floor};
+ mobilePrepareModeTab_='main';battleView349_={story:true,challenge:mode==='challenge',chapter:stageChapter555_(floor),floor};
  state.page=viewMode_==='mobile'?'combatHub':'prepare';save();render();
 };
 // Counts include owned protected material; only explicitly selected, unprotected instances can be surrendered.
