@@ -4387,7 +4387,7 @@ function validate(d){
  for(const key of ['MainRecordStartFloor','MainStoryEndFloor','WorldBossUnlockFloor','ExtremeUnlockFloor','RelicUnlockFloor','ArenaUnlockFloor','ChallengeUnlockFloor'])if(!Number.isFinite(Number(cfg(d,key,undefined))))throw Error('缺少遊戲設定：'+key);
  for(const k of ['Enemies','EnemyBehaviors','EnemyModules','BossPhases','Skills','Equipment','Gems','RelicConfig'])if(!Array.isArray(d[k]))throw Error('缺少企劃表：'+k);
  const rows=d.Enemies.filter(enabled),floors=rows.map(r=>Number(r.Floor));
- if(rows.length!==65||new Set(floors).size!==65||floors.some(f=>!Number.isInteger(f)||f<1||f>65)||new Set(rows.map(r=>r.EnemyID)).size!==65)throw Error('主線必須為不重複的1～65關。');
+ const high=Math.max(0,...floors);if(high<65||high>70||rows.length!==high||new Set(floors).size!==high||floors.some(f=>!Number.isInteger(f)||f<1)||new Set(rows.map(r=>r.EnemyID)).size!==high)throw Error('關卡必須由1連續至最高開放關卡（65～70），且敵人ID不得重複。');
  for(const r of rows)for(const k of ['BaseHP','BaseDEF','BasePATK','BaseMATK','EXP','Gold','FirstClearStone'])if(!Number.isFinite(Number(r[k]))||Number(r[k])<0)throw Error('敵人數值無效：'+r.EnemyID+'/'+k);
  const mods=new Map(d.EnemyModules.filter(enabled).map(r=>[r.ModuleID,r]));
  for(const r of d.EnemyBehaviors.filter(enabled))if(!mods.has(r.ModuleID))throw Error('未知敵人積木：'+r.ModuleID);

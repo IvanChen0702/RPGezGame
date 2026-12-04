@@ -201,7 +201,7 @@ function validate(d){
  for(const key of ['MainRecordStartFloor','MainStoryEndFloor','WorldBossUnlockFloor','ExtremeUnlockFloor','RelicUnlockFloor','ArenaUnlockFloor','ChallengeUnlockFloor'])if(!Number.isFinite(Number(cfg(d,key,undefined))))throw Error('缺少遊戲設定：'+key);
  for(const k of ['Enemies','EnemyBehaviors','EnemyModules','BossPhases','Skills','Equipment','Gems','RelicConfig'])if(!Array.isArray(d[k]))throw Error('缺少企劃表：'+k);
  const rows=d.Enemies.filter(enabled),floors=rows.map(r=>Number(r.Floor));
- if(rows.length!==65||new Set(floors).size!==65||floors.some(f=>!Number.isInteger(f)||f<1||f>65)||new Set(rows.map(r=>r.EnemyID)).size!==65)throw Error('主線必須為不重複的1～65關。');
+ const high=Math.max(0,...floors);if(high<65||high>70||rows.length!==high||new Set(floors).size!==high||floors.some(f=>!Number.isInteger(f)||f<1)||new Set(rows.map(r=>r.EnemyID)).size!==high)throw Error('關卡必須由1連續至最高開放關卡（65～70），且敵人ID不得重複。');
  for(const r of rows)for(const k of ['BaseHP','BaseDEF','BasePATK','BaseMATK','EXP','Gold','FirstClearStone'])if(!Number.isFinite(Number(r[k]))||Number(r[k])<0)throw Error('敵人數值無效：'+r.EnemyID+'/'+k);
  const mods=new Map(d.EnemyModules.filter(enabled).map(r=>[r.ModuleID,r]));
  for(const r of d.EnemyBehaviors.filter(enabled))if(!mods.has(r.ModuleID))throw Error('未知敵人積木：'+r.ModuleID);
@@ -10297,6 +10297,60 @@ function syncBannerCoin333_(){
 window.addEventListener('resize',syncBannerCoin333_,{passive:true});
 
 </script><script data-ui360="chaos.js">
+/* 66–68: tuning is compiled from EnemyModules / EnemyBehaviors. */
+function chaosRow558_(action,b=state.currentBattle){return (enemyBehaviors[b?.enemyKey]||[]).find(x=>x.action===action);}
+function chaosKind558_(b=state.currentBattle){return chaosRow558_('chaos_armor558',b)?66:chaosRow558_('chaos_prayer558',b)?67:chaosRow558_('chaos_feast558',b)?68:0;}
+function chaosState558_(b=state.currentBattle){return b.chaos558||(b.chaos558={stacks:0,healTurn:null,reflect:0});}
+function chaosLow558_(b=state.currentBattle){return b.enemyHp<battleEnemy(b).hp*.5;}
+function chaosGain558_(b,n=1){if(!b||b.enemyHp<=0||!chaosKind558_(b))return;const c=chaosState558_(b);c.stacks+=n;battleEffectText55_('enemy',`${chaosKind558_(b)===67?'混沌逆禱':'混沌饗宴'} ${c.stacks} 層`,'buff');}
+function chaosBuff558_(){const b=state.currentBattle;if(chaosKind558_(b)===68)chaosGain558_(b);}
+function chaosHealEvent558_(healed,b){if(healed<=0||chaosKind558_(b)!==67)return;const c=chaosState558_(b);if(c.healTurn===b.turn)return;c.healTurn=b.turn;chaosGain558_(b);}
+function chaosReduction558_(amount,b){const r=chaosRow558_('chaos_prayer558',b);return r&&chaosLow558_(b)?Math.max(0,Math.floor(amount*(1-Math.min(r.param2,chaosState558_(b).stacks*r.param1))+1e-9)):amount;}
+function chaosAttackBonus558_(b){const r=chaosRow558_('chaos_feast558',b);return r&&!chaosLow558_(b)?1+chaosState558_(b).stacks*r.param1:1;}
+async function chaosReflect558_(b){if(!b)return;const c=b.chaos558;if(!c?.reflect)return;const damage=c.reflect;c.reflect=0;if(b.playerHp<=0)return;const taken=await applyIncomingDamage(damage,'混沌鎧甲反射',false,'magic');reflectAttackFx56_(document.getElementById('enemyCombatant'),document.getElementById('playerCombatant'));log(`【混沌鎧甲】反射 ${taken} 傷害。`);updateBattleNumbers();}
+function chaosDebuffs558_(b){return [...new Set(['poison','burning','weakness',...Object.keys(b.statuses?.enemy||{})])].filter(id=>statusDef_(id).category==='debuff'&&(id==='weakness'&&b.enemyPatkDownTurns>0||hasBattleStatus('enemy',id)));}
+function chaosCleanse558_(b,id){removeBattleStatus_('enemy',id);if(id==='weakness'){b.enemyPatkDownTurns=0;b.enemyPatkDownRate=0;}}
+function chaosDispel558_(b){
+ const choices=[],buffs=ensureBattleBuffs();
+ for(const id of Object.keys(b.statuses?.player||{})){const d=statusDef_(id);if(d.category==='buff'&&d.dispellable!==false&&d.cleansable!==false&&!d.uncleansable&&hasBattleStatus('player',id))choices.push(()=>removeBattleStatus_('player',id));}
+ for(const k of ['patk','matk','def','omni','regen'])if(buffs[k+'Turns']>0)choices.push(()=>{buffs[k+'Turns']=0;buffs[k]=0;if(k==='omni'){buffs.patkRate=0;buffs.matkRate=0;buffs.crit=0;}if(k==='regen')buffs.regenRate241=0;});
+ if(b.invincibleTurns>0&&statusDef_('invincible').dispellable!==false)choices.push(()=>{b.invincibleTurns=0;});
+ for(const fx of activeBattleBuffEffects_())if(fx.dispellable!==false)choices.push(()=>{fx.turns=0;});
+ for(const sh of activeBattleShields_())if(sh.dispellable!==false)choices.push(()=>{sh.hp=0;sh.turns=0;});
+ if(!choices.length)return false;choices[Math.floor(Math.random()*choices.length)]();return true;
+}
+function chaosTags558_(b){const k=chaosKind558_(b);if(!k)return [];const c=chaosState558_(b),low=chaosLow558_(b),r=chaosRow558_(k===66?'chaos_armor558':k===67?'chaos_prayer558':'chaos_feast558',b),tags=[compactStatusTag_('混沌型態',low?'二':'一','buff',r.message)];
+ if(k===66)tags.push(compactStatusTag_(low?'三連普攻':'免疫異常／反射',low?'':`${Math.round(r.param1*100)}%`,'buff',r.message));
+ else{tags.push(compactStatusTag_(k===67?'混沌逆禱':'混沌饗宴',`${c.stacks} 層`,'buff',r.message));if(k===67&&low)tags.push(compactStatusTag_('減傷',`${Math.round(Math.min(r.param2,c.stacks*r.param1)*100)}%`,'buff'));if(k===68)tags.push(compactStatusTag_('混沌返生',b.revivedOnce?'已使用':'剩餘1次','buff',chaosRow558_('chaos_revive558',b)?.message));}return tags;}
+async function chaosStrike558_(b,e,row,kind,hits,name,onHit){
+ for(let i=0;i<hits&&b.playerHp>0&&b.enemyHp>0;i++){
+  if(state.currentBattle!==b)return;const stats=battleEnemyStats_(),raw=Math.floor(stats[kind==='magic'?'matk':'patk']*row.param1),damage=Math.floor((kind==='magic'?raw:physicalDamage(raw,battlePlayerStats().def))*enemyDamageMultiplier_(b));
+  setBattleVisual(name,`${name}｜第 ${i+1}/${hits} 擊`,'enemy');bossAttackFx55_(document.getElementById('enemyCombatant'),document.getElementById('playerCombatant'),kind,'shadow');playSfx(kind==='magic'?'magic':'physical',{side:'enemy'});await wait(230);
+  const shield=pveShieldTotal111_('player',b),hp=b.playerHp,got=await applyIncomingDamage(damage,name,true,kind),landed=!b.playerDodged241&&!(b.invincibleTurns>0)&&(got>0||hp>b.playerHp||shield>pveShieldTotal111_('player',b));
+  log(`【${name}】第 ${i+1}/${hits} 擊造成 ${got} 傷害。`);
+  if(landed&&b.playerHp>0&&b.enemyHp>0){if(chaosKind558_(b)===67&&!chaosLow558_(b)){const p=chaosRow558_('chaos_prayer558',b);applyBattleStatus_('player',p.statusId,{stacks:p.stacks,meta:{skipNextTick47:true}});}if(onHit)onHit(i);}
+  updateBattleNumbers();await wait(220);
+ }
+}
+async function performChaos558_(b,e){
+ const k=chaosKind558_(b);if(!k)return false;const c=chaosState558_(b),skill=chaosRow558_(k===66?'chaos_triple558':k===67?'chaos_supper558':'chaos_swallow558',b),special=b.turn%skill.value===0;
+ const label=r=>r.message?.match(/【([^】]+)】/)?.[1]||'混沌技能';
+ if(k===66&&special){await chaosStrike558_(b,e,skill,'physical',skill.stacks,label(skill),i=>{if(i===skill.stacks-1)applyBattleStatus_('player',skill.statusId,{duration:skill.duration,meta:{skipNextTick47:true}})});return true;}
+ if(k===67&&special&&c.stacks>0){const ids=chaosDebuffs558_(b).slice(0,c.stacks);if(ids.length){setBattleVisual(label(skill),skill.message,'enemy');for(const id of ids)chaosCleanse558_(b,id);c.stacks-=ids.length;triHeal117_(b,e,e.hp*skill.param1*ids.length,label(skill));battleAuraFx_(document.getElementById('enemyCombatant'),'heal');updateBattleNumbers();await wait(450);return true;}}
+ if(k===68&&special&&c.stacks>0){const n=c.stacks;c.stacks=0;for(const id of chaosDebuffs558_(b))chaosCleanse558_(b,id);const shield=Math.floor(e.hp*n*skill.param1);b.enemyMirrorShieldHp=(b.enemyMirrorShieldHp||0)+shield;b.enemyMirrorShieldMax=b.enemyMirrorShieldHp;b.enemyMirrorShieldTurns=99;setBattleVisual(label(skill),`消耗 ${n} 層，獲得 ${shield} 護盾`,'enemy');log(`【${label(skill)}】消耗 ${n} 層，解除所有異常，獲得 ${shield} 護盾。`);battleAuraFx_(document.getElementById('enemyCombatant'),'shield');updateBattleNumbers();await wait(450);return true;}
+ const row=chaosRow558_(k===66?'chaos_axe558':k===67?'chaos_bolt558':'chaos_fang558',b),passive=chaosRow558_(k===66?'chaos_armor558':k===67?'chaos_prayer558':'chaos_feast558',b),hits=k!==67&&chaosLow558_(b)?passive.stacks:1;
+ await chaosStrike558_(b,e,row,k===67?'magic':'physical',hits,label(row),()=>{
+  if(k===66){const stunned=Math.random()<row.chance&&applyBattleStatus_('player',row.statusId,{duration:row.duration});if(!stunned)triHeal117_(b,e,e.hp*row.param2,label(row));}
+  else if(k===67){if(Math.random()<row.chance)applyBattleStatus_('player',row.statusId,{duration:row.duration});}
+  else if(Math.random()<row.chance&&chaosDispel558_(b)){chaosGain558_(b);log('【噬界之牙】吞噬1個增益。');}
+ });return true;
+}
+async function chaosRevive558_(b,e){
+ const c=chaosState558_(b),n=c.stacks,row=chaosRow558_('chaos_revive558',b);c.stacks=0;b.revivedOnce=true;b.enemyHp=1;b.enemyPoison=0;b.enemyBurning=0;b.enemyPatkDownTurns=0;if(b.statuses)b.statuses.enemy={};
+ battleEffectText55_('enemy','混沌返生：1 HP','heal');updateBattleNumbers();log(`【混沌返生】消耗 ${n} 層，以1 HP復活，立即攻擊 ${1+n} 下。`);
+ await chaosStrike558_(b,e,row,'magic',1+n,'混沌返生');
+}
+
 /* 111–115 混沌地帶. Published planning tables own availability and tuning. */
 'use strict';
 function chaosKind332_(b=state.currentBattle){if(!b)return 0;const rows=enemyBehaviors[b.enemyKey]||[];for(const [op,id]of [['chaos_echo',111],['chaos_hunt',112],['chaos_parasite',113],['chaos_plague',114],['chaos_shell',115]])if(rows.some(x=>x.action===op))return id;return 0;}
@@ -11839,7 +11893,7 @@ function orderGemPve127_(b){
  const hp=Math.trunc(Math.max(0,b.orderSkillDamage127||0)*rate);
  if(hp>0&&b.playerHp>0){addBattleShield_({id:'orderHeart',name:'秩序之心',hp,turns:1,noRetaliate:true});battleEffectText55_('player',`秩序之心：護盾 +${hp}`,'buff');}
 }
-async function flushEnemyReactions526_(b=state.currentBattle){await orderFlush127_(b);}
+async function flushEnemyReactions526_(b=state.currentBattle){await orderFlush127_(b);await chaosReflect558_(b);}
 function orderDispelArena127_(actor,target){
  if(!arenaEffectKeys_(actor).includes('order_dispel_cast_50')||Math.random()>=.5)return;
  const ids=Object.keys(target.status||{}).filter(id=>statusDef_(id).category==='buff'&&!['shield','equipment_immunity'].includes(id)&&target.status[id]?.turns>0);
@@ -12154,7 +12208,7 @@ async function useBalancedMain241_(id,sk,s){
  const b=state.currentBattle,turns=Math.max(1,Number(sk.duration)||2),rate=Number(sk.mult)||0;let detail=sk.desc;
  if(kind==='healPercentRegen'){
   const r=resolvePlayerHealing_(Number(sk.value)||0,s.hp,sk.name),buffs=ensureBattleBuffs();
-  if(!blockedEnhancement108_('regen')){buffs.regen=0;buffs.regenRate241=Math.max(0,Number(sk.regen)||0);buffs.regenTurns=turns;buffs.regenAppliedTurn502=b.turn;}
+  if(!blockedEnhancement108_('regen')){buffs.regen=0;buffs.regenRate241=Math.max(0,Number(sk.regen)||0);buffs.regenTurns=turns;buffs.regenAppliedTurn502=b.turn;chaosBuff558_();}
   if(r.healed>0){playSfx('heal');healFx(document.getElementById('playerCombatant'));floatText(document.getElementById('playerFx'),`+${r.healed} HP`,'heal');}
   detail=`立即恢復 ${r.healed} HP；從下次自身回合開始恢復最大 HP ${Math.round(Number(sk.regen)*100)}%，持續 ${turns} 回合。`;
  }else if(kind==='adrenalineGuard')balancedMainBuff241_('adrenaline241',sk,{patkRate:rate,damageReduction:Number(sk.value)||0});
@@ -13998,7 +14052,7 @@ function battleEnemyStats_(){
     const rate=Number(b.enemyPatkDownRate??.20);
     patk=Math.max(0,Math.trunc(patk*(1-rate)));
   }
-  return {...base,patk:Math.trunc(questStatusAtk368_(patk,'patk',b)),matk:Math.trunc(questStatusAtk368_(Number(base.matk)||0,'matk',b))};
+  const mult558=chaosAttackBonus558_(b);return {...base,patk:Math.trunc(questStatusAtk368_(patk*mult558,'patk',b)),matk:Math.trunc(questStatusAtk368_((Number(base.matk)||0)*mult558,'matk',b))};
 }
 // HUD-only projection. Never feed final damage multipliers back into combat stats.
 
@@ -14246,6 +14300,10 @@ function removeBattleStatus_(target,id){
   const stores=ensureBattleStatuses_();if(stores?.[target])delete stores[target][id];
 }
 function applyBattleStatus_(target,id,opts={}){
+ const b=state.currentBattle;if(target==='enemy'&&chaosKind558_(b)===66&&!chaosLow558_(b)&&statusDef_(id).category==='debuff'){battleEffectText55_('enemy','混沌鎧甲：免疫'+statusDef_(id).name,'buff');return false;}
+ const ok=applyBattleStatusBase558_(target,id,opts);if(ok&&target==='player'&&statusDef_(id).category==='buff')chaosBuff558_();return ok;
+}
+function applyBattleStatusBase558_(target,id,opts={}){
  if(target==='enemy'&&state.currentBattle?.relic144){const k=state.currentBattle.enemyData.id;if(['dragon','vampire'].includes(k)&&['stun','freeze'].includes(id)){battleEffectText55_('enemy','免疫'+statusDef_(id).name,'buff');return false;}}
  if(target==='enemy'&&state.currentBattle?.extreme130&&id==='burning')return false;
  if(target==='enemy'&&orderImmune127_(state.currentBattle,id,opts))return false;
@@ -14387,7 +14445,7 @@ function resolvePlayerHealing_(amount,maxHp,source='恢復'){
     return {healed:0,damage:dmg,blocked:false,cursed:true};
   }
   const before=b.playerHp;b.playerHp=Math.min(maxHp,b.playerHp+amount);
-  const healed=Math.max(0,Math.trunc(b.playerHp-before));chaosEcho332_(healed,b);if(b.relic144&&healed>0)b.relicHealedTurn144=b.turn;
+  const healed=Math.max(0,Math.trunc(b.playerHp-before));chaosEcho332_(healed,b);chaosHealEvent558_(healed,b);if(b.relic144&&healed>0)b.relicHealedTurn144=b.turn;
   if(orderBoss127_(b)&&healed>0){orderInit127_(b);b.orderHealed127=true;}
   if(healed>0)mirrorEnemyHealFromPlayer_(healed);
   return {healed,damage:0,blocked:false,cursed:false};
@@ -15120,7 +15178,7 @@ function combatantStatusHtml_(target){
   if(target==='player'&&b.relic144)tags.push(relicLabels144_(b.relicCurses144));
   if(target==='enemy'&&b.relic144){const id=b.enemyData.id;if(id==='dragon'||id==='vampire')tags.push(compactStatusTag_('免疫無法行動','','immune','固有免疫'));if(id==='puppet')tags.push(compactStatusTag_(b.turn%2?'物理姿態':'魔法姿態','對應減傷50%','buff','每回合交替姿態'));if(id==='countdown')tags.push(compactStatusTag_('爆發倒數',`${3-(b.turn-1)%3}回合`,'buff','第3回合魔法攻擊3次'));}
   if(target==='player'&&b.gamblePct141<0&&b.gambleTurn141===b.turn)tags.push(compactStatusTag_('狂賭之骰',`雙攻${b.gamblePct141}%｜1R`,'equipment','本回合雙攻增益，正向加成無上限，最多降低100%（雙攻最低0）'));
-  if(target==='enemy')tags.push(...extremeImmuneTags136_(b),...orderTags127_(b),...triStatusHtml117_(b));
+  if(target==='enemy')tags.push(...chaosTags558_(b),...extremeImmuneTags136_(b),...orderTags127_(b),...triStatusHtml117_(b));
   if(target==='enemy'&&orion108_(b)){tags.push(compactStatusTag_('聖輝',`${radiance108_(b)}/${orionRow110_('orion_radiance',b)?.param2??0} 層`,'buff',orionRow110_('orion_radiance',b)?.message||'聖輝'));tags.push(compactStatusTag_('閃耀聖光',`閃避${Math.round((orionRow110_('orion_evasion',b)?.chance??0)*100)}%`,'buff','免疫效果依 EnemyBehaviors 設定。'));if(b.orionShield108>0)tags.push(compactStatusTag_('光耀庇護',`${b.orionShield108}｜${b.orionShieldTurns108}R`,'buff','聖光護盾'));}
 
   if(target==='enemy' && state.currentBattle?.worldBoss){
@@ -15409,7 +15467,7 @@ async function forceReloadGameData_(){
 // v11.31.21：主線上限完全依 Stages 實際 Enabled 關卡決定，不再把 100/101 寫死。
 function configuredMainStageFloors_(){
   return Object.entries(onlineStages||{})
-    .filter(([k,st])=>st && st.enabled!==false && Number.isFinite(Number(k)) && Number(k)>=1 && Number(k)<=65)
+    .filter(([k,st])=>st && st.enabled!==false && Number.isFinite(Number(k)) && Number(k)>=1 && Number(k)<=70)
     .map(([k])=>Math.trunc(Number(k)))
     .sort((a,b)=>a-b);
 }
@@ -15419,7 +15477,7 @@ function maxConfiguredMainStageFloor_(){
 }
 function mainStageExists_(floor){
   const f=Math.trunc(Number(floor)||0),st=onlineStages?.[f];
-  return f>=1 && f<=65 && !!st && st.enabled!==false;
+  return f>=1 && f<=70 && !!st && st.enabled!==false;
 }
 function nextUnclearedAfterWin418_(b){
  if(!b?.won||b.lost||b.settling78||(b.ticket78&&!b.settled78)||b.worldBoss||b.extreme130||b.relic144)return null;
@@ -22335,15 +22393,15 @@ function ensureBattleBuffs(){
   if(b.magicShield&&(b.magicShield.hp||0)>0&&(b.magicShield.turns||0)>0&&!b.magicShield._migrated){b.playerShields.push({...b.magicShield,id:'legacyShield',name:'護盾'});b.magicShield._migrated=true;}
   return b.playerBuffs;
 }
-function addTimedBattleBuff_(x){const b=state.currentBattle;if(!b)return;ensureBattleBuffs();b.playerBuffEffects.push({id:String(x.id||Date.now()),name:String(x.name||'增益'),turns:Math.max(1,Number(x.turns||1)),patk:Number(x.patk||0),matk:Number(x.matk||0),def:Number(x.def||0),patkRate:Number(x.patkRate||0),matkRate:Number(x.matkRate||0),crit:Number(x.crit||0)});if(['patk','matk','def','patkRate','matkRate','crit'].some(k=>Number(x[k])>0))playSfx('statUp226');}
+function addTimedBattleBuff_(x){const b=state.currentBattle;if(!b)return;ensureBattleBuffs();b.playerBuffEffects.push({id:String(x.id||Date.now()),name:String(x.name||'增益'),turns:Math.max(1,Number(x.turns||1)),patk:Number(x.patk||0),matk:Number(x.matk||0),def:Number(x.def||0),patkRate:Number(x.patkRate||0),matkRate:Number(x.matkRate||0),crit:Number(x.crit||0),dispellable:x.dispellable!==false});chaosBuff558_();if(['patk','matk','def','patkRate','matkRate','crit'].some(k=>Number(x[k])>0))playSfx('statUp226');}
 function addBattleShield_(x){
   const b=state.currentBattle;if(!b||blockedEnhancement108_('shield'))return;ensureBattleBuffs();
   const bonus=Math.max(0,equippedEffectNumber_('shield_gain_',0)+fxSum_(fxMainKeys_(),'shield_gain')+(petAllowed297()?petSum297(state,'shield'):0));
   const rawHp=Math.max(0,Number(x.hp||0)),rawMax=Math.max(0,Number(x.max??x.hp??0));
   const curse144=relicCurse144_('shield',b)?.2:1,hp=Math.trunc(rawHp*(1+bonus/100)*curse144),max=Math.trunc(rawMax*(1+bonus/100)*curse144);
   effectGainReport44_(null,'shield_gain','shield_gain_',rawHp,hp,'護盾量');
-  b.playerShields.push({id:String(x.id||Date.now()),name:String(x.name||'護盾'),hp,max,turns:Math.max(1,Number(x.turns||1)),breakMatk:Number(x.breakMatk||0),breakMult:Number(x.breakMult??1),noRetaliate:!!x.noRetaliate});
-  if(hp>0){if(orderBoss127_(b)){orderInit127_(b);b.orderShieldGain127=true;}playSfx('shield');}
+  b.playerShields.push({id:String(x.id||Date.now()),name:String(x.name||'護盾'),hp,max,turns:Math.max(1,Number(x.turns||1)),breakMatk:Number(x.breakMatk||0),breakMult:Number(x.breakMult??1),noRetaliate:!!x.noRetaliate,dispellable:x.dispellable!==false});
+  if(hp>0){chaosBuff558_();if(orderBoss127_(b)){orderInit127_(b);b.orderShieldGain127=true;}playSfx('shield');}
   if(state.page==='battle')updateBattleNumbers();
 }
 function activeBattleBuffEffects_(){ensureBattleBuffs();return (state.currentBattle?.playerBuffEffects||[]).filter(x=>(x.turns||0)>0);}
@@ -22485,7 +22543,7 @@ async function applyDirectDamageToEnemyLegacy122_(amount,kind='physical',source=
  const before=fxDamage_(Math.max(0,Math.trunc(Number(amount)||0)),kind,keys,fxMainContext_(battlePlayerStats().hp));
  effectModifierReport44_(keys,'damage',null,Math.max(0,Math.trunc(Number(amount)||0)),before,fxMainContext_(battlePlayerStats().hp),kind);
  let actual=worldBossDamageAmount_(before,b);worldBossDamageNote_(before,actual,source,b);
- actual=chaosShellDamage332_(actual,kind,b);
+ actual=chaosShellDamage332_(actual,kind,b);actual=chaosReduction558_(actual,b);
   if(actual>0 && hasBattleStatus('enemy','block')){
     const def=statusDef_('block'),beforeBlock=actual;
     actual=Math.max(0,Math.trunc(actual*Number(def.value||.1)));
@@ -22498,11 +22556,12 @@ async function applyDirectDamageToEnemyLegacy122_(amount,kind='physical',source=
     floatText(document.getElementById('enemyFx'),`${b.relic144?'裂金護盾':'鏡盾'} -${absorbed}`,'buff');log(`【${b.relic144?'裂金護盾':'盾之倒影'}】吸收 ${absorbed} 傷害，剩餘 ${Math.max(0,Math.trunc(b.enemyMirrorShieldHp))}。`);
   }
   actual=absorbRockShield_(actual,b);
-  const landed117=actual>0;actual=mainEnemyDamage68_(b,actual);
+  const landed117=actual>0;actual=mainEnemyDamage68_(b,actual,true);
   if(b.orderSkillActive127&&!secondary462)b.orderSkillDamage127=(b.orderSkillDamage127||0)+Math.max(0,Math.min(hpBefore,actual));
   if(landed117&&b.enemyHp>0)triGainCharge117_(b);
   if(rockBoss_(b))updateRockPhase_(b,battleEnemy(b));
   const stolen=secondary462?0:Math.trunc(Math.min(hpBefore,actual)*Math.min(100,fxSum_(leechKeys552,'lifesteal'))/100);if(stolen>0){const restored=resolvePlayerHealing_(stolen,battlePlayerStats().hp,'吸血').healed;const k=leechKeys552[0];effectNotice44_(k,null,`有效傷害 ${Math.min(hpBefore,actual)}，吸血計算 ${stolen}，實際恢復 ${restored} HP。`,`吸血 +${restored}`);}if(!secondary462&&Math.min(hpBefore,actual)>0)await fxEvent_('onhit',null,null,fxSkillKeys_(b.fxActiveSkillId));
+  await chaosReflect558_(b);
   b.playerTurnDirectDamage=(b.playerTurnDirectDamage||0)+actual;
   const reflectRate=b.worldBoss&&String(b.worldBossSkillKey)==='ancient_xuanwu'?.35:enemyReflectRate_(b);
   if(actual>0&&reflectRate>0){
@@ -22645,7 +22704,7 @@ function zeroParadoxPve395_(b,before){
   if(!zeroParadoxThreshold395_(before,b.playerHp,battlePlayerStats().hp,false))return false;
   b.zeroParadoxUsed395=true;
   const blocked=blockedEnhancement108_('invincible');
-  if(!blocked)b.invincibleTurns=Math.max(Number(b.invincibleTurns)||0,1);
+  if(!blocked){b.invincibleTurns=Math.max(Number(b.invincibleTurns)||0,1);chaosBuff558_();}
   const count=zeroParadoxCd395_(b.cooldowns);
   log(`【零時悖論】HP 首次低於 30%，${blocked?'封鎖強化阻止取得無敵':'獲得 1 回合【無敵】'}；${count} 個冷卻中主動技能 CD -1。`);
   floatText(document.getElementById('playerFx'),blocked?'零時悖論：CD -1':'零時悖論：無敵 / CD -1','buff');
@@ -22697,7 +22756,7 @@ async function applyIncomingDamageLegacy122_(dmg,source='攻擊',allowReflect=tr
   const before=b.playerHp;
   if(remaining>=before && hasBattleConsumable('sacrificeGoat')){
     if(!await consumeBattleConsumable('sacrificeGoat')){if(b.lost||state.currentBattle!==b)return 0;}else{
-    if(!blockedEnhancement108_('invincible'))b.invincibleTurns=1;
+    if(!blockedEnhancement108_('invincible')){b.invincibleTurns=1;chaosBuff558_();}
     log(hasBattleStatus('player','enhancement_lock')?'【替罪羊】自動消耗！擋下本次致死傷害，但封鎖強化阻止取得無敵。':'【替罪羊】自動消耗！本次致死傷害被擋下，並獲得 1 回合【無敵】。');
     floatText(document.getElementById('playerFx'),hasBattleStatus('player','enhancement_lock')?'替罪羊！擋下致命傷':'替罪羊！無敵','buff');
     return 0;}
@@ -23104,13 +23163,13 @@ async function useSkill(i){
    await wait(350);
    const r=resolvePlayerHealing_(sk.value,s.hp,`【${sk.name}】恢復`);
    if(r.healed>0)playSfx('heal');
-   const buffs=ensureBattleBuffs();if(!blockedEnhancement108_('regen')){buffs.regen=sk.regen;buffs.regenRate241=0;buffs.regenTurns=sk.duration;buffs.regenAppliedTurn502=b.turn;}
+   const buffs=ensureBattleBuffs();if(!blockedEnhancement108_('regen')){buffs.regen=sk.regen;buffs.regenRate241=0;buffs.regenTurns=sk.duration;buffs.regenAppliedTurn502=b.turn;chaosBuff558_();}
    updateBattleNumbers(); if(r.healed>0)healFx(pc);
    if(r.blocked)floatText(document.getElementById('playerFx'),'禁療','status');
    else if(!r.cursed)floatText(document.getElementById('playerFx'),`+${r.healed} HP`,'heal');
    log(r.blocked?`【${sk.name}】受到禁療影響，立即恢復量為 0。持續恢復依封鎖強化狀態判定。`:r.cursed?`【${sk.name}】的立即恢復被詛咒反轉。`:`你使用【${sk.name}】，立即恢復 ${r.healed} HP。`);
  }else if(sk.kind==='buffPatk' || sk.kind==='buffPatkII'){
-   playSfx('buff');const buffs=ensureBattleBuffs();buffs.patk=sk.value;buffs.patkTurns=sk.duration||2;
+   playSfx('buff');const buffs=ensureBattleBuffs();buffs.patk=sk.value;buffs.patkTurns=sk.duration||2;chaosBuff558_();
    const boosted=s.patk+sk.value,crit=critRoll();
    const normalDmg=applyAdventurerDamageBonus(Math.max(1,Math.trunc(boosted-effectiveEnemyDef_(e,b))),'physical',{...s,patk:boosted});
    let dmg=crit?Math.max(1,Math.trunc(normalDmg*(1+Number(s.critDamage||100)/100))):normalDmg;
@@ -23118,7 +23177,7 @@ async function useSkill(i){
    floatText(document.getElementById('playerFx'),`物攻 +${sk.value}`,'buff');await wait(420);playSfx('physical');drawRay(pc,ec,'physical');slashFx(ec);await wait(360);
    dmg=await applyDirectDamageToEnemy_(dmg,'physical',sk.name);updateBattleNumbers();hitFx(ec);floatText(document.getElementById('enemyFx'),`-${dmg}${crit?' 爆擊!':''}`,'damage');log(`【${sk.name||'腎上腺素'}】造成 ${dmg} 物理傷害${crit?'（爆擊）':''}。`);
  }else if(sk.kind==='buffMatk' || sk.kind==='buffMatkII'){
-   playSfx('buff');const buffs=ensureBattleBuffs();buffs.matk=sk.value;buffs.matkTurns=sk.duration||2;
+   playSfx('buff');const buffs=ensureBattleBuffs();buffs.matk=sk.value;buffs.matkTurns=sk.duration||2;chaosBuff558_();
    let boosted=s.matk+sk.value,dmg=magicDamageAgainstEnemy(boosted,e,{...s,matk:boosted});
    setBattleVisual(sk.name||'魔力感知',`魔攻 +${sk.value}，持續 ${sk.duration} 回合；本次造成 <strong>${dmg}</strong> 魔法傷害。`);
    floatText(document.getElementById('playerFx'),`魔攻 +${sk.value}`,'buff');await wait(420);playSfx('magic');drawRay(pc,ec,'magic');await wait(360);
@@ -23482,6 +23541,7 @@ function enemyDamageMultiplier_(b=state.currentBattle){
 }
 function enemyAttackGrowthMultiplier_(b=state.currentBattle){return 1+Math.max(0,Number(b?.enemyAttackBonusRate||0))+(0);}
 function enemyBehaviorMatches_(x,b,e,timing){
+  if(x.action.endsWith('558'))return false;
   if(x.action.startsWith('order_'))return false;
   if(x.action.startsWith('ph_'))return false;
   if(x.action.startsWith('tri_'))return false;
@@ -24049,6 +24109,7 @@ async function performCycleAttack47_(x,b,e,s,pc,ec){
 }
 
 async function performConfiguredEnemyAttack_(b,e,s,pc,ec){
+ if(chaosKind558_(b))return performChaos558_(b,e);
  if(chaosKind332_(b))return performChaos332_(b,e);
  if(b?.relic144)return relicEnemyAttack144_(b,e);
  if(b?.extreme130)return extremeAttack130(b,e);
@@ -24548,7 +24609,9 @@ function mainLoadout74_(stats){
 }
 
 function mainDamageEligible68_(b){return !!b&&Number.isSafeInteger(Number(b.floor))&&Number(b.floor)>=40&&!b.worldBoss;}
-function mainEnemyDamage68_(b,amount){
+function mainEnemyDamage68_(b,amount,adjusted558=false){
+ if(!adjusted558)amount=chaosReduction558_(amount,b);
+ const reflect558=chaosRow558_('chaos_armor558',b)&&!chaosLow558_(b)?chaosRow558_('chaos_armor558',b).param1:0;
  if(b?.extreme130){
   if(b.extremeDefeated130)return 0;
   let n=Math.max(0,Math.trunc(Number(amount)||0)),hp=Math.max(0,b.enemyHp);
@@ -24568,6 +24631,7 @@ function mainEnemyDamage68_(b,amount){
   b.roundHpDamage68=(b.roundHpDamage68||0)+Math.min(damage,Math.max(0,Math.trunc(b.enemyHp||0)));
   if(b.roundHpDamage68>(b.peakRoundDamage68||0)){b.peakRoundDamage68=b.roundHpDamage68;b.peakDamageTurn68=turn;b.peakStats74=mainStatSnapshot74_(battlePlayerStats());}
  }
+ if(reflect558>0)chaosState558_(b).reflect+=Math.floor(Math.min(Math.max(0,b.enemyHp),Math.max(0,amount))*reflect558);
  b.enemyHp-=amount;
  chaosPhase332_(b,battleEnemy(b));
  return damage;
@@ -24652,6 +24716,7 @@ function reviveRule134(b){
 }
 async function winBattle(){
  const b=state.currentBattle;if(!b)return;
+ await chaosReflect558_(b);if(b.playerHp<=0){loseBattle();return;}
  if(b.relic144)return relicResult144_(b.playerHp>0);
  if(b.extreme130)return advanceExtreme130();
  if(reviveFlights134.has(b))return reviveFlights134.get(b);
@@ -24662,9 +24727,12 @@ async function winBattle(){
   state.battleVisual={phase:'敵人復活',detail:`${e.name} 正在重新凝聚力量…`,busy:true,actor:'enemy'};render();
   document.getElementById('enemyCombatant')?.classList.add('extreme-rise130');playSfx('buff');await waitMs(1000);
   if(state.currentBattle!==b)return;
-  if(rule.burn)tryBurningRevive_(b,e);
+  if(rule.row.action==='chaos_revive558')await chaosRevive558_(b,e);
+  else if(rule.burn)tryBurningRevive_(b,e);
   else{const x=rule.row;b.revivedOnce=true;b.enemyHp=Math.max(1,Math.trunc(e.hp*(x.param1??.2)));b.enemyPoison=0;b.enemyBurning=0;if(b.statuses)b.statuses.enemy={};if(x.statusId)applyBattleStatus_('enemy',x.statusId,{duration:x.duration||1});log(x.message||`${e.name} 復活了！`);battleEffectText55_('enemy',`復活 +${b.enemyHp} HP`,'heal');}
   state.battleVisual.busy=true;
+  if(b.playerHp<=0){loseBattle();return;}
+  if(b.enemyHp<=0){return winBattleLegacy134_();}
   await finishEnemyAction134_(b,e);
   if(state.currentBattle===b&&b.playerHp>0&&!b.won&&!b.lost){state.battleVisual={phase:'復活完成',detail:'敵人的本次行動已結束，請選擇技能。',busy:false,actor:'player'};save();render();}
  })();reviveFlights134.set(b,task);
@@ -25859,7 +25927,7 @@ async function runGemAction92_(action){
 async function selectAfterWin92_(){
  const b=state.currentBattle;if(!b?.won||(b.ticket78&&!b.settled78))return;
  const floor=Number(b.floor);await afterWin('shop');if(state.currentBattle)return;
- if(floor>=51&&floor<=65)openChallengePicker47_();else openStagePicker();
+ if(floor>=51&&floor<=70)openChallengePicker47_();else openStagePicker();
 }
 
 function socketGemFromPicker_(itemId,slot,gemIndex){
@@ -27909,6 +27977,10 @@ ENEMY_ART_MAP202_["main_boss112"]={"art": "main_boss112", "name": "咒鎖典獄�
 ENEMY_ART_MAP202_["main_boss113"]={"art": "main_boss113", "name": "噬盾母巢・奈瑟菈"};ENEMY_FACING203_["main_boss113"]="left";BOSS_HD266_["main_boss113"]={"src": assetSrc393_("assets/images/characters/enemies/main/main_boss113.webp"), "facing": "left", "scale": 0.86};
 ENEMY_ART_MAP202_["main_boss114"]={"art": "main_boss114", "name": "疫鐘主教・瑟維恩"};ENEMY_FACING203_["main_boss114"]="left";BOSS_HD266_["main_boss114"]={"src": assetSrc393_("assets/images/characters/enemies/main/main_boss114.webp"), "facing": "left", "scale": 0.86};
 ENEMY_ART_MAP202_["main_boss115"]={"art": "main_boss115", "name": "混沌王骸・烏洛迦"};ENEMY_FACING203_["main_boss115"]="left";BOSS_HD266_["main_boss115"]={"src": assetSrc393_("assets/images/characters/enemies/main/main_boss115.webp"), "facing": "left", "scale": 0.86};
+// New chaos enemies reuse existing game artwork, facing left like other enemies.
+for(const [id,name,source] of [['boss116','混沌刑鎧・戈爾薩','world_undeadDarkKnight'],['boss117','混沌逆禱者・伊格菈','world_darkWitch'],['boss118','混沌噬界者・諾克斯','world_voidEarthboundSpirit']]){
+ const key='main_'+id;PIXEL_ART202_[key]=PIXEL_ART202_[source];ENEMY_ART_MAP202_[key]={art:key,name};ENEMY_FACING203_[key]=ENEMY_FACING203_[source]||'left';BOSS_HD266_[key]={src:PIXEL_ART202_[source],facing:ENEMY_FACING203_[key],scale:.86};
+}
 
 PIXEL_BACKGROUNDS203_.chaos=assetSrc393_("assets/images/backgrounds/battle/mobile/chaos.webp");
 
