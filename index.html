@@ -10305,6 +10305,18 @@ html.mobile-ui body .wb-catalog-intro545{padding:6px 3px 10px!important;gap:8px!
 @keyframes titleDust561{0%,100%{opacity:.15;transform:translateY(2px)}40%,60%{opacity:.85;transform:translateY(-1px)}80%{opacity:.05;transform:translateY(-3px)}}
 @media(prefers-reduced-motion:reduce){.title-desync561,.title-dust561{animation:none;opacity:.65}}
 </style>
+<style id="chaos-guide562">
+.chaos-guide562{color:#d4dce1;font-size:13px;line-height:1.65;min-width:0}
+.chaos-guide562 .chaos-skill562{margin:0;padding:0;border:0;background:none;min-width:0}
+.chaos-guide562 .chaos-skill562+.chaos-skill562{margin-top:1.2em}
+.chaos-guide562 .chaos-skill-head562{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;line-height:1.5;margin-bottom:3px}
+.chaos-guide562 .chaos-skill-head562 b{font-size:14px;color:#f2d48e}
+.chaos-guide562 .chaos-skill-head562 small{font-size:11px;color:#a9bbc4}
+.chaos-guide562 p{margin:0;padding:0;font-size:inherit;line-height:inherit}
+.chaos-guide562 p>span{display:block}
+html.mobile-ui .chaos-guide562{font-size:12px;line-height:1.65}
+html.mobile-ui .chaos-guide562 .chaos-skill-head562 b{font-size:13px}
+</style>
 </head>
 <body>
 <style id="bootStyle279">
@@ -10403,7 +10415,7 @@ async function performChaos558_(b,e){
 }
 async function chaosRevive558_(b,e){
  const c=chaosState558_(b),n=c.stacks,row=chaosRow558_('chaos_revive558',b);c.stacks=0;b.revivedOnce=true;b.enemyHp=1;b.enemyPoison=0;b.enemyBurning=0;b.enemyPatkDownTurns=0;if(b.statuses)b.statuses.enemy={};
- battleEffectText55_('enemy','混沌返生：1 HP','heal');updateBattleNumbers();log(`【混沌返生】消耗 ${n} 層，以1 HP復活，立即攻擊 ${1+n} 下。`);
+ updateBossPhase_(b,e);battleEffectText55_('enemy','混沌返生：1 HP','heal');updateBattleNumbers();log(`【混沌返生】消耗 ${n} 層，以1 HP復活，立即攻擊 ${1+n} 下。`);
  await chaosStrike558_(b,e,row,'magic',1+n,'混沌返生');
 }
 
@@ -10457,7 +10469,49 @@ async function performChaos561_(b,e){
 function chaosRevive561_(b,e){
  const c=chaosState561_(b),r=chaosRow558_('chaos_rebirth561',b);c.stacks=0;c.third=true;c.endTurn=b.turn; // Revival consumes the enemy action; start the new life at zero.
  b.revivedOnce=true;b.enemyHp=Math.max(1,Math.floor(e.hp*r.param1));for(const id of chaosDebuffs558_(b))chaosCleanse558_(b,id);if(b.statuses)b.statuses.enemy={};b.enemyMirrorShieldHp=0;b.enemyMirrorShieldTurns=0;
- log(`【死亡回歸】終焉歸零，以 ${Math.round(r.param1*100)}% HP 復活，永久進入第三型態。`);battleEffectText55_('enemy','死亡回歸：第三型態','heal');updateBattleNumbers();
+ updateBossPhase_(b,e);log(`【死亡回歸】終焉歸零，以 ${Math.round(r.param1*100)}% HP 復活，永久進入第三型態。`);battleEffectText55_('enemy','死亡回歸：第三型態','heal');updateBattleNumbers();
+}
+
+
+/* The 66–70 guide is a short presentation of the same compiled behavior values. */
+function chaosKind562_(b){return chaosKind558_(b)||chaosKind561_(b);}
+function chaosGuide562_(b){
+ const k=chaosKind562_(b);if(!k)return [];
+ const r=id=>chaosRow558_(id,b),pct=n=>`${Math.round(Number(n)*100)}%`,entries=[],add=(name,when,...lines)=>entries.push({name,when,lines});
+ if(k===66){const p=r('chaos_armor558'),a=r('chaos_axe558'),z=r('chaos_triple558');
+  add('混沌鎧甲','被動',`HP≥50%：免疫異常、反傷${pct(p.param1)}。`,`HP<50%：普攻改為${p.stacks}下。`);
+  add('裂甲重斧','普攻',`每下物攻${pct(a.param1)}，命中${pct(a.chance)}暈眩${a.duration}回合。`,`每下未成功暈眩，回復最大HP${pct(a.param2)}。`);
+  add('碎城三連斬',`每${z.value}回合`,`${z.stacks}下物攻${pct(z.param1)}，取代普攻。`,`最後一擊命中：失血${z.duration}回合。`);
+ }else if(k===67){const p=r('chaos_prayer558'),a=r('chaos_bolt558'),z=r('chaos_supper558');
+  add('混沌逆禱','被動','玩家回血+1層，每回合限1層。',`HP≥50%：命中附加暗蝕${p.stacks}層。`);
+  add('混沌逆禱・型態二','HP<50%',`每層減傷${pct(p.param1)}，最高${pct(p.param2)}。`);
+  add('逆禱咒彈','普攻',`魔攻${pct(a.param1)}；命中${pct(a.chance)}禁療${a.duration}回合。`);
+  add('褻瀆聖餐',`每${z.value}回合`,`每耗1層：解1種異常、回最大HP${pct(z.param1)}。`,'無層數或異常時，改為普攻。');
+ }else if(k===68){const p=r('chaos_feast558'),a=r('chaos_fang558'),z=r('chaos_swallow558'),v=r('chaos_revive558');
+  add('混沌饗宴','被動','玩家每獲得1個增益，饗宴+1層。',`HP≥50%：每層雙攻+${pct(p.param1)}，無上限。`);
+  add('噬界之牙','普攻',`每下物攻${pct(a.param1)}；HP<50%改為${p.stacks}下。`,`命中${pct(a.chance)}驅散1個增益，成功+1層。`);
+  add('萬象吞沒',`每${z.value}回合`,'清空層數、解除異常。',`每層換最大HP${pct(z.param1)}護盾；無層數普攻。`);
+  add('混沌返生','限1次','清空層數，以1HP復活並立即反擊。',`反擊1＋消耗層數下，各魔攻${pct(v.param1)}。`);
+ }else if(k===69){const p=r('chaos_time561'),a=r('chaos_blades561'),z=r('chaos_execution561');
+  add('混沌裂時・型態一','HP≥50%',`施放主動技能後，該技能CD+${p.duration}。`,'每回合限1次；不影響零CD技能。');
+  add('混沌裂時・型態二','HP<50%','回合開始有異常：解除全部異常。','隨機一個有CD的主動技能，重置最大CD。');
+  add('錯時雙刃','普攻',`先物攻${pct(a.param1)}，再魔攻${pct(a.param1)}。`,`每擊命中附加暗蝕${a.stacks}層。`);
+  add('斷刻處刑',`每${z.value}回合`,`玩家最大HP${pct(z.param1)}的物理傷害。`,`命中：失血、詛咒各${z.duration}回合。`);
+ }else{const p=r('chaos_end561'),q=r('chaos_return561'),a=r('chaos_cut561'),z=r('chaos_zero561'),v=r('chaos_rebirth561');
+  add('混沌終焉','被動',`每回合結束+1層，最多${p.stacks}層。`,`HP≥50%：每層減傷${pct(p.param1)}，最高${pct(p.param2)}。`);
+  add('混沌終焉・型態二','HP<50%',`失去減傷；每層反傷${pct(q.param1)}，最高${pct(q.param1*p.stacks)}。`);
+  add('終界裁斷','普攻',`${a.stacks}下物攻${pct(a.param1)}。`,`每擊命中${pct(a.chance)}禁療${a.duration}回合。`);
+  add('萬界歸零',`每${z.value}回合`,'解除玩家全部強化、自身全部弱化。',`魔攻${pct(z.param1)}攻擊，獲得祝福${z.duration}回合。`);
+  add('死亡回歸','限1次',`清空終焉，以${pct(v.param1)}HP復活，進入第三型態。`,`每層迴避${pct(q.param2)}（最高${pct(q.param2*p.stacks)}）；只會普攻。`);
+ }return entries;
+}
+function chaosGuideHtml562_(b){const entries=chaosGuide562_(b);return entries.length?`<div class="chaos-guide562">${entries.map(x=>`<section class="chaos-skill562"><div class="chaos-skill-head562"><b>${escapeHtml(x.name)}</b><small>${escapeHtml(x.when)}</small></div><p>${x.lines.map(t=>`<span>${escapeHtml(t)}</span>`).join('')}</p></section>`).join('')}</div>`:'';}
+function chaosPhase562_(b,phase){
+ const k=chaosKind562_(b);if(!k||!(b.enemyHp>0))return null;
+ const n=phase?Number(String(phase).replace('phase','')):chaosForm561_(b),row=id=>chaosRow558_(id,b),pct=n=>Math.round(n*100)+'%';
+ const names={66:['混沌鎧甲','三連重斧'],67:['暗蝕逆禱','逆禱護體'],68:['饗宴增幅','噬界三連'],69:['裂時干涉','逆轉淨化'],70:['終焉障壁','終焉反噬','死亡回歸']};
+ const copy=k===66?[`免疫異常・反傷${pct(row('chaos_armor558').param1)}`,`普攻改為${row('chaos_armor558').stacks}下`]:k===67?['命中附加暗蝕',`每層減傷${pct(row('chaos_prayer558').param1)}・最高${pct(row('chaos_prayer558').param2)}`]:k===68?[`每層雙攻+${pct(row('chaos_feast558').param1)}`,`失去雙攻加成・普攻${row('chaos_feast558').stacks}下`]:k===69?[`主動技能冷卻+${row('chaos_time561').duration}`,`回合開始淨化・重置技能冷卻`]:[`每層減傷${pct(row('chaos_end561').param1)}`,`失去減傷・每層反傷${pct(row('chaos_return561').param1)}`,`每層迴避${pct(row('chaos_return561').param2)}・只會普攻`];
+ return {phase:'phase'+n,name:`型態${['','一','二','三'][n]}・${names[k][n-1]}`,summary:copy[n-1],patkMult:1,matkMult:1,defMult:1,cleanse:false,blessing:0};
 }
 
 /* 111–115 混沌地帶. Published planning tables own availability and tuning. */
@@ -11384,12 +11438,14 @@ function triAbsorbShield117_(b,amount){
  return amount;
 }
 function triHeal117_(b,e,raw,source){
+ if(chaosKind562_(b)&&!b.activePhase)updateBossPhase_(b,e);
  if(b.enemyHp<=0)return 0;raw=Math.max(0,Math.trunc(raw));
  if(hasBattleStatus('enemy','heal_block')){log(`【禁療】${source}：恢復 ${raw} HP 無效。`);battleEffectText55_('enemy','禁療：恢復無效','status');return 0;}
  if(hasBattleStatus('enemy','curse')){
   mainEnemyDamage68_(b,raw);battleEffectText55_('enemy',`詛咒：-${raw}`,'status');log(`【詛咒】${source}反轉為 ${raw} 傷害。`);updateBattleNumbers();return 0;
  }
  const before=b.enemyHp;b.enemyHp=Math.min(e.hp,b.enemyHp+raw);const got=b.enemyHp-before;
+ if(chaosKind562_(b))updateBossPhase_(b,e);
  log(`【${source}】恢復 ${got} HP。`);if(got>0){playSfx('heal');healFx(document.getElementById('enemyCombatant'));battleEffectText55_('enemy',`+${got} ${source}`,'heal');triFx117_('heal');}updateBattleNumbers();return got;
 }
 function triFinishPlayerTurn117_(b,e){
@@ -19726,7 +19782,8 @@ function enemyInfoSocketText_(itemId,isBoss){
 }
 function enemyInfoSkillHtml_(ctx){
   const e=ctx?.enemyData;if(!e)return '<div class="empty">找不到敵人資料。</div>';
-  const key=ctx.enemyKey;
+  const key=ctx.enemyKey,chaosBattle={enemyKey:key,enemyData:e};
+  if(chaosKind562_(chaosBattle))return chaosGuideHtml562_(chaosBattle);
  if(key==='extremeSlime130')return `<div class="enemy-info-list"><div class="enemy-info-item"><div class="enemy-info-item-title">BOSS 技能</div><div class="enemy-info-item-desc">${extremeSkillHtml136()}</div></div></div>`;
   const phases=bossPhases[key]||[];
   const fakeBattle={enemyKey:key,floor:ctx.floor,enemyData:e};
@@ -19823,7 +19880,7 @@ function openEnemyInfo_(enemyKey,floor){
   enemyInfoModalContext_=enemyInfoContext_(key,f,e);
   document.getElementById('modalTitle').textContent=`${e.name}｜敵人情報`;
   document.getElementById('modalBody').innerHTML=`
-    <div class="small">技能與掉落資訊會依目前載入的遊戲資料顯示；掉落機率以實際戰鬥結算規則為準。</div>
+    ${chaosKind562_({enemyKey:key})?'':'<div class="small">技能與掉落資訊會依目前載入的遊戲資料顯示；掉落機率以實際戰鬥結算規則為準。</div>'}
     <div class="enemy-info-tabs">
       <button class="enemy-info-tab active" data-tab="skill" onclick="setEnemyInfoTab_('skill')">技能</button>
       <button class="enemy-info-tab" data-tab="drop" onclick="setEnemyInfoTab_('drop')">掉落物</button>
@@ -19838,6 +19895,7 @@ function enemyInfoButtonHtml_(enemyKey,floor){
 
 function bossVisualStage_(enemy,battle=null){
   if(!enemy?.boss)return 0;
+  if(chaosKind562_(battle||{enemyKey:enemy.id}))return battle?chaosForm561_(battle):1;
   if(fireBoss55_(battle))return battle.revivedOnce?2:1;
   if(rockBoss_(battle))return battle.rockPhase2?2:1;
   const id=String(enemy.id||enemy.enemyId||battle?.enemyId||'');
@@ -22172,7 +22230,7 @@ function enemyPhaseHelp55_(){document.querySelector('#enemyCombatant .battle-hel
 function refreshEnemyPhase34_(){
  const e=document.querySelector('#enemyCombatant .boss-phase-badge');
  if(e&&state.currentBattle?.activePhase)e.textContent=bossPhaseName_(state.currentBattle,state.currentBattle.activePhase);
- const b=state.currentBattle;if(fireBoss55_(b)||rockBoss_(b)){
+ const b=state.currentBattle;if(fireBoss55_(b)||rockBoss_(b)||chaosKind562_(b)){
    const stage=bossVisualStage_(battleEnemy(b),b),enemy=document.getElementById('enemyCombatant'),badge=enemy?.querySelector('.boss-stage-badge');
    if(badge)badge.textContent=`BOSS・階段 ${stage}`;
    if(enemy){for(let n=1;n<=5;n++)enemy.classList.toggle(`boss-fx-stage-${n}`,n===stage);}
@@ -22180,6 +22238,7 @@ function refreshEnemyPhase34_(){
 }
 function mobileEnemyInfo34_(){
  const b=state.currentBattle;if(!b)return;
+ if(chaosKind562_(b))return openEnemyInfo_(b.enemyKey,b.floor);
 
  if(b.worldBoss)return showWorldBossSkills27_();
  const e=battleEnemy(b);document.getElementById('modalTitle').textContent=`${e.name}｜技能情報`;document.getElementById('modalBody').innerHTML=`<section class="panel"><p>${enemySkillDisplayHtml_(b,e)}</p></section>`;document.getElementById('modal').classList.add('open');
@@ -22551,6 +22610,7 @@ function tickPlayerRegen502_(){
 }
 
 function updateBattleNumbers(){
+  if(chaosKind562_(state.currentBattle))updateBossPhase_(state.currentBattle,battleEnemy(state.currentBattle));
   lowHpVoice245_();
   refreshArcaneUi_();
   const playerStatusEl=document.getElementById('playerStatusZone');
@@ -23411,6 +23471,7 @@ async function useSkill(i){
 }
 
 function currentBossPhase_(b,e){
+ if(chaosKind562_(b))return chaosPhase562_(b);
  if(typeof chaosKind332_==='function'&&chaosKind332_(b)){const c=chaosInit332_(b);if(b.enemyHp>0&&b.enemyHp<e.hp*.4)c.phase2=true;return (bossPhases[b.enemyKey]||[]).find(x=>x.phase===(c.phase2?'phase2':'phase1'))||null;}
   if(fireBoss55_(b))return (bossPhases[b.enemyKey]||[]).find(p=>p.phase===(b.revivedOnce?'phase2':'phase1'))||null;
   if(rockBoss_(b)){const phase=b.rockPhase2||b.enemyHp<e.hp*.5?'phase2':'phase1';return (bossPhases[b.enemyKey]||[]).find(p=>p.phase===phase)||null;}
@@ -23420,6 +23481,7 @@ function currentBossPhase_(b,e){
   return chosen;
 }
 function bossPhaseName_(b,phase){
+ if(chaosKind562_(b))return chaosPhase562_(b,phase)?.name||'混沌型態';
  if(typeof chaosKind332_==='function'&&chaosKind332_(b))return (bossPhases[b.enemyKey]||[]).find(x=>x.phase===phase)?.message||'混沌地帶';
   const key=String(b?.enemyKey||'');
   const p=String(phase||'');
@@ -23505,6 +23567,7 @@ function bossPhaseMechanicLines_(b,p){
 }
 function bossPhaseSkillDescriptionHtml_(b,p){
   if(!b||!p)return '';
+  if(chaosKind562_(b))return chaosGuideHtml562_(b);
   const lines=bossPhaseMechanicLines_(b,p);
   if(!lines.length)return enemyDescriptionHtml40_(p.message||'攻擊模式改變');
   return `<div class="boss-phase-skill-desc"><b>${escapeHtml(bossPhaseName_(b,p.phase))}</b>${lines.map(x=>`<div>• ${enemyDescriptionHtml40_(x)}</div>`).join('')}</div>`;
@@ -23529,6 +23592,7 @@ function mirrorGatekeeperCycleHtml_(b=state.currentBattle){
   return `<div class="notice mirror-cycle-panel" style="margin-top:8px"><b>🪞 目前鏡面：【${escapeHtml(info.name)}】</b><div class="small" style="margin-top:4px">${escapeHtml(info.effect)}</div><div class="small" style="margin-top:4px">下一鏡面：【${escapeHtml(info.nextName)}】</div></div>`;
 }
 function enemySkillDisplayHtml_(b,e){
+ if(chaosKind562_(b))return chaosGuideHtml562_(b);
  if(b?.relic144)return relicEnemySkill271_(b.enemyData).split('；').map(t=>'<div>'+escapeHtml(t)+'</div>').join('');
  if(b?.extreme130)return extremeSkillHtml136();
  const rows=(enemyBehaviors[b?.enemyKey]||[]).filter(x=>!x.phase||x.phase===b.activePhase);
@@ -23550,7 +23614,7 @@ function showBossPhaseFlash_(b,p){
   if(!stage)return;
 
   const detail=bossPhasePresentation55_(b,p);
-  const summary=fireBoss55_(b)&&p.phase==='phase2'?'復活\n鍛魂失效':rockBoss_(b)&&p.phase==='phase2'?'淨化・無敵 1R\n防禦持續提升':bossPhaseStatText_(p);
+  const summary=chaosKind562_(b)?chaosPhase562_(b,p.phase)?.summary:fireBoss55_(b)&&p.phase==='phase2'?'復活\n鍛魂失效':rockBoss_(b)&&p.phase==='phase2'?'淨化・無敵 1R\n防禦持續提升':bossPhaseStatText_(p);
   enemyNotice458_(b,bossPhaseName_(b,p.phase),detail,{kind:'phase',summary,duration:3000});
   const banner=document.getElementById('turnBanner');
   if(banner)banner.textContent=`BOSS 型態轉換：${bossPhaseName_(b,p.phase)}`;
@@ -23883,6 +23947,7 @@ function bossPhaseTriggerLabel55_(b,p){
  return Number.isFinite(Number(p.hpBelow))?`HP ≤ ${Number(p.hpBelow)}%`:'';
 }
 function bossPhasePresentation55_(b,p){
+ if(chaosKind562_(b))return chaosPhase562_(b,p.phase)?.summary||'';
  if(fireBoss55_(b)&&p.phase==='phase2')return `消耗 ${Math.max(0,Number(b.fireReviveBurning55)||0)} 層燃燒，復活並恢復 ${Math.max(1,Number(b.fireReviveHp55)||b.enemyHp||1)} HP。熔心鍛魂失效，煌種涅槃已使用。`;
  if(rockBoss_(b)&&p.phase==='phase2')return '首次 HP 低於50%，清除自身所有異常，獲得1回合無敵。之後每次玩家回合開始，防禦永久提升20%。';
  return bossPhaseMechanicLines_(b,p).join('｜')||bossPhaseStatText_(p);
@@ -24724,6 +24789,7 @@ function mainLoadout74_(stats){
 
 function mainDamageEligible68_(b){return !!b&&Number.isSafeInteger(Number(b.floor))&&Number(b.floor)>=40&&!b.worldBoss;}
 function mainEnemyDamage68_(b,amount,adjusted558=false){
+ if(chaosKind562_(b)&&!b.activePhase)updateBossPhase_(b,battleEnemy(b));
  if(!adjusted558)amount=chaosReduction558_(amount,b);
  const reflect558=chaosRow558_('chaos_armor558',b)&&!chaosLow558_(b)?chaosRow558_('chaos_armor558',b).param1:chaosReflectRate561_(b);
  if(b?.extreme130){
@@ -24747,6 +24813,7 @@ function mainEnemyDamage68_(b,amount,adjusted558=false){
  }
  if(reflect558>0)chaosState558_(b).reflect+=Math.floor(Math.min(Math.max(0,b.enemyHp),Math.max(0,amount))*reflect558);
  b.enemyHp-=amount;
+ if(chaosKind562_(b))updateBossPhase_(b,battleEnemy(b));
  chaosPhase332_(b,battleEnemy(b));
  return damage;
 }
