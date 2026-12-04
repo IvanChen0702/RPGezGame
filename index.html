@@ -6093,6 +6093,8 @@ html.mobile-ui #app #page .challenge-lobby288{padding:12px;border-radius:12px}.m
 <style id="ui-refinement293">
 /* Smooth only raster UI artwork. Text, flat SVG symbols, frames and combat sprites retain their sharpness. */
 html body :is(.pixel-art202,.pixel-art202 image,.skill-art198,.coin-art208,.chest-art206 image){image-rendering:auto!important}
+/* Match the dark inventory backing of the existing equipment icons. */
+html body img.pixel-art202[data-art-key="equipment_goldendragonArmor"]{background-color:#020a16!important}
 html body :is(img.pixel-art202[data-art-key^="equipment_"],img.pixel-art202[data-art-key^="gem_"],img.pixel-art202[data-art-key^="item_"],img.skill-art198){filter:none}
 html body svg.pixel-art202 image{filter:none}
 .prepare-stat-label293{display:inline-flex;align-items:center;gap:.3em;vertical-align:middle}
