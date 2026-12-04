@@ -5,7 +5,17 @@ import { createGameLease446, retainGameRequest446 } from './lease446.ts';
 'use strict';
 const epoch=411,enabled=r=>r.Enabled!==false&&String(r.Enabled).toLowerCase()!=='false';
 const cfg=(d,k,f)=>{const r=(d.GameConfig||[]).find(r=>r.Key===k);return r?r.Value:f};
+function validateQuestRewards565_(d){
+ const quests=new Set((d.Quests||[]).map(q=>String(q.QuestID))),seen=new Set();
+ for(const r of d.QuestRewards||[]){
+  if(!r.RewardID||seen.has(r.RewardID)||!quests.has(String(r.QuestID)))throw Error('任務獎勵ID或所屬任務無效：'+r.RewardID);
+  seen.add(r.RewardID);
+  if(!['GOLD','STONE','CONSUMABLE','GEM','EQUIPMENT','SKILL','TITLE','PET','EXP'].includes(r.Type)||!Number.isSafeInteger(Number(r.Quantity))||Number(r.Quantity)<1||Number(r.Quantity)>1000000)throw Error('任務獎勵類型或數量無效：'+r.RewardID);
+  if(r.Type==='EXP'&&(r.Timing!=='complete'||r.ChoiceGroup||r.ContentID))throw Error('任務經驗只支援完成時固定領取：'+r.RewardID);
+ }
+}
 function validate(d){
+ validateQuestRewards565_(d);
  validateExchangePlanning525_(d);
  if(Number(cfg(d,'MainProgressEpoch',0))!==epoch)throw Error('企劃資料尚未升級至411，請完成發布後重新整理。');
  for(const key of ['MainRecordStartFloor','MainStoryEndFloor','WorldBossUnlockFloor','ExtremeUnlockFloor','RelicUnlockFloor','ArenaUnlockFloor','ChallengeUnlockFloor'])if(!Number.isFinite(Number(cfg(d,key,undefined))))throw Error('缺少遊戲設定：'+key);
@@ -4992,8 +5002,22 @@ function questSelections368(goals,save,selected){const used=new Set(),items=[];f
 function questClaimRewards368(data,id,choice){const rows=questRows368(data,'QuestRewards').filter(r=>r.QuestID===id&&r.Timing==='complete'),groups=[...new Set(rows.map(r=>r.ChoiceGroup).filter(Boolean))];for(const group of groups)if(!rows.some(r=>r.ChoiceGroup===group&&r.RewardID===choice?.[group]))throw Error('QUEST_REWARD_SELECTION_REQUIRED');return rows.filter(r=>!r.ChoiceGroup||r.RewardID===choice[r.ChoiceGroup]);}
 
 function questData368(){const d={...secureRules78()};for(const key of Object.keys(QUEST_DEFAULT368))d[key]=Array.isArray(d[key])?d[key]:QUEST_DEFAULT368[key];return d;}
+// Quest EXP follows the existing player curve and cap; pets use their own rewards.
+function questExperience565(data,save,amount){
+ const cap=250,points=Number((data.GameConfig||[]).find(r=>r.Key==='TalentPointsPerLevel')?.Value??3);
+ if(!Number.isSafeInteger(amount)||amount<1||amount>1000000||!Number.isSafeInteger(points)||points<0)throw Error('QUEST_REWARD_INVALID');
+ if(Number(save.level)>=cap){save.level=cap;save.exp=0;return;}
+ save.exp=Number(save.exp||0)+amount;
+ while(save.level<cap&&save.exp>=(save.level<=2?10:10+save.level*10)){
+  save.exp-=save.level<=2?10:10+save.level*10;save.level++;
+  save.talent=Number(save.talent||0)+points;
+  save.pendingLevelUps=[...(save.pendingLevelUps||[]),save.level];
+ }
+ if(save.level>=cap)save.exp=0;
+}
 async function questReward368(data,save,r){const qty=Number(r.Quantity);if(!Number.isSafeInteger(qty)||qty<1||qty>1000000)throw Error('QUEST_REWARD_INVALID');const id=String(r.ContentID||'');
- if(r.Type==='GOLD')save.gold=Number(save.gold||0)+qty;
+ if(r.Type==='EXP')questExperience565(data,save,qty);
+ else if(r.Type==='GOLD')save.gold=Number(save.gold||0)+qty;
  else if(r.Type==='STONE'){save.stones=Number(save.stones||0)+qty;if(save.enhanceStones!=null)save.enhanceStones=save.stones;}
  else if(r.Type==='CONSUMABLE'){if(!QUEST_EGGS368[id]&&!(data.Consumables||[]).some(x=>x.ContentID===id&&questEnabled368(x))&&!['redPotion','eyeDrops','legendaryHammer'].includes(id))throw Error('QUEST_REWARD_INVALID');if(id==='legendaryHammer'){save.enhancementItems||={};save.enhancementItems[id]=Number(save.enhancementItems[id]||0)+qty;}else{save.consumables||={};save.consumables[id]=Number(save.consumables[id]||0)+qty;if(['redPotion','eyeDrops','sacrificeGoat','poisonItem'].includes(id)){save.skillsOwned||=[];if(!save.skillsOwned.includes(id))save.skillsOwned.push(id);}}}
  else if(r.Type==='SKILL'){if(!(data.Skills||[]).some(x=>x.SkillID===id))throw Error('QUEST_REWARD_INVALID');save.skillsOwned||=[];if(!save.skillsOwned.includes(id))save.skillsOwned.push(id);}
