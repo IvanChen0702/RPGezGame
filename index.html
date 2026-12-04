@@ -10305,6 +10305,10 @@ html.mobile-ui body .wb-catalog-intro545{padding:6px 3px 10px!important;gap:8px!
 @keyframes titleDust561{0%,100%{opacity:.15;transform:translateY(2px)}40%,60%{opacity:.85;transform:translateY(-1px)}80%{opacity:.05;transform:translateY(-3px)}}
 @media(prefers-reduced-motion:reduce){.title-desync561,.title-dust561{animation:none;opacity:.65}}
 </style>
+<style id="all-mode-guides563">
+.skill-summary563,.skill-summary-part563,.skill-summary-line563{display:block}.skill-summary-part563+.skill-summary-part563{margin-top:1em}.skill-summary-part563>b{display:block;color:var(--gold,#efd38f)}
+.chaos-guide562+.chaos-guide562{margin-top:1.2em}
+</style>
 <style id="chaos-guide562">
 .chaos-guide562{color:#d4dce1;font-size:13px;line-height:1.65;min-width:0}
 .chaos-guide562 .chaos-skill562{margin:0;padding:0;border:0;background:none;min-width:0}
@@ -10506,6 +10510,153 @@ function chaosGuide562_(b){
  }return entries;
 }
 function chaosGuideHtml562_(b){const entries=chaosGuide562_(b);return entries.length?`<div class="chaos-guide562">${entries.map(x=>`<section class="chaos-skill562"><div class="chaos-skill-head562"><b>${escapeHtml(x.name)}</b><small>${escapeHtml(x.when)}</small></div><p>${x.lines.map(t=>`<span>${escapeHtml(t)}</span>`).join('')}</p></section>`).join('')}</div>`:'';}
+/* Shared, presentation-only skill guides. Values come from compiled planning rows. */
+function guidePct563_(n){return `${Math.round(Number(n||0)*10000)/100}%`;}
+function guideEntry563_(name,when,...lines){return {name,when,lines:lines.flat().filter(Boolean)};}
+function guideHtml563_(entries){return `<div class="chaos-guide562 skill-guide563">${entries.map(x=>`<section class="chaos-skill562"><div class="chaos-skill-head562">${x.skillId?skillCategoryBadge179_(x.skillId):''}<b>${escapeHtml(x.name)}</b><small>${escapeHtml(x.when||'')}</small></div><p>${x.lines.map(t=>`<span>${escapeHtml(t)}</span>`).join('')}</p></section>`).join('')}</div>`;}
+function guideStatus563_(x){const id=x.statusId,name=statusDef_(id)?.name||id;return `${name}${['poison','burning','dark_erosion'].includes(id)?`${x.stacks||1}層`:id==='block'?'（下次承傷-90%）':`${x.duration||1}回合`}`;}
+function guideDefaultStatuses563_(ids){const groups=new Map();for(const id of ids){const duration=Number(statusDef_(id).defaultDuration||1),names=groups.get(duration)||[];names.push(statusDef_(id).name||id);groups.set(duration,names);}return [...groups].map(([duration,names])=>names.join('／')+duration+'回合').join('、');}
+function guideWhen563_(x){if(x.trigger==='turn_cycle')return `${x.value}回合循環・第${x.stacks||x.param1||x.value}回合`;if(x.trigger==='turn_end')return '回合結束';return bossBehaviorTriggerText_(x);}
+function guideEffect563_(x,rows=[]){
+ const p=guidePct563_,a=x.param1,z=x.param2,d=x.duration,s=guideStatus563_(x),chance=x.chance<1?p(x.chance)+'機率':'',phys=`物攻${p(a)}`,magic=`魔攻${p(a)}`;
+ const effects={
+ magic_damage_reduction:[`魔法減傷${p(a)}。`],status:[`命中後${chance}附加${s}。`],self_status:[`自身${chance}獲得${s}。`],self_status_after_attack:[`攻擊後${chance}獲得${s}。`],
+ patk_bonus_percent:[`物攻+${p(a)}。`],patk_bonus_flat:[`物攻+${a}。`],attack_bonus_percent:[`基礎雙攻永久+${p(a)}（加算）。`],def_bonus_percent:[`基礎防禦永久+${p(a)}（加算）。`],
+ revive_percent:[`以最大HP${p(a)}復活並解除異常。`,`獲得祝福${d}回合；每場限1次。`],
+ multi_attack_random_debuffs:[`攻擊${a}次，每擊隨機附加${z}種異常。`],maxhp_attack:[`追加玩家最大HP${p(a)}傷害。`],immune_all_status:['免疫全部異常。'],immune_status:[`免疫${statusDef_(x.statusId)?.name||x.statusId}。`],
+ self_heal_percent:[`恢復最大HP${p(a)}。`],damage_reflect_magic:[`以魔法反射實際承傷${p(a)}。`,'反射傷害不再觸發反射。'],multi_attack_status:[`攻擊${a}次，每擊${chance}${s}。`],buff_count_damage:[`雙方每種增益使傷害+${p(a)}。`],
+ mirror_player_heal:[`同步恢復玩家實際回血量的${p(a)}。`],mirror_player_shield:[`攻擊後複製玩家剩餘護盾${d}回合。`],player_buff_count_damage_cap:[`玩家每種增益／常駐免疫：傷害+${p(a)}。`,`最多計${z}種（最高+${p(a*z)}）。`],
+ mirror_last_player_damage_magic:[`複製玩家上回合主動總傷害${p(a)}。`,'以魔法攻擊；只計實際HP傷害。'],reverse_dot_heal:['清除自身中毒、燃燒。',`每層恢復最大HP${p(a)}。`],lifesteal:[`攻擊吸血${p(a)}（依實際傷害）。`],
+ cycle_attack_physical:[`${phys}物理傷害。`],cycle_attack_magic:[`${magic}魔法傷害。`,x.statusId?`命中後${chance}${s}。`:''],cycle_attack_dual:[`物理、魔法各1擊，倍率${p(a)}。`,x.statusId?`各${chance}${s}。`:''],cleanse_self:['解除自身全部異常。'],
+ burning_soul_forge:['復活前免疫燃燒扣血。',`每層燃燒：基礎魔攻+${p(a)}、防禦+${p(z)}。`],revive_by_burning:[`耗盡燃燒復活，每層回最大HP${p(a)}。`,`最低${z||1}HP；復活後鍛魂失效。`],
+ cycle_attack_magic_burn_both:[`${magic}魔法攻擊1次。`,`雙方各增加${z}層燃燒。`],cycle_attack_physical_weakness_forget:[`${phys}攻擊${z}次。`,`首擊乏力、次擊忘卻，各${d}回合。`],cycle_burn_heal_or_magic:[`HP>${p(a)}：耗燃燒，每層回${p(z)}HP。`,'否則魔攻100%1擊，雙方燃燒+2。'],cycle_attack_physical_stun_if_no_burn:[`${phys}攻擊${z}次，每擊${p(x.chance)}暈眩${d}回合。`,'自身無燃燒時必定暈眩。'],
+ rock_player_turn_defense:[`玩家回合防禦+${p(a)}，敵方回合解除。`],mountain_player_turn_growth:['首次HP<50%淨化，無敵至下個玩家回合末。',`此後玩家回合開始，基礎防禦永久+${p(a)}。`],
+ cycle_attack_rock_cleanse_block:[`${phys}物理1擊，解除自身異常。`,`${p(x.chance)}機率獲得格擋。`],cycle_attack_defense_physical_stun:[`先防禦${p(a)}、再${'物攻'+p(z)}物理傷害。`,`每擊${p(x.chance)}暈眩${d}回合。`],cycle_rock_resonance_shield:[`淨化、基礎防禦永久+${p(a)}，不攻擊。`,`防禦${p(z)}護盾，持續${d}個玩家回合。`],cycle_attack_earthquake:[`7擊，各半機率物／魔，倍率${p(a)}～${p(z)}。`,`各${p(x.chance)}${guideDefaultStatuses563_(['weakness','suppression','armor_break','stun'])}。`],
+ wind_evasion:[`開場${a}層疾風，最多${z}層。`,'每層迴避+5%。'],wind_cleanse:['每耗1層疾風，解除1種異常全部層數。'],cycle_attack_wind_physical:[`先得${a}層疾風，物攻100%攻擊${z}次。`,`每擊${chance}${s}。`],cycle_attack_wind_hurricane:[`${magic}，1+疾風層數擊（最多11）。`,`每擊${p(x.chance)}破防／麻痺${d}回合；清空疾風。`],
+ shadow_night:[`隨機封印／失明／乏力／詛咒${d}回合。`,'爆率每回合+5%至100%；物理爆傷200%。'],cycle_attack_shadow_prowl:[`淨化，迴避+70%持續${d}回合。`,'物攻100%1擊，暗蝕+1。'],cycle_attack_shadow_devour:['魔攻100%1擊，暗蝕+2。'],cycle_attack_shadow_execute:['爆率永久+10%。','物理傷害＝物攻200%＋玩家已失HP。'],cycle_attack_shadow_finale:['淨化；魔攻×暗蝕層數造成魔法傷害。',`禁療${d}回合，消耗一半暗蝕（進位）。`],
+ orion_radiance:[`開場${x.stacks}層聖輝，上限${z}，不可驅散。`,`每層基礎魔攻、防禦+${p(a)}。`],orion_evasion:[`主動攻擊迴避${p(x.chance)}。`],orion_cleanse:[`消耗${a}層聖輝，解除${z}種異常。`,'無異常時不消耗。'],cycle_attack_orion_dawn:[`聖輝+${z}，${magic}魔法1擊。`,`${s}。`],cycle_attack_orion_spear:[`物攻100%攻擊${a}次，每擊${chance}${s}。`,`攻擊後聖輝+${z}。`],cycle_attack_orion_guard:[`每層聖輝：最大HP${p(a)}護盾${d}回合。`,`不攻擊，之後聖輝+${z}。`],cycle_attack_orion_judgment:['魔攻×聖輝層數造成魔法傷害。',`${s}，清空聖輝。`],
+ tri_charge:[`直擊每段+1蓄能（含護盾），上限${z}層。`,`每層基礎魔攻、防禦+${p(a)}。`],tri_aftershock:[`${magic}魔法傷害，不增加蓄能。`],tri_growth:[`基礎雙攻永久+${p(a)}（加算）。`],tri_shield_expiry:[`護盾自然到期：剩餘盾量${p(a)}轉回血。`,'擊破不回血；受禁療影響。'],tri_regen:[`下次自身回合開始回最大HP${p(a)}，共${d}次。`,'獲得當回合不回血；刷新不疊加。'],
+ tri_cycle_thunder_spear:[`物攻100%攻擊${a}次。`,'首擊烙印2回合，次擊失血2回合。'],tri_cycle_thunder_scorch:[`魔攻100%攻擊${a}次。`,'首擊乏力2回合，第3擊禁療1回合。'],tri_cycle_thunder_domain:[`淨化；魔攻100%攻擊${a}次。`,'首擊封鎖強化2回合，次擊麻痺1回合。'],tri_cycle_thunder_final:['每層蓄能1擊，物攻起手交替魔攻100%。','每擊15%暈眩1回合，清空蓄能。'],
+ tri_cycle_life_touch:['物攻100%1擊，隨機淨化1種異常。','獲得再生2回合（下個自身回合開始）。'],tri_cycle_life_wall:[`最大HP${p(a)}護盾${d}回合，不攻擊。`],tri_cycle_life_praise:['魔攻100%1擊，隨機淨化1種異常。',`獲得祝福${d}回合。`],tri_cycle_life_flood:['物理、魔法各100%攻擊1次。',`目前HP${p(a)}護盾${d}回合，回最大HP${p(z)}。`],tri_echo:['記錄上一招與本輪最高實際HP傷害。','護盾、持續傷害、反傷、溢傷不計。'],
+ tri_cycle_fate_blade:[`先玩家最大HP${p(a)}物理、再${'魔攻'+p(z)}魔法。`,'禁療2回合。'],tri_cycle_fate_star:[`${magic}，再以回響造成魔法傷害。`,'失血2回合。'],tri_cycle_fate_judge:[`回響魔法${a}擊；無回響則物攻${p(z)}1擊。`,`淨化，祝福${d}回合；下招為大招。`],tri_cycle_fate_final:[`本輪最高回響造成${a}次魔法傷害。`,'清空紀錄，本招不計入下一輪回響。'],
+ order_law:['免疫無法行動，中毒／燃燒各上限1層。',`每回合承傷上限${p(a)}最大HP，溢傷魔法返還。`],order_codex:[`實際HP承傷${p(a)}累積為法典。`],order_exempt:['本回合無溢傷返還：魔攻100%攻擊2次。',`恢復實際HP傷害的${p(z)}。`],order_levy:['玩家本回合曾獲盾時發動。',`物理傷害＝${phys}＋玩家剩餘護盾。`],order_equal:[`玩家本回合實際回血：恢復法典${p(a)}HP。`,'解除自身全部異常。'],order_idle:[`本回合未受HP傷害：法典＋${phys}物理傷害。`,'清空法典。'],
+ chaos_space:[`奪取玩家開場雙攻各${p(a)}，本場累加。`],chaos_echo:[`同步恢復玩家實際回血的${p(a)}。`,`第二階段改為${p(z)}；不計溢補。`],chaos_hunt:[`玩家每種異常：傷害+${p(a)}，最多5種。`,`第二階段每種+${p(z)}。`],chaos_parasite:[`敵方回合盾損${p(a)}轉回血，上限4%最大HP。`,`第二階段：盾損${p(z)}、上限6%。`],chaos_plague:[`回合末玩家有3種異常：回最大HP${p(a)}。`,`第二階段改回${p(z)}。`],chaos_shell:[`每2回合交替物／魔減傷${p(a)}。`,`第二階段減傷${p(z)}。`]
+ };
+ if(x.action.startsWith('tri_cycle_')){
+  const statuses=rows.filter(r=>r.action==='tri_status'&&r.value===x.stacks),statusLine=statuses.map(r=>`${r.stacks?'第'+r.stacks+'擊':'每擊'}${r.chance<1?p(r.chance):''}${guideStatus563_(r)}`).join('、');
+  if(['tri_cycle_thunder_spear','tri_cycle_thunder_scorch','tri_cycle_thunder_domain'].includes(x.action))effects[x.action]=[`${x.action==='tri_cycle_thunder_domain'?'淨化；':''}${x.action==='tri_cycle_thunder_spear'?'物攻':'魔攻'}${p(z)}×${a}次。`,statusLine];
+  if(x.action==='tri_cycle_thunder_final')effects[x.action]=[`每層1擊，物攻起手交替魔攻${p(z)}。`,`${statusLine}，清空蓄能。`];
+  if(['tri_cycle_fate_blade','tri_cycle_fate_star'].includes(x.action))effects[x.action][1]=statusLine;
+  if(x.action==='tri_cycle_life_touch')effects[x.action]=[`${phys}1擊，隨機淨化${z}種異常。`,`再生${rows.find(r=>r.action==='tri_regen')?.duration||2}回合（下次自身回合開始）。`];
+  if(x.action==='tri_cycle_life_praise')effects[x.action]=[`${magic}1擊，隨機淨化${z}種異常。`,`祝福${d}回合。`];
+ }
+ return effects[x.action]||[String(x.message||'一般攻擊').replace(/^【[^】]+】[：:]?/,'')];
+}
+function enemyGuide563_(b){
+ if(chaosKind562_(b))return chaosGuide562_(b);
+ if(b?.relic144)return relicGuide563_(b.enemyData);
+ if(b?.worldBoss)return worldGuide563_(worldBossPlanningData_());
+ if(b?.extreme130||b?.enemyKey==='extremeSlime130')return extremeGuide563_();
+ const e=b?.enemyData||enemyTemplates[b?.enemyKey],rows=enemyBehaviors[b?.enemyKey]||[],phases=bossPhases[b?.enemyKey]||[],out=[],add=(name,when,...lines)=>out.push(guideEntry563_(name,when,...lines));
+ for(const q of phases){const stats=[bossPhaseMultiplierText_('物攻',q.patkMult),bossPhaseMultiplierText_('魔攻',q.matkMult),bossPhaseMultiplierText_('防禦',q.defMult)].filter(Boolean);const entry=[q.cleanse?'解除自身異常':'',q.blessing?`祝福${q.blessing}回合`:''].filter(Boolean);if(stats.length||entry.length)add(bossPhaseName_(b,q.phase),chaosKind332_(b)?'首次HP<40%':bossPhaseTriggerLabel55_(b,q),stats.join('、'),entry.join('、'));}
+ const groups=new Map();
+ for(const x of rows){if(['chaos_hit','chaos_status','chaos_skill','tri_status'].includes(x.action))continue;const name=x.message?.match(/^【([^】]+)】/)?.[1]||({status:'攻擊附加',magic_damage_reduction:'魔法抗性',immune_all_status:'異常免疫',lifesteal:'吸血',patk_bonus_flat:'物攻提升',chaos_echo:'腐血共鳴',chaos_hunt:'獵殺印記',chaos_parasite:'寄生汲取',chaos_plague:'瘟疫滋養',chaos_shell:'萬相甲殼'}[x.action])||'特殊能力';const when=guideWhen563_(x)+(x.phase?`・${bossPhaseName_(b,x.phase)}`:'');const key=name+'|'+when;const g=groups.get(key)||{name,when,rows:[]};g.rows.push(x);groups.set(key,g);}
+ for(const g of groups.values()){
+  const r=g.rows,lines=r.flatMap(x=>guideEffect563_(x,rows));let compact=lines;
+  if(r.some(x=>x.action==='cycle_attack_physical')&&r.some(x=>x.action==='def_bonus_percent'))compact=[`物攻${guidePct563_(r[0].param1)}1擊，解除自身異常。`,`基礎防禦永久+${guidePct563_(r.find(x=>x.action==='def_bonus_percent').param1)}。`];
+  if(r.some(x=>x.action==='cycle_attack_magic')&&r.some(x=>x.action==='self_heal_percent'))compact=[`魔攻${guidePct563_(r[0].param1)}1擊，解除自身異常。`,`祝福${r.find(x=>x.action==='self_status_after_attack')?.duration||0}回合，恢復最大HP${guidePct563_(r.find(x=>x.action==='self_heal_percent').param1)}。`];
+  if(r.some(x=>x.action==='immune_status')&&r.every(x=>['immune_status','orion_evasion'].includes(x.action)))compact=[...r.filter(x=>x.action==='orion_evasion').flatMap(x=>guideEffect563_(x,rows)),`免疫${r.filter(x=>x.action==='immune_status').map(x=>statusDef_(x.statusId)?.name||x.statusId).join('、')}。`];
+  if(r.every(x=>x.action==='immune_status'))compact=[`免疫${r.map(x=>statusDef_(x.statusId)?.name||x.statusId).join('、')}。`];
+  add(g.name,g.when,...[...new Set(compact)]);
+ }
+ if(rows.some(x=>x.action==='chaos_shell')){add('甲殼修復','被動','減免傷害50%轉回血。','每玩家回合上限最大HP3%。');add('換殼淨化','換殼時','回最大HP5%，第二階段8%。','解除中毒／燃燒／暗蝕，開場不回血。');}
+ if(rows.some(x=>x.action==='chaos_skill'))out.push(...chaosLegacyGuide563_(b,rows));
+ if(!rows.length)add('一般攻擊','每回合',e?.skill&&e.skill!=='無'?e.skill:'使用一般攻擊。');
+ return out;
+}
+function chaosLegacyGuide563_(b,rows){
+ const p=guidePct563_,out=[],k=chaosKind332_(b);
+ for(const skill of rows.filter(x=>x.action==='chaos_skill')){
+  const n=skill.stacks,name=skill.message.match(/【([^】]+)】/)?.[1]||'技能',when=guideWhen563_(skill);let special;
+  if(k===111&&n===3)special=['解除自身中毒、燃燒。','回最大HP8%；當下HP<40%改回18%。'];
+  if(k===112&&n===3)special=['驅散玩家2個增益，每個回最大HP5%。','第二階段每個改回8%。'];
+  if(k===113&&n===3)special=['奪取玩家全部護盾，成功時回最大HP6%。','當下HP<40%改回16%。'];
+  if(k===114&&n===4)special=['解除玩家異常，每種回最大HP3%至15%。','第二階段每種5%，最高25%。'];
+  if(special){out.push(guideEntry563_(name,when,...special));continue;}
+  const phaseEntries=['phase1','phase2'].map(phase=>{
+   const hits=rows.filter(x=>x.action==='chaos_hit'&&x.phase===phase&&x.value===n).sort((a,b)=>a.param2-b.param2),statuses=rows.filter(x=>x.action==='chaos_status'&&x.phase===phase&&x.value===n),damage=[],conditions=[];
+   for(const h of hits){const text=`${h.statusId==='magic'?'魔攻':'物攻'}${p(h.param1)}`,last=damage.at(-1);if(last?.text===text)last.count++;else damage.push({text,count:1});}
+   const byStatus=new Map();for(const s of statuses){const text=guideStatus563_(s),key=text;const group=byStatus.get(key)||{text,hits:[]};group.hits.push(s.param2);byStatus.set(key,group);}
+   for(const s of byStatus.values()){const at=s.hits.length===hits.length?'每擊':s.hits.join('、')+'擊';conditions.push(`${hits.length===1?'':at}${s.text}`);}
+   return {name,when:when+`・${phase==='phase1'?'型態一':'型態二'}`,lines:[damage.map(x=>x.text+`×${x.count}`).join('，'),conditions.join('、')]};
+  });
+  if(JSON.stringify(phaseEntries[0].lines)===JSON.stringify(phaseEntries[1].lines)){phaseEntries[0].when=when;out.push(phaseEntries[0]);}else out.push(...phaseEntries);
+ }
+ return out;
+}
+function extremeGuide563_(){return [guideEntry563_('免疫燃燒','被動','不受燃燒影響。'),guideEntry563_('淨化！','升階時','解除雙方全部異常。'),guideEntry563_('跳一下！','攻擊','魔攻100%1擊，暗蝕+1層。'),guideEntry563_('再一下！','攻擊','物攻100%1擊。'),guideEntry563_('硬化！','護盾','目前HP10%護盾，持續2回合。')];}
+function worldGuide563_(boss){
+ if(!boss)return [];let v=boss.skillParams;try{v=v||JSON.parse(boss.SkillParams||'{}')}catch(_){v={}}const key=boss.skillKey||boss.SkillKey,p=guidePct563_,out=[],add=(n,w,...s)=>out.push(guideEntry563_(n,w,...s));
+ switch(key){
+ case 'berserk_giant':add('狂暴連擊','每回合','物攻100%、魔攻100%各攻擊1次。');break;
+ case 'poison_dragon':add('毒息','命中時',`中毒+${v.poisonPerHit}層。`);add('劇毒引爆',`每${v.burstEvery}回合`,`每層中毒造成玩家最大HP${p(v.maxHpDamagePerStack)}魔法傷害。`,'攻擊後清空中毒。');break;
+ case 'undead_dark_knight':add('不死鎧甲','被動',`減傷${p(v.damageReduction)}，爆率${p(v.critRate)}。`,`爆傷${p(v.critDamage)}；HP≤${p(v.phaseHp)}改為${p(v.phaseCritDamage)}。`);break;
+ case 'frost_dragon':add('冰霜連襲','每回合','第幾回合就攻擊幾次。',`每擊獨立${p(v.freezeRate)}冰凍${v.freezeTurns}回合，不疊加。`);break;
+ case 'void_earthbound_spirit':add('虛空震懾','命中時',`暈眩${v.stunTurns}回合，首回合機率${p(v.stunRate)}。`,`之後每回合增加${p(v.stunRatePerTurn)}。`);break;
+ case 'ancient_xuanwu':add('玄武反震','受直擊時',`反射實際HP承傷${p(v.reflectRate)}。`,'持續傷害、反射傷害不觸發。');break;
+ case 'abyss_watcher':add('深淵凝視','每回合',`玩家傷害首回合100%，每回合減${p(v.damageDownPerTurn)}。`);break;
+ case 'rift_crab':add('裂隙甲殼','每回合',`獲得目前HP${p(v.shieldRate)}護盾1回合。`,'新護盾取代舊護盾。');break;
+ case 'isekai_great_spirit':add('異界再生','每回合',`恢復最大HP${p(v.healRatePerTurn)}。`);break;
+ case 'dark_tree':add('暗蝕之根','攻擊時','命中附加暗蝕1層。','攻擊後每層暗蝕回自身最大HP1%。');break;
+ case 'berserk_gambler':add('狂暴賭局','受到直擊HP傷害','傷害為奇數：物攻100%反擊1次。','偶數：魔攻100%反擊3次。');add('偶數賭局・附加','各擊獨立50%','依序乏力、壓制、暈眩1回合。','持續傷害／護盾／反傷不觸發反擊。');add('賭徒行動','自身回合','不額外攻擊，反擊不推進回合。');break;
+ case 'world_raid525':{
+  const kind=v.attackKind==='magic'?'魔攻':'物攻';add(v.name||'一般攻擊','每回合',`${kind}${p(v.multiplier)}攻擊。`,v.extraHitsPerTurn?`第幾回合就攻擊幾次，每回合+${v.extraHitsPerTurn}擊。`:'');
+  if(v.burstTurns)add(v.burstName,`第${v.burstTurns.join('、')}回合`,`改為${v.burstKind==='magic'?'魔攻':'物攻'}${p(v.burstMultiplier)}攻擊。`);
+  if(v.status)add(v.statusName||'攻擊附加',v.status.turns?`第${v.status.turns.join('、')}回合命中`:'每擊命中',`附加${guideStatus563_({statusId:v.status.id,stacks:v.status.stacks,duration:v.status.duration})}。`);
+  if(v.missingHpDamageScale)add('失血強攻','被動',`每失去1%HP，傷害+${v.missingHpDamageScale}%。`);break;
+ }
+ default:add('特殊能力','被動',boss.skillDescription||boss.SkillDescription||'一般攻擊。');
+ }return out;
+}
+function relicGuide563_(e){
+ const map={
+ guard:[['守兵攻勢','攻擊','物攻100%攻擊；每2回合獲得格擋。']],
+ golem:[['石像護盾','開場','獲得最大HP25%護盾。','護盾被擊破後物攻+50%。'],['一般攻擊','每回合','物攻100%物理傷害。']],
+ vampire:[['鮮血汲取','攻擊','物攻100%傷害，實際HP傷害100%吸血。'],['控制免疫','被動','免疫無法行動。']],
+ warden:[['看守連攻','攻擊','每回合交替物攻100%／魔攻100%。','每3回合附加封鎖強化2回合。']],
+ slime:[['寶庫再生','攻擊前','隨機解除1種異常，回最大HP8%。','物攻100%攻擊1次。']],
+ puppet:[['雙相傀儡','每回合','交替物理／魔法型態，同類傷害減半。','依型態以物攻／魔攻100%攻擊。']],
+ reflect:[['反射外殼','被動','直擊HP承傷30%以魔法反射。','持續傷害、反射傷害不觸發。'],['一般攻擊','每回合','物攻100%物理傷害。']],
+ growth:[['不斷成長','每回合','物攻／魔攻100%交替攻擊。','回合末基礎雙攻永久+10%。']],
+ curse:[['詛咒侵蝕','攻擊','魔攻100%傷害。','命中附加詛咒2回合、忘卻1回合。']],
+ thief:[['竊取增益','攻擊前','隨機驅散1個增益，成功則獲得格擋。','不含護盾／裝備免疫；魔攻100%攻擊。']],
+ hound:[['嗜血追擊','攻擊','物攻100%攻擊1次。','玩家本回合實際回血時，改為2次。']],
+ berserk:[['狂暴覺醒','首次HP<50%','解除全部異常，此後普攻永久改為2擊。'],['一般攻擊','每擊','物攻100%物理傷害。']],
+ countdown:[['倒數連擊','3回合循環','魔攻100%攻擊次數依序為1、1、3。']],
+ seal:[['封印攻擊','攻擊','物攻100%傷害。','每2回合攻擊後附加封印1回合。']],
+ dragon:[['黃金龍威','被動','免疫無法行動。','HP≥50%攻擊1次，HP<50%改為2次。'],['金牙撕咬','與熔金吐息交替','物攻100%，每擊命中失血1回合。'],['熔金吐息','與金牙撕咬交替','魔攻100%，每擊命中燃燒+1層。']]
+ };
+ return (map[e?.id||e?.EnemyID]||[['特殊能力','每回合',relicEnemySkill271_(e)||e?.SkillDescription||'一般攻擊。']]).map(x=>guideEntry563_(...x));
+}
+function playerSkillGuide563_(id){
+ const s=skillTemplates[id];if(!s||!['active','passive'].includes(s.type))return [];const p=guidePct563_,m=p(s.mult),d=s.duration,phys=`物攻${m}`,magic=`魔攻${m}`,out=[],add=(name,when,...lines)=>out.push(guideEntry563_(name,when,...lines));
+ const text={
+ adventurerAptitude:['較高攻擊屬性的傷害+5%。','雙攻相同時，物理、魔法傷害皆+5%。'],guts:['HP≥80%受致命傷時保留1HP。','每回合限1次。'],mageAptitude:['魔攻≥25時，魔法傷害+10%。'],
+ mageAptitudeII:[`魔攻≥300：魔法傷害+${p(s.mult-1)}。`,'未用攻擊技能的回合，魔導+1（最多3）。'],assassinAptitude:['爆率+15%，迴避5%。'],assassinAptitudeII:[`爆率+15%，爆傷+${s.mult}%，迴避15%。`],magicSwordsmanAptitude:[`HP、防禦、雙攻各+${s.value}，爆率+${s.value}%。`],magicSwordsmanAptitudeII:['HP、雙攻+10%，防禦+10，爆率+10%。','物攻≥魔攻85%：魔力斬擊II物攻倍率200%。'],
+ enhancedConstitution:[`物攻≥30：防禦+${s.value}，砍擊${m}。`],enhancedConstitutionII:[`物攻≥120：防禦+${s.value}，砍擊${m}。`],enhancedConstitutionIII:[`物攻≥300：防禦+${s.value}，砍擊${m}。`,`砍擊時敵防<自身物攻25%：追加物攻${p(s.breakMult??1.2)}。`],
+ precisionStrike:[`${phys}，${p(s.value)}破防${d}回合。`,`施放前已有破防：追加物攻${p(s.breakMult)}。`],slash:[`${phys}物理傷害，受防禦減免。`],magicMissile:[`${magic}魔法傷害，無視防禦。`],magicMissileII:[`${s.hits}次${magic}魔法傷害。`],magicMissileIII:[`${s.hits}次${magic}魔法傷害。`],
+ explosiveMagic:[`${magic}魔法傷害，燃燒+1層。`],explosiveMagicII:[`${magic}魔法傷害，燃燒+1層。`,`${p(s.value)}機率暈眩1回合。`],magicSlash:[`${phys}物理傷害。`,'爆擊時追加魔攻180%魔法傷害。'],magicSlashII:[`${phys}；爆擊追加魔攻${p(s.value)}魔法傷害。`,`爆擊獲得總實傷${p(s.shieldMult)}護盾${d}回合。`],
+ fullPreparation:[`最大HP${p(s.shieldMult)}護盾${d}回合。`,`雙攻+${m}、爆率／爆傷+${s.value}%，${d}回合。`],blessingRain:[`解除自身${s.value}個異常，祝福${d}回合。`],shadowThrust:[`${phys}物理傷害。`,`爆傷≥300%時倍率提升至${p(s.breakMult)}。`],magicBurst:[`魔導層數+${s.hits}次${magic}魔法傷害。`,'保留魔導層數。'],godspeedSlash:[`${s.hits}次${phys}物理傷害。`,`迴避+15個百分點，持續${d}回合。`],heavenlyThunder:[`${s.hits}次${magic}，每擊各25%附加異常。`,`麻痺／乏力／壓制${d}回合，獨立判定。`],enchantedBlade:[`雙攻+${m}，持續${d}回合。`,`施放前物攻≥魔攻85%：100%HP盾${d}回合。`]
+ };
+ const kinds={healPercentRegen:[`立即回${s.value}HP；下次自身回合開始再生。`,`每次回最大HP${p(s.regen)}，共${d}次。`],adrenalineGuard:[`物攻+${m}、減傷${p(s.value)}，${d}回合。`],manaAwareness:[`魔攻+${m}，${d}回合。`,`隨機1個其他冷卻中技能CD-${s.value}。`],magicShield:[`魔攻${p(s.shieldMult)}護盾，${d}回合。`,`擊破時造成魔攻${p(s.breakMult)}魔法傷害。`],bloodSlash:[`${phys}物理傷害，吸血${p(s.lifeSteal??s.value)}。`],defShield:[`防禦+${s.value}，最大HP${p(s.shieldMult)}護盾。`,`持續${d}回合。`],chargeSacrifice:[`消耗目前HP${p(s.value)}。`,`雙攻+${m}，持續${d}回合。`],haste:[`其他已裝備、冷卻中的主動技能CD-${s.value}。`]};
+ add(s.name,s.type==='passive'?'被動':`冷卻${s.cd}回合`,...(text[id]||kinds[s.kind]||[s.desc]));
+ out[0].skillId=id;
+ if(id==='mageAptitudeII')add('魔導增幅','魔攻≥300','魔法攻擊消耗全部魔導。',`每層最終傷害+${s.value}%，最多3層。`);
+ if(id==='heavenlyThunder')add('天雷・魔導回復','裝備魔法師的資質II','每擊命中恢復1層魔導，上限3層。');
+ return out;
+}
+function playerSkillHtml563_(id){const rows=playerSkillGuide563_(id);return rows.length?guideHtml563_(rows):skillDescHtml(skillTemplates[id]?.desc||'');}
+
 function chaosPhase562_(b,phase){
  const k=chaosKind562_(b);if(!k||!(b.enemyHp>0))return null;
  const n=phase?Number(String(phase).replace('phase','')):chaosForm561_(b),row=id=>chaosRow558_(id,b),pct=n=>Math.round(n*100)+'%';
@@ -10524,7 +10675,7 @@ function chaosDescriptionLines332_(b){
  if(chaosKind332_(b)===115)lines.unshift(`目前：第${b.turn}回合，${Math.floor((b.turn-1)/2)%2===0?'物理':'魔法'}殼，減傷${c.phase2?80:65}%；第${(Math.floor((b.turn-1)/2)+1)*2+1}回合換殼。`);
  return [...new Set(lines)];
 }
-function chaosDescription332_(b){return '<div class="boss-phase-skill-desc">'+chaosDescriptionLines332_(b).map(x=>'<div>'+enemyDescriptionHtml40_(x)+'</div>').join('')+'</div>';}
+function chaosDescription332_(b){return guideHtml563_(enemyGuide563_(b));}
 function chaosRow332_(action,b=state.currentBattle){return chaosRows332_(b).find(x=>x.action===action);}
 function chaosInit332_(b=state.currentBattle){
  if(!chaosKind332_(b))return;
@@ -11877,7 +12028,7 @@ function relicInfo144_(){
  const r=relicRun144_,e=r?.enemies?.[r.floor];if(!e)return;
  const curses=r.curses||[],curseNames=curses.map(id=>escapeHtml(relicCurseInfo144_(id).Name)).join('、');
  const curseDetails=curses.length?`<details class="relic-preview-curses257"><summary>目前寶庫詛咒（${curses.length}）<span>${curseNames}</span></summary>${relicCursesHelp149_()}</details>`:'';
- relicModal144_(`第${r.floor}層｜${e.name}`,`<div class="relic-enemy-stats149">${[['HP',e.hp],['DEF',e.def],['PATK',e.patk],['MATK',e.matk]].map(([k,v])=>`<div><small>${k}</small><strong>${Number(v).toLocaleString()}</strong></div>`).join('')}</div><div class="notice relic-preview-skill257">${escapeHtml(relicEnemySkill271_(e))}</div><div class="relic-hp149">玩家剩餘生命 <strong>${Math.floor(r.hp).toLocaleString()}</strong></div>${curseDetails}${relicAccum144_()}`,`<button class="primary" onclick="relicReady144_()">戰鬥整備 →</button><button onclick="relicRetreat144_()">撤離結算</button><button onclick="relicSaveLeave144_()">保存並離開</button>`);
+ relicModal144_(`第${r.floor}層｜${e.name}`,`<div class="relic-enemy-stats149">${[['HP',e.hp],['DEF',e.def],['PATK',e.patk],['MATK',e.matk]].map(([k,v])=>`<div><small>${k}</small><strong>${Number(v).toLocaleString()}</strong></div>`).join('')}</div><div class="notice relic-preview-skill257">${guideHtml563_(relicGuide563_(e))}</div><div class="relic-hp149">玩家剩餘生命 <strong>${Math.floor(r.hp).toLocaleString()}</strong></div>${curseDetails}${relicAccum144_()}`,`<button class="primary" onclick="relicReady144_()">戰鬥整備 →</button><button onclick="relicRetreat144_()">撤離結算</button><button onclick="relicSaveLeave144_()">保存並離開</button>`);
  const overlay=document.getElementById('relicOverlay144');if(!overlay)return;overlay.classList.add('relic-preview257');
  const header=overlay.querySelector('.relic-card144>header');if(!header)return;
  // v429 rebuilds the header on both platforms; target its semantic subtitle too.
@@ -14428,8 +14579,12 @@ function ensureBattleStatuses_(){
 
 function blockText286_(text){return String(text??'').replace(/(【格擋】|格擋)\s*(?:持續\s*)?\d+\s*(?:回合|R)/g,'$1（不隨回合到期，最多持有一個）');}
 function effectDescription_(...args){return blockText286_(effectDescription_Legacy286_(...args));}
-function skillDescription(...args){return blockText286_(skillDescriptionLegacy286_(...args));}
-function skillDescHtml(...args){return blockText286_(skillDescHtmlLegacy286_(...args));}
+function skillDescription(id){return id?skillDescHtml(skillTemplates[id]?.desc||''):'尚未裝備';}
+function skillDescHtml(desc=''){
+ const id=Object.keys(skillTemplates).find(id=>['active','passive'].includes(skillTemplates[id].type)&&skillTemplates[id].desc===desc);
+ if(!id)return blockText286_(skillDescHtmlLegacy286_(desc));
+ return `<span class="skill-summary563">${playerSkillGuide563_(id).map((x,i)=>`<span class="skill-summary-part563">${i?`<b>${escapeHtml(x.name)}</b>`:''}${x.lines.map(line=>`<span class="skill-summary-line563">${skillDescHtmlLegacy286_(line)}</span>`).join('')}</span>`).join('')}</span>`;
+}
 function enemyDescriptionHtml40_(...args){return blockText286_(enemyDescriptionHtml40_Legacy286_(...args));}
 function triBehaviorDescription119_(...args){return blockText286_(triBehaviorDescription119_Legacy286_(...args));}
 
@@ -15329,7 +15484,7 @@ function extremeSkillLines136(){return [
  '【再一下！】：以物攻100%傷害攻擊一次。',
  '【硬化！】：獲得剩餘HP10%護盾2回合。'
 ];}
-function extremeSkillHtml136(){return '<div class="boss-phase-skill-desc">'+extremeSkillLines136().map(line=>'<div>'+escapeHtml(line)+'</div>').join('')+'</div>';}
+function extremeSkillHtml136(){return guideHtml563_(extremeGuide563_());}
 function extremeImmuneTags136_(b){return b?.extreme130?[compactStatusTag_('免疫燃燒','','immune','黑暗史萊姆王被動：免疫燃燒。')]:[];}
 
 function combatantStatusHtml_(target){
@@ -18653,13 +18808,13 @@ function renderWorldBoss(){
  if(viewMode_==='desktop'){
   const p=worldBossPlanningData_();
   battle.querySelector('[onclick="showWorldBossSkills27_()"]')?.remove();battle.querySelector('[onclick="openWorldBossRanking()"]')?.remove();
-  return battle.outerHTML+chest.outerHTML+'<section class="panel"><h3>敵人技能</h3>'+enemyDescriptionHtml40_(p.skillDescription||'尚無技能資料')+'</section><section class="panel"><div class="between"><h3>貢獻度排行</h3><button onclick="refreshWorldBossRanking_(this)">更新貢獻排行</button></div>'+worldBossRankRows_(worldBossCache)+'</section>';
+  return battle.outerHTML+chest.outerHTML+'<section class="panel"><h3>敵人技能</h3>'+guideHtml563_(worldGuide563_(p))+'</section><section class="panel"><div class="between"><h3>貢獻度排行</h3><button onclick="refreshWorldBossRanking_(this)">更新貢獻排行</button></div>'+worldBossRankRows_(worldBossCache)+'</section>';
  }
  return `<div class="mode-page26">${head}${tabs}<div class="mode-scroll26">${(worldTab26_==='battle'?battle:chest).outerHTML}</div></div>`;
 }
 
 
-function showWorldBossSkills27_(){const p=worldBossPlanningData_();if(!p)return;document.getElementById('modalTitle').textContent=`${p.name}｜技能情報`;document.getElementById('modalBody').innerHTML=`<section class="panel"><h3>特殊能力</h3><p>${enemyDescriptionHtml40_(p.skillDescription||'目前企劃未提供技能說明。')}</p><div class="small">每次挑戰最多 ${p.maxTurns} 回合</div></section>`;document.getElementById('modal').classList.add('open')}
+function showWorldBossSkills27_(){const p=worldBossPlanningData_();if(!p)return;document.getElementById('modalTitle').textContent=`${p.name}｜技能情報`;document.getElementById('modalBody').innerHTML=`${guideHtml563_(worldGuide563_(p))}<div class="small" style="margin-top:16px">每次挑戰最多 ${p.maxTurns} 回合</div>`;document.getElementById('modal').classList.add('open')}
 async function refreshWorldBossRankModal27_(btn){await refreshWorldBossRanking_(btn);const rows=document.getElementById('worldBossRankRows27');if(rows)rows.innerHTML=worldBossRankRows_(worldBossCache)}
 function renderArenaRewards27_(){return `<div class="arena-rewards27">${arenaPendingRewardCard_(arenaCache_?.status?.pendingReward)}<div class="panel"><h3>賽季排名獎勵</h3>${arenaRewardSummaryHtml_()}</div></div>`}
 function setDefenseTab27_(tab){if(!['stats','skills','equipment'].includes(tab))return;arenaDefenseTab_=tab;render()}
@@ -19781,36 +19936,8 @@ function enemyInfoSocketText_(itemId,isBoss){
   return `洞數：固定 ${Math.max(0,Math.trunc(Number(t.sockets||0)))} 洞`;
 }
 function enemyInfoSkillHtml_(ctx){
-  const e=ctx?.enemyData;if(!e)return '<div class="empty">找不到敵人資料。</div>';
-  const key=ctx.enemyKey,chaosBattle={enemyKey:key,enemyData:e};
-  if(chaosKind562_(chaosBattle))return chaosGuideHtml562_(chaosBattle);
- if(key==='extremeSlime130')return `<div class="enemy-info-list"><div class="enemy-info-item"><div class="enemy-info-item-title">BOSS 技能</div><div class="enemy-info-item-desc">${extremeSkillHtml136()}</div></div></div>`;
-  const phases=bossPhases[key]||[];
-  const fakeBattle={enemyKey:key,floor:ctx.floor,enemyData:e};
-
-  if(e.boss && phases.length){
-    return `<div class="enemy-info-list">${phases.map(p=>{
-      const lines=bossPhaseMechanicLines_(fakeBattle,p);
-      const threshold=Number(p.hpBelow);
-      const desc=lines.length?lines:[String(p.message||e.skill||'尚無技能說明')];
-      return `<div class="enemy-info-item">
-        <div class="enemy-info-item-title">${escapeHtml(bossPhaseName_(fakeBattle,p.phase))}${bossPhaseTriggerLabel55_(fakeBattle,p)?` <span class="badge">${escapeHtml(bossPhaseTriggerLabel55_(fakeBattle,p))}</span>`:''}</div>
-        <div class="enemy-info-item-desc">${desc.map(x=>`• ${enemyDescriptionHtml40_(x)}`).join('<br>')}</div>
-      </div>`;
-    }).join('')}</div>`;
-  }
-
-  const rows=(enemyBehaviors[key]||[]).filter(x=>x.action!=='tri_status');
-  if(rows.length){
-    const lines=[];
-    for(const x of rows){
-      const text=`${bossBehaviorTriggerText_(x)}：${bossBehaviorEffectText_(x)}`;
-      if(text&&!lines.includes(text))lines.push(text);
-    }
-    if(e.skill && !lines.includes(e.skill))lines.unshift(e.skill);
-    return `<div class="enemy-info-list"><div class="enemy-info-item"><div class="enemy-info-item-title">${e.boss?'BOSS 技能':'敵人技能'}</div><div class="enemy-info-item-desc">${lines.map(x=>`• ${enemyDescriptionHtml40_(x)}`).join('<br>')}</div></div></div>`;
-  }
-  return `<div class="enemy-info-list"><div class="enemy-info-item"><div class="enemy-info-item-title">${e.boss?'BOSS 技能':'敵人技能'}</div><div class="enemy-info-item-desc">${enemyDescriptionHtml40_(e.skill||'無')}</div></div></div>`;
+ if(!ctx?.enemyData)return '<div class="empty">找不到敵人資料。</div>';
+ return guideHtml563_(enemyGuide563_(ctx));
 }
 function enemyInfoDropHtml_(ctx){
   const e=ctx?.enemyData;if(!e)return '<div class="empty">找不到敵人資料。</div>';
@@ -19880,7 +20007,6 @@ function openEnemyInfo_(enemyKey,floor){
   enemyInfoModalContext_=enemyInfoContext_(key,f,e);
   document.getElementById('modalTitle').textContent=`${e.name}｜敵人情報`;
   document.getElementById('modalBody').innerHTML=`
-    ${chaosKind562_({enemyKey:key})?'':'<div class="small">技能與掉落資訊會依目前載入的遊戲資料顯示；掉落機率以實際戰鬥結算規則為準。</div>'}
     <div class="enemy-info-tabs">
       <button class="enemy-info-tab active" data-tab="skill" onclick="setEnemyInfoTab_('skill')">技能</button>
       <button class="enemy-info-tab" data-tab="drop" onclick="setEnemyInfoTab_('drop')">掉落物</button>
@@ -22238,10 +22364,10 @@ function refreshEnemyPhase34_(){
 }
 function mobileEnemyInfo34_(){
  const b=state.currentBattle;if(!b)return;
- if(chaosKind562_(b))return openEnemyInfo_(b.enemyKey,b.floor);
+ if(!b.worldBoss&&!b.relic144&&!b.extreme130)return openEnemyInfo_(b.enemyKey,b.floor);
 
  if(b.worldBoss)return showWorldBossSkills27_();
- const e=battleEnemy(b);document.getElementById('modalTitle').textContent=`${e.name}｜技能情報`;document.getElementById('modalBody').innerHTML=`<section class="panel"><p>${enemySkillDisplayHtml_(b,e)}</p></section>`;document.getElementById('modal').classList.add('open');
+ const e=battleEnemy(b);document.getElementById('modalTitle').textContent=`${e.name}｜技能情報`;document.getElementById('modalBody').innerHTML=`${enemySkillDisplayHtml_(b,e)}`;document.getElementById('modal').classList.add('open');
 }
 function mobileBattleLayout34_(){
  refreshConsumableChoice34_();
@@ -22480,7 +22606,7 @@ function battleSkillDescHtml_(sk){
     const active=!passiveSuppressed_()&&state.passive?.[0]==='magicSwordsmanAptitudeII'&&s.patk>=s.matk*.85;
     const physicalPct=active?200:Math.round(Number(sk.mult??.3)*100);
     const pctHtml=active?`<span class="stat-buffed">×${physicalPct}%</span>`:`×${physicalPct}%`;
-    return `<span class="skill-desc-formatted"><span class="stat-physical-text">物攻</span> ${pctHtml} 物理傷害\n爆擊：追加<span class="stat-magic-text">魔攻</span> ×${Math.round(Number(sk.value??2)*100)}% 魔法傷害\n護盾：總實傷 ×${Math.round(Number(sk.shieldMult??.15)*100)}%・${Math.max(1,Number(sk.duration||1))}回合</span>`;
+    return `<span class="skill-desc-formatted">物攻${pctHtml}；爆擊追加魔攻${Math.round(Number(sk.value??2)*100)}%。\n爆擊獲得總實傷${Math.round(Number(sk.shieldMult??.15)*100)}%護盾${Math.max(1,Number(sk.duration||1))}回合。</span>`;
   }
   return skillDescHtml(sk.desc||'');
 }
@@ -23565,13 +23691,7 @@ function bossPhaseMechanicLines_(b,p){
   }
   return lines;
 }
-function bossPhaseSkillDescriptionHtml_(b,p){
-  if(!b||!p)return '';
-  if(chaosKind562_(b))return chaosGuideHtml562_(b);
-  const lines=bossPhaseMechanicLines_(b,p);
-  if(!lines.length)return enemyDescriptionHtml40_(p.message||'攻擊模式改變');
-  return `<div class="boss-phase-skill-desc"><b>${escapeHtml(bossPhaseName_(b,p.phase))}</b>${lines.map(x=>`<div>• ${enemyDescriptionHtml40_(x)}</div>`).join('')}</div>`;
-}
+function bossPhaseSkillDescriptionHtml_(b,p){return b&&p?guideHtml563_(enemyGuide563_(b)):'';}
 function mirrorGatekeeperCycleInfo_(b=state.currentBattle){
   if(!b||String(b.enemyKey||'')!=='mirrorGatekeeper')return null;
   const rows=(enemyBehaviors.mirrorGatekeeper||[]).filter(x=>x.trigger==='turn_cycle');
@@ -23591,14 +23711,7 @@ function mirrorGatekeeperCycleHtml_(b=state.currentBattle){
   const info=mirrorGatekeeperCycleInfo_(b);if(!info)return '';
   return `<div class="notice mirror-cycle-panel" style="margin-top:8px"><b>🪞 目前鏡面：【${escapeHtml(info.name)}】</b><div class="small" style="margin-top:4px">${escapeHtml(info.effect)}</div><div class="small" style="margin-top:4px">下一鏡面：【${escapeHtml(info.nextName)}】</div></div>`;
 }
-function enemySkillDisplayHtml_(b,e){
- if(chaosKind562_(b))return chaosGuideHtml562_(b);
- if(b?.relic144)return relicEnemySkill271_(b.enemyData).split('；').map(t=>'<div>'+escapeHtml(t)+'</div>').join('');
- if(b?.extreme130)return extremeSkillHtml136();
- const rows=(enemyBehaviors[b?.enemyKey]||[]).filter(x=>!x.phase||x.phase===b.activePhase);
- if(!rows.length&&(b?.worldBoss))return enemyDescriptionHtml40_(e?.skill||'一般攻擊');
- return rows.length?'<div class="boss-phase-skill-desc">'+rows.map(x=>'<div>• '+enemyDescriptionHtml40_(bossBehaviorTriggerText_(x)+'：'+x.message)+'</div>').join('')+'</div>':'<div>一般攻擊</div>';
-}
+function enemySkillDisplayHtml_(b,e){return guideHtml563_(enemyGuide563_({...b,enemyData:e||b?.enemyData}));}
 function bossPhaseStatText_(p){
   const parts=[];
   if(Number(p?.patkMult||1)!==1)parts.push(bossPhaseMultiplierText_('物攻',p.patkMult));
@@ -27291,7 +27404,7 @@ async function arenaFinish_(){const b=arenaBattle_;;if(!b||b.finished||b.submitt
 
 function readOnlySkills216_(passive,skills=[],ai=[]){
  const rows=[['被動技能',Array.isArray(passive)?passive[0]:passive,true],...[0,1,2].map(i=>['主動技能 '+(i+1),skills[i],false,i])];
- return `<div class="config-skills216">${rows.map(([label,id,passive,index])=>{const condition=ai[index]?.condition||'ALWAYS',rule=passive?'被動生效':ARENA_AI_CONDITIONS_.find(([v])=>v===condition)?.[1]||condition;return `<article class="config-skill216"><div class="config-skill-label216"><span>${label}</span>${id?`<span>${escapeHtml(rule)}</span>`:''}</div><div class="config-skill-head216"><span class="config-skill-art216">${id?skillArt198_(id):''}</span><div class="config-skill-title216">${id?skillCategoryBadge179_(id):''}<b>${id?escapeHtml(skillDisplayName_(id)):'未配置'}</b></div></div><div class="config-skill-desc216" tabindex="0">${id?skillDescHtml(skillTemplates[id]?.desc||'未提供技能說明'):'—'}</div></article>`;}).join('')}</div>`;
+ return `<div class="config-skills216">${rows.map(([label,id,passive,index])=>{const condition=ai[index]?.condition||'ALWAYS',rule=passive?'被動生效':ARENA_AI_CONDITIONS_.find(([v])=>v===condition)?.[1]||condition;return `<article class="config-skill216"><div class="config-skill-label216"><span>${label}</span>${id?`<span>${escapeHtml(rule)}</span>`:''}</div><div class="config-skill-head216"><span class="config-skill-art216">${id?skillArt198_(id):''}</span><div class="config-skill-title216">${id?skillCategoryBadge179_(id):''}<b>${id?escapeHtml(skillDisplayName_(id)):'未配置'}</b></div></div><div class="config-skill-desc216" tabindex="0">${id?skillDescHtml(skillTemplates[id]?.desc||''):'—'}</div></article>`;}).join('')}</div>`;
 }
 
 function readOnlyGemRows218_(item,snapshotOnly=false){
@@ -27360,7 +27473,7 @@ function arenaStatusInfo148_(side){
  const x=arenaBattle_?.[side];if(!x)return;
  document.getElementById('modalTitle').textContent=x.name+'｜狀態與技能';
  const skills=[x.passive,...(x.skills||[])].filter(Boolean);
- document.getElementById('modalBody').innerHTML=`<section class="panel">${arenaCombatantStatusHtml_(x)}<p class="small">${escapeHtml(arenaStatusText_(x)||'目前沒有異常狀態')}</p></section><section class="panel">${skills.map(id=>`<h3>${skillNameHtml179_(id)}</h3><p>${skillDescHtml(skillTemplates[id]?.desc||'')}</p>`).join('')}</section>${mobileStatusTutorial38_()}`;
+ document.getElementById('modalBody').innerHTML=`<section class="panel">${arenaCombatantStatusHtml_(x)}<p class="small">${escapeHtml(arenaStatusText_(x)||'目前沒有異常狀態')}</p></section>${skills.map(id=>playerSkillHtml563_(id)).join('')}${mobileStatusTutorial38_()}`;
  document.getElementById('modal').classList.add('open');
 }
 function renderArenaBattle_(){
@@ -30620,7 +30733,7 @@ relicInfo144_=function(){
  if(viewMode_!=='desktop')return relicInfoBase413_();
  const r=relicRun144_,e=r?.enemies?.[r.floor];if(!e)return;
  const stats=[['HP',e.hp],['防禦',e.def],['物攻',e.patk],['魔攻',e.matk]];
- const body=`<div class="relic-progress413">目前進度 <b>${r.floor} / 10</b></div><section class="relic-preview413"><div class="relic-enemy-art413">${relicPreviewArt257_(e)}</div><div><h3>下一層守衛｜${escapeHtml(e.name)}</h3><dl>${stats.map(([n,v])=>`<div><dt>${n}</dt><dd>${Number(v||0).toLocaleString()}</dd></div>`).join('')}</dl><h3>敵人特殊能力</h3><p>${escapeHtml(relicEnemySkill271_(e))}</p></div></section>${relicState413_()}${relicAccum413_()}`;
+ const body=`<div class="relic-progress413">目前進度 <b>${r.floor} / 10</b></div><section class="relic-preview413"><div class="relic-enemy-art413">${relicPreviewArt257_(e)}</div><div><h3>下一層守衛｜${escapeHtml(e.name)}</h3><dl>${stats.map(([n,v])=>`<div><dt>${n}</dt><dd>${Number(v||0).toLocaleString()}</dd></div>`).join('')}</dl><h3>敵人特殊能力</h3><p>${guideHtml563_(relicGuide563_(e))}</p></div></section>${relicState413_()}${relicAccum413_()}`;
  relicModal144_('遺物探險｜第'+r.floor+'層',body,'<button class="primary" onclick="relicReady144_()">戰鬥整備</button><button onclick="relicRetreat144_()">撤離結算</button><button onclick="relicSaveLeave144_()">保存並離開</button>');
 };
 const relicCampBase413_=relicCamp144_;
@@ -31690,7 +31803,7 @@ function worldBossIntel449_(m){
  const {p,d,known}=m;if(!p)return '<div class="wb-empty449">企劃資料尚未準備完成，請先更新遊戲資料。</div>';
  const mine=d.ranking?.mine;
  return `<div class="wb-kpis449"><div><span>今日挑戰</span><strong>${known?Number(d.attemptsLeft):'—'}<small> / ${Number(d.attemptsMax??p.attempts)}</small></strong></div><div><span>每次挑戰</span><strong>${p.maxTurns}<small> 回合</small></strong></div><div><span>我的貢獻排名</span><strong>${mine?`<small>第 </small>${Number(mine.rank)}<small> 名</small>`:'<small>'+(d.ranking?'尚無排名':'尚未更新')+'</small>'}</strong></div></div>
- <section class="wb-block449"><div class="wb-section-title449"><span>${flatIcon313_('swords')}</span><h3>首領特性</h3><small>戰前情報</small></div><p class="wb-skill449">${escapeHtml(p.skillDescription||'尚無技能說明')}</p><div class="wb-enemy-stats449"><span>物理攻擊 <b>${p.patk}</b></span><span>魔法攻擊 <b>${p.matk}</b></span><span>防禦 <b>${p.def}</b></span></div></section>
+ <section class="wb-block449"><div class="wb-section-title449"><span>${flatIcon313_('swords')}</span><h3>首領特性</h3><small>戰前情報</small></div>${guideHtml563_(worldGuide563_(p))}<div class="wb-enemy-stats449"><span>物理攻擊 <b>${p.patk}</b></span><span>魔法攻擊 <b>${p.matk}</b></span><span>防禦 <b>${p.def}</b></span></div></section>
  <section class="wb-block449 wb-award449" data-rank-min422="1" data-rank-max422="${p.topRewardCount}"><div class="wb-section-title449"><span class="wb-chest-icon449">${chestArt206_('world')}</span><h3>擊破獎勵</h3><small>貢獻前 ${p.topRewardCount} 名</small></div><p>本次 Boss 擊破後，貢獻前 ${p.topRewardCount} 名各獲得一個專屬寶箱。</p>${worldBossRewards449_(p)}</section>
  <div class="wb-note449"><span>討伐規則</span><p>在 ${p.maxTurns} 回合內累積有效傷害。挑戰結束後，傷害將計入本次 Boss 的貢獻排行。</p></div>`;
 }
