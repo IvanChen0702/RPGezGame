@@ -10168,6 +10168,16 @@ html.mobile-ui body #app #page .story349.challenge-chapters555{grid-template-row
 html.mobile-ui body #app #page .challenge-chapters555{--node-size351:36px!important;}
 }
 </style>
+<style id="drop-tooltip557">
+@layer desktopViewport421{
+/* Drop artwork may be a full-resolution img or a chest wrapper. Constrain
+   both representations in hover tips and click/touch dialogs. */
+.drop-tip-title557{display:flex!important;align-items:center!important;gap:9px!important;min-width:0!important;}
+.drop-tip-title557>b{min-width:0!important;overflow-wrap:anywhere!important;}
+.drop-tip-art557{display:grid!important;place-items:center!important;box-sizing:border-box!important;flex:0 0 40px!important;width:40px!important;height:40px!important;min-width:40px!important;max-width:40px!important;max-height:40px!important;margin:0!important;padding:0!important;overflow:hidden!important;}
+.drop-tip-art557>*,.drop-tip-art557 :is(img,svg){display:block!important;box-sizing:border-box!important;width:40px!important;height:40px!important;min-width:0!important;min-height:0!important;max-width:40px!important;max-height:40px!important;margin:0!important;padding:0!important;object-fit:contain!important;object-position:center!important;}
+}
+</style>
 <style id="stage-preview556">
 @layer desktopViewport421{
 html.desktop-ui body #app #page .story349:not(.challenge-chapters555){grid-template-rows:54px 66px 40px minmax(150px,1fr) 170px!important;}
@@ -18099,7 +18109,7 @@ function dropDetail350_(index){
  const r=battleDrops349_[index];if(!r)return '';
  const tpl=dropTemplate351_(r);if(!tpl.name)return '<div>目前無詳細資料</div>';
  if(r.kind==='equipment')return catalogEquipTooltip209_({...tpl,id:r.id,template:r.id,enhance:0});
- if(r.kind==='consumable')return `<div class="prepare-tip-title">${dropIcon351_(r)}<b>${escapeHtml(tpl.name)}</b></div><div>${skillDescHtml(tpl.desc||tpl.Description||'目前無額外說明。')}</div>`;
+ if(r.kind==='consumable')return `<div class="prepare-tip-title drop-tip-title557"><span class="drop-tip-art557">${dropIcon351_(r)}</span><b>${escapeHtml(tpl.name)}</b></div><div>${skillDescHtml(tpl.desc||tpl.Description||'目前無額外說明。')}</div>`;
  const gem={...tpl,template:r.id};
  if(viewMode_==='desktop')return gearTip404_(gem,true)+(tpl.desc?'<p>'+escapeHtml(tpl.desc)+'</p>':'');
  return `<div class="prepare-tip-title">${objectArt202_(gem,'gem')}<b>${escapeHtml(gemDisplayName(gem))}</b></div><div>${escapeHtml(gemStatsText(gem))}</div>${tpl.desc?`<div>${escapeHtml(tpl.desc)}</div>`:''}`;
