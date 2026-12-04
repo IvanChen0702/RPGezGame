@@ -27977,9 +27977,13 @@ ENEMY_ART_MAP202_["main_boss112"]={"art": "main_boss112", "name": "咒鎖典獄�
 ENEMY_ART_MAP202_["main_boss113"]={"art": "main_boss113", "name": "噬盾母巢・奈瑟菈"};ENEMY_FACING203_["main_boss113"]="left";BOSS_HD266_["main_boss113"]={"src": assetSrc393_("assets/images/characters/enemies/main/main_boss113.webp"), "facing": "left", "scale": 0.86};
 ENEMY_ART_MAP202_["main_boss114"]={"art": "main_boss114", "name": "疫鐘主教・瑟維恩"};ENEMY_FACING203_["main_boss114"]="left";BOSS_HD266_["main_boss114"]={"src": assetSrc393_("assets/images/characters/enemies/main/main_boss114.webp"), "facing": "left", "scale": 0.86};
 ENEMY_ART_MAP202_["main_boss115"]={"art": "main_boss115", "name": "混沌王骸・烏洛迦"};ENEMY_FACING203_["main_boss115"]="left";BOSS_HD266_["main_boss115"]={"src": assetSrc393_("assets/images/characters/enemies/main/main_boss115.webp"), "facing": "left", "scale": 0.86};
-// New chaos enemies reuse existing game artwork, facing left like other enemies.
-for(const [id,name,source] of [['boss116','混沌刑鎧・戈爾薩','world_undeadDarkKnight'],['boss117','混沌逆禱者・伊格菈','world_darkWitch'],['boss118','混沌噬界者・諾克斯','world_voidEarthboundSpirit']]){
- const key='main_'+id;PIXEL_ART202_[key]=PIXEL_ART202_[source];ENEMY_ART_MAP202_[key]={art:key,name};ENEMY_FACING203_[key]=ENEMY_FACING203_[source]||'left';BOSS_HD266_[key]={src:PIXEL_ART202_[source],facing:ENEMY_FACING203_[key],scale:.86};
+// Dedicated stage 66–68 chaos artwork; share the existing left-facing boss renderer.
+for(const [id,name,src,scale] of [
+ ['boss116','混沌刑鎧・戈爾薩',assetSrc393_('assets/images/characters/enemies/main/main_boss116.webp'),.86],
+ ['boss117','混沌逆禱者・伊格菈',assetSrc393_('assets/images/characters/enemies/main/main_boss117.webp'),.96],
+ ['boss118','混沌噬界者・諾克斯',assetSrc393_('assets/images/characters/enemies/main/main_boss118.webp'),.86]
+]){
+ const key='main_'+id;PIXEL_ART202_[key]=src;ENEMY_ART_MAP202_[key]={art:key,name};ENEMY_FACING203_[key]='left';BOSS_HD266_[key]={src,facing:'left',scale};
 }
 
 PIXEL_BACKGROUNDS203_.chaos=assetSrc393_("assets/images/backgrounds/battle/mobile/chaos.webp");
