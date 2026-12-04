@@ -7495,7 +7495,7 @@ function openTownPage396_(route,planningChecked528_=false){
  if(!townCanAct311_())return;
  const page=document.getElementById('page'),underlay=page.cloneNode(true);const world=page.querySelector('.town-canvas311'),still=underlay.querySelector('.town-canvas311');
  if(world&&still)still.getContext('2d')?.drawImage(world,0,0);
- underlay.id='townUnderlay311';underlay.inert=true;underlay.setAttribute('aria-hidden','true');underlay.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));underlay.querySelectorAll('[onclick]').forEach(n=>n.removeAttribute('onclick'));page.replaceWith(underlay);
+ underlay.querySelectorAll('.entry-motion434').forEach(n=>n.remove());underlay.id='townUnderlay311';underlay.inert=true;underlay.setAttribute('aria-hidden','true');underlay.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));underlay.querySelectorAll('[onclick]').forEach(n=>n.removeAttribute('onclick'));page.replaceWith(underlay);
  const overlay=document.createElement('div');overlay.id='townWindow311';overlay.className='town-window-overlay311';overlay.innerHTML='<section class="town-window311" role="dialog" aria-modal="true" aria-labelledby="townWindowTitle311"><header><h2 id="townWindowTitle311">成就</h2><button onclick="closeTownWindow311_()" aria-label="關閉成就">✕</button></header></section>';
  overlay.querySelector('header').innerHTML=`<h2 id="townWindowTitle311">${facilityRoutes402_.includes(route)?icon402_(icon):flatIcon313_(icon)}${label}</h2>${route==='achievements'?'<span class="badge" id="townAchievementCount313"></span>':''}${route==='prepare'&&viewMode_!=='desktop'?inventoryButton293_():''}<button onclick="closeTownWindow311_()" aria-label="關閉${label}">✕</button>`;
  overlay.firstElementChild.appendChild(page);const app=document.getElementById('app');app.appendChild(overlay);
@@ -7599,11 +7599,11 @@ function townPresencePaint358_(r){
  townPresenceMembers358_().slice(0,r.mobile?3:6).forEach((p,i)=>townPresenceActor376(r,p,slots[i]));
 }
 function openTownPerson358_(id){
- if(!townCanAct311_())return;const person=townPresenceMembers358_().find(x=>x.id===id),root=document.querySelector('#page .town311');if(!person||!root)return;closeTownPerson358_(false);presence358_.selected=id;
+ if(planningEntryBusy142_||manualPlanningUpdateBusy_||!townCanAct311_())return;const person=townPresenceMembers358_().find(x=>x.id===id),root=document.querySelector('#page .town311');if(!person||!root)return;closeTownPerson358_(false);presence358_.selected=id;
  void openTownProfile518_(person);townPresenceDecorate358_();
 }
 function townPersonPosition358_(){const root=document.querySelector('#page .town311'),card=root?.querySelector('.town-person-card358'),button=root?.querySelector('[data-presence-id358="'+presence358_.selected+'"]');if(!card||!button)return;const a=root.getBoundingClientRect(),b=button.getBoundingClientRect(),w=card.offsetWidth,h=card.offsetHeight;const x=Math.max(10,Math.min(a.width-w-10,b.left-a.left+b.width/2-w/2));let y=b.top-a.top-h-10;if(y<10)y=b.bottom-a.top+8;y=Math.max(10,Math.min(a.height-h-10,y));card.style.left=x+'px';card.style.top=y+'px';}
-function closeTownPerson358_(restore=true){const id=presence358_.selected;presence358_.selected=null;document.querySelectorAll('.town-person-card358,.town-profile518').forEach(x=>{x.querySelectorAll('canvas').forEach(c=>stopPaperdoll240_(c));x.remove();});document.querySelectorAll('.town-person358.selected358').forEach(x=>x.classList.remove('selected358'));if(restore&&id)document.querySelector('[data-presence-id358="'+id+'"]')?.focus({preventScroll:true});}
+function closeTownPerson358_(restore=true){const id=presence358_.selected;if(id||document.querySelector('.town-profile518'))profileEntrySerial564_++;presence358_.selected=null;document.querySelectorAll('.town-person-card358,.town-profile518').forEach(x=>{x.querySelectorAll('canvas').forEach(c=>stopPaperdoll240_(c));x.remove();});document.querySelectorAll('.town-person358.selected358').forEach(x=>x.classList.remove('selected358'));if(restore&&id)document.querySelector('[data-presence-id358="'+id+'"]')?.focus({preventScroll:true});}
 document.addEventListener('click',e=>{if(presence358_.selected&&!e.target.closest('.town-person358,.town-person-card358,.town-profile518'))closeTownPerson358_(false);});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&presence358_.selected){e.preventDefault();closeTownPerson358_();}});
 document.addEventListener('visibilitychange',presenceSync358_);window.addEventListener('pageshow',presenceSync358_);window.addEventListener('pagehide',()=>{clearTimeout(presence358_.timer);presence358_.timer=0;});window.addEventListener('DOMContentLoaded',presenceSync358_);
@@ -10305,6 +10305,24 @@ html.mobile-ui body .wb-catalog-intro545{padding:6px 3px 10px!important;gap:8px!
 @keyframes titleDust561{0%,100%{opacity:.15;transform:translateY(2px)}40%,60%{opacity:.85;transform:translateY(-1px)}80%{opacity:.05;transform:translateY(-3px)}}
 @media(prefers-reduced-motion:reduce){.title-desync561,.title-dust561{animation:none;opacity:.65}}
 </style>
+<style id="phase-groups564">
+.skill-kind564{display:inline-flex;align-items:center;flex:none;padding:1px 5px;border:1px solid;border-radius:3px;font-size:10px;line-height:1.5;white-space:nowrap;font-weight:600;letter-spacing:.02em}
+.skill-kind564.passive{color:#9dd6ce;background:#234e482b;border-color:#527c76}
+.skill-kind564.phase{color:#f2d48e;background:#735b283d;border-color:#b3995e}
+.skill-kind564.revive{color:#dcb2f4;background:#55336533;border-color:#9165ad}
+.skill-kind564.attack{color:#f4b2a2;background:#6f372d33;border-color:#a86b5c}
+.skill-kind564.active{color:#a7cff3;background:#26496a33;border-color:#5e85a9}
+.chaos-guide562 .skill-phase-head564 h3{display:flex;align-items:center;gap:7px}
+
+.skill-phase564+.skill-phase564{margin-top:26px}
+.chaos-guide562 .skill-phase-head564{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;padding:10px 12px;border-left:3px solid #d8b45e;border-bottom:1px solid #9e82464d;background:linear-gradient(90deg,#725a283d,#18232b80);margin-bottom:14px}
+.chaos-guide562 .skill-phase-head564 h3{font-size:15px;line-height:1.5;color:#f1d48c;margin:0}
+.skill-phase-head564>span{font-size:12px;color:#c4d4dc}
+.skill-phase-body564{padding:0 2px 0 12px}
+html.mobile-ui .chaos-guide562 .skill-phase-head564{padding:8px;margin-bottom:12px}
+html.mobile-ui .chaos-guide562 .skill-phase-head564 h3{font-size:14px}
+html.mobile-ui .skill-phase-body564{padding-left:4px}
+</style>
 <style id="all-mode-guides563">
 .skill-summary563,.skill-summary-part563,.skill-summary-line563{display:block}.skill-summary-part563+.skill-summary-part563{margin-top:1em}.skill-summary-part563>b{display:block;color:var(--gold,#efd38f)}
 .chaos-guide562+.chaos-guide562{margin-top:1.2em}
@@ -10509,11 +10527,24 @@ function chaosGuide562_(b){
   add('死亡回歸','限1次',`清空終焉，以${pct(v.param1)}HP復活，進入第三型態。`,`每層迴避${pct(q.param2)}（最高${pct(q.param2*p.stacks)}）；只會普攻。`);
  }return entries;
 }
-function chaosGuideHtml562_(b){const entries=chaosGuide562_(b);return entries.length?`<div class="chaos-guide562">${entries.map(x=>`<section class="chaos-skill562"><div class="chaos-skill-head562"><b>${escapeHtml(x.name)}</b><small>${escapeHtml(x.when)}</small></div><p>${x.lines.map(t=>`<span>${escapeHtml(t)}</span>`).join('')}</p></section>`).join('')}</div>`:'';}
-/* Shared, presentation-only skill guides. Values come from compiled planning rows. */
+function chaosGuideHtml562_(b){return guideHtml563_(chaosPhaseGuides564_(b));}
 function guidePct563_(n){return `${Math.round(Number(n||0)*10000)/100}%`;}
 function guideEntry563_(name,when,...lines){return {name,when,lines:lines.flat().filter(Boolean)};}
-function guideHtml563_(entries){return `<div class="chaos-guide562 skill-guide563">${entries.map(x=>`<section class="chaos-skill562"><div class="chaos-skill-head562">${x.skillId?skillCategoryBadge179_(x.skillId):''}<b>${escapeHtml(x.name)}</b><small>${escapeHtml(x.when||'')}</small></div><p>${x.lines.map(t=>`<span>${escapeHtml(t)}</span>`).join('')}</p></section>`).join('')}</div>`;}
+function guideKind564_(x){
+ if(x.kind)return x.kind;
+ if(/復甦|返生|復活|死亡回歸|涅槃/.test(x.name))return 'revive';
+ if(x.name==='型態變化')return 'phase';
+ if(/褻瀆聖餐|萬象吞沒/.test(x.name))return 'active';
+ if(x.skillId){const sk=skillTemplates[x.skillId];return sk?.type==='passive'?'passive':['physical','magic','hybrid'].includes(skillCategory179_(x.skillId))?'attack':'active';}
+ if(/被動|常駐|受.*傷害|受直擊|回合結束|開場|換殼|升階|^首次/.test(x.when)||/混沌|甲殼|抗性|免疫|加護|護體|再生|修復|不死鎧甲|凝視|震懾|反震|魔導增幅/.test(x.name))return 'passive';
+ return 'attack';
+}
+function guideBadge564_(kind){const label={passive:'被動',phase:'型態',revive:'死亡復活',attack:'攻擊技能',active:'主動技能'}[kind]||'被動';return `<span class="skill-kind564 ${kind}">${label}</span>`;}
+function guideHtml563_(entries){
+ const skill=x=>`<section class="chaos-skill562"><div class="chaos-skill-head562">${guideBadge564_(guideKind564_(x))}${x.skillId?skillCategoryBadge179_(x.skillId):''}<b>${escapeHtml(x.name)}</b><small>${escapeHtml(x.when||'')}</small></div><p>${x.lines.map(t=>`<span>${escapeHtml(t)}</span>`).join('')}</p></section>`;
+ const groups=[];for(const x of entries){let group=groups.at(-1);if(!group||group.meta?.id!==x.group?.id){group={meta:x.group,entries:[]};groups.push(group);}group.entries.push(x);}
+ return `<div class="chaos-guide562 skill-guide563">${groups.map(g=>g.meta?`<section class="skill-phase564" data-guide-phase="${escapeAttr(g.meta.id)}"><header class="skill-phase-head564"><h3>${guideBadge564_('phase')}${escapeHtml(g.meta.title)}</h3><span>${escapeHtml(g.meta.condition)}</span></header><div class="skill-phase-body564">${g.entries.map(skill).join('')}</div></section>`:g.entries.map(skill).join('')).join('')}</div>`;
+}
 function guideStatus563_(x){const id=x.statusId,name=statusDef_(id)?.name||id;return `${name}${['poison','burning','dark_erosion'].includes(id)?`${x.stacks||1}層`:id==='block'?'（下次承傷-90%）':`${x.duration||1}回合`}`;}
 function guideDefaultStatuses563_(ids){const groups=new Map();for(const id of ids){const duration=Number(statusDef_(id).defaultDuration||1),names=groups.get(duration)||[];names.push(statusDef_(id).name||id);groups.set(duration,names);}return [...groups].map(([duration,names])=>names.join('／')+duration+'回合').join('、');}
 function guideWhen563_(x){if(x.trigger==='turn_cycle')return `${x.value}回合循環・第${x.stacks||x.param1||x.value}回合`;if(x.trigger==='turn_end')return '回合結束';return bossBehaviorTriggerText_(x);}
@@ -10552,45 +10583,78 @@ function guideEffect563_(x,rows=[]){
  }
  return effects[x.action]||[String(x.message||'一般攻擊').replace(/^【[^】]+】[：:]?/,'')];
 }
-function enemyGuide563_(b){
- if(chaosKind562_(b))return chaosGuide562_(b);
+function guidePhaseEffect564_(x,rows,phase){
+ const p=guidePct563_,second=phase==='phase2',a=second?x.param2:x.param1;
+ if(phase){switch(x.action){
+ case 'chaos_echo':return [`同步恢復玩家實際回血的${p(a)}，不計溢補。`];
+ case 'chaos_hunt':return [`玩家每種異常：傷害+${p(a)}。`,`最多5種，最高+${p(a*5)}。`];
+ case 'chaos_parasite':return [`玩家護盾損耗${p(a)}轉回血。`,`每敵方回合上限最大HP${second?6:4}%。`];
+ case 'chaos_plague':return [`回合末玩家有3種異常：回最大HP${p(a)}。`];
+ case 'chaos_shell':return [`每2回合交替物／魔減傷${p(a)}。`];
+ case 'rock_player_turn_defense':if(second)return [];break;
+ case 'mountain_player_turn_growth':if(!second)return [];break;
+ }}return guideEffect563_(x,rows);
+}
+function phaseGroup564_(entries,id,title,condition){return entries.map(x=>({...x,group:{id,title,condition}}));}
+function chaosPhaseGuides564_(b){
+ const k=chaosKind562_(b),rows=chaosGuide562_(b).map(x=>({...x,lines:[...x.lines]})),r=id=>chaosRow558_(id,b),pct=guidePct563_,clone=i=>({...rows[i],lines:[...rows[i].lines]});let first=[],second=[],third=[];
+ const passive=(name,...lines)=>({...guideEntry563_(name,'被動',...lines),kind:'passive'});
+ if(k===66){first=[passive(rows[0].name,rows[0].lines[0].replace('HP≥50%：','')),clone(1),clone(2)];second=[passive(rows[0].name,rows[0].lines[1].replace('HP<50%：','')),clone(1),clone(2)];}
+ if(k===67){first=[passive(rows[0].name,rows[0].lines[0],rows[0].lines[1].replace('HP≥50%：','')),clone(2),clone(3)];second=[passive(rows[0].name,rows[0].lines[0],rows[1].lines[0]),clone(2),clone(3)];}
+ if(k===68){const a=r('chaos_fang558'),f=r('chaos_feast558'),fang=hits=>guideEntry563_(rows[1].name,`普攻・${hits}擊`,`每擊物攻${pct(a.param1)}，各自判定附加效果。`,rows[1].lines[1]);first=[passive(rows[0].name,rows[0].lines[0],rows[0].lines[1].replace('HP≥50%：','')),fang(1),clone(2),clone(3)];second=[passive(rows[0].name,rows[0].lines[0],`失去雙攻加成；普攻改為${f.stacks}下。`),fang(f.stacks),clone(2),clone(3)];}
+ if(k===69){first=[passive('混沌裂時',...rows[0].lines),clone(2),clone(3)];second=[passive('混沌裂時',...rows[1].lines),clone(2),clone(3)];}
+ if(k===70){const q=r('chaos_return561'),p=r('chaos_end561'),revive=()=>guideEntry563_('死亡回歸','限1次',rows[4].lines[0]);first=[passive(rows[0].name,rows[0].lines[0],rows[0].lines[1].replace('HP≥50%：','')),clone(2),clone(3),revive()];second=[passive(rows[0].name,rows[0].lines[0],rows[1].lines[0]),clone(2),clone(3),revive()];third=[passive('混沌終焉',rows[0].lines[0],`每層迴避+${pct(q.param2)}，最高${pct(q.param2*p.stacks)}。`),clone(2)];}
+ return [...phaseGroup564_(first,'phase1','型態一',`${k===70?'復活前・':''}HP ≥ 50%`),...phaseGroup564_(second,'phase2','型態二',`${k===70?'復活前・':''}HP < 50%`),...phaseGroup564_(third,'phase3','型態三','死亡回歸後・只會普攻')];
+}
+function phaseCondition564_(b,p,phases){
+ if(fireBoss55_(b)||rockBoss_(b))return bossPhaseTriggerLabel55_(b,p);
+ if(chaosKind332_(b))return p.phase==='phase1'?'轉階段前・HP ≥ 40%':'首次HP < 40%後，永久維持';
+ const next=phases[phases.indexOf(p)+1];return next?`${Number(next.hpBelow)}% < HP ≤ ${Number(p.hpBelow)}%`:`HP ≤ ${Number(p.hpBelow)}%`;
+}
+
+function enemyGuide563_(b,selectedPhase=null){
+ if(chaosKind562_(b))return chaosPhaseGuides564_(b);
  if(b?.relic144)return relicGuide563_(b.enemyData);
  if(b?.worldBoss)return worldGuide563_(worldBossPlanningData_());
  if(b?.extreme130||b?.enemyKey==='extremeSlime130')return extremeGuide563_();
- const e=b?.enemyData||enemyTemplates[b?.enemyKey],rows=enemyBehaviors[b?.enemyKey]||[],phases=bossPhases[b?.enemyKey]||[],out=[],add=(name,when,...lines)=>out.push(guideEntry563_(name,when,...lines));
- for(const q of phases){const stats=[bossPhaseMultiplierText_('物攻',q.patkMult),bossPhaseMultiplierText_('魔攻',q.matkMult),bossPhaseMultiplierText_('防禦',q.defMult)].filter(Boolean);const entry=[q.cleanse?'解除自身異常':'',q.blessing?`祝福${q.blessing}回合`:''].filter(Boolean);if(stats.length||entry.length)add(bossPhaseName_(b,q.phase),chaosKind332_(b)?'首次HP<40%':bossPhaseTriggerLabel55_(b,q),stats.join('、'),entry.join('、'));}
+ const e=b?.enemyData||enemyTemplates[b?.enemyKey],allRows=enemyBehaviors[b?.enemyKey]||[];
+ const phases=bossPhases[b?.enemyKey]?.length?bossPhases[b.enemyKey]:fireBoss55_(b)?['phase1','phase2'].map(phase=>({phase,patkMult:1,matkMult:1,defMult:1})):[];
+ if(phases.length>1&&!selectedPhase)return phases.flatMap((p,i)=>phaseGroup564_(enemyGuide563_(b,p),p.phase,`型態${['一','二','三','四','五'][i]||i+1}｜${bossPhaseName_(b,p.phase)}`,phaseCondition564_(b,p,phases)));
+ const rows=allRows.filter(x=>(!selectedPhase||!x.phase||x.phase===selectedPhase.phase)&&!(fireBoss55_(b)&&selectedPhase?.phase==='phase2'&&['burning_soul_forge','revive_by_burning'].includes(x.action))),out=[],add=(name,when,...lines)=>out.push(guideEntry563_(name,when,...lines));
+ for(const q of selectedPhase?[selectedPhase]:phases){const stats=[bossPhaseMultiplierText_('物攻',q.patkMult),bossPhaseMultiplierText_('魔攻',q.matkMult),bossPhaseMultiplierText_('防禦',q.defMult)].filter(Boolean);const entry=[q.cleanse?'解除自身異常':'',q.blessing?`祝福${q.blessing}回合`:''].filter(Boolean);if(stats.length||entry.length)add('型態變化','進入此型態時',stats.join('、'),entry.join('、'));}
  const groups=new Map();
- for(const x of rows){if(['chaos_hit','chaos_status','chaos_skill','tri_status'].includes(x.action))continue;const name=x.message?.match(/^【([^】]+)】/)?.[1]||({status:'攻擊附加',magic_damage_reduction:'魔法抗性',immune_all_status:'異常免疫',lifesteal:'吸血',patk_bonus_flat:'物攻提升',chaos_echo:'腐血共鳴',chaos_hunt:'獵殺印記',chaos_parasite:'寄生汲取',chaos_plague:'瘟疫滋養',chaos_shell:'萬相甲殼'}[x.action])||'特殊能力';const when=guideWhen563_(x)+(x.phase?`・${bossPhaseName_(b,x.phase)}`:'');const key=name+'|'+when;const g=groups.get(key)||{name,when,rows:[]};g.rows.push(x);groups.set(key,g);}
+ for(const x of rows){if(['chaos_hit','chaos_status','chaos_skill','tri_status'].includes(x.action))continue;const name=x.message?.match(/^【([^】]+)】/)?.[1]||({status:'攻擊附加',magic_damage_reduction:'魔法抗性',immune_all_status:'異常免疫',lifesteal:'吸血',patk_bonus_flat:'物攻提升',chaos_echo:'腐血共鳴',chaos_hunt:'獵殺印記',chaos_parasite:'寄生汲取',chaos_plague:'瘟疫滋養',chaos_shell:'萬相甲殼'}[x.action])||'特殊能力';const when=guideWhen563_(x);const key=name+'|'+when;const g=groups.get(key)||{name,when,rows:[]};g.rows.push(x);groups.set(key,g);}
  for(const g of groups.values()){
-  const r=g.rows,lines=r.flatMap(x=>guideEffect563_(x,rows));let compact=lines;
+  const r=g.rows,lines=r.flatMap(x=>guidePhaseEffect564_(x,rows,selectedPhase?.phase));let compact=lines;
   if(r.some(x=>x.action==='cycle_attack_physical')&&r.some(x=>x.action==='def_bonus_percent'))compact=[`物攻${guidePct563_(r[0].param1)}1擊，解除自身異常。`,`基礎防禦永久+${guidePct563_(r.find(x=>x.action==='def_bonus_percent').param1)}。`];
   if(r.some(x=>x.action==='cycle_attack_magic')&&r.some(x=>x.action==='self_heal_percent'))compact=[`魔攻${guidePct563_(r[0].param1)}1擊，解除自身異常。`,`祝福${r.find(x=>x.action==='self_status_after_attack')?.duration||0}回合，恢復最大HP${guidePct563_(r.find(x=>x.action==='self_heal_percent').param1)}。`];
   if(r.some(x=>x.action==='immune_status')&&r.every(x=>['immune_status','orion_evasion'].includes(x.action)))compact=[...r.filter(x=>x.action==='orion_evasion').flatMap(x=>guideEffect563_(x,rows)),`免疫${r.filter(x=>x.action==='immune_status').map(x=>statusDef_(x.statusId)?.name||x.statusId).join('、')}。`];
   if(r.every(x=>x.action==='immune_status'))compact=[`免疫${r.map(x=>statusDef_(x.statusId)?.name||x.statusId).join('、')}。`];
-  add(g.name,g.when,...[...new Set(compact)]);
+  if(compact.length){add(g.name,g.when,...[...new Set(compact)]);out.at(-1).kind=r.some(x=>x.trigger==='on_death_once')?'revive':r.some(x=>['cycle_rock_resonance_shield','cycle_attack_orion_guard','tri_cycle_life_wall','cycle_burn_heal_or_magic'].includes(x.action))?'active':r.some(x=>/^(cycle_|tri_cycle_|multi_attack)/.test(x.action)||['maxhp_attack','mirror_last_player_damage_magic'].includes(x.action))?'attack':'passive';}
  }
- if(rows.some(x=>x.action==='chaos_shell')){add('甲殼修復','被動','減免傷害50%轉回血。','每玩家回合上限最大HP3%。');add('換殼淨化','換殼時','回最大HP5%，第二階段8%。','解除中毒／燃燒／暗蝕，開場不回血。');}
- if(rows.some(x=>x.action==='chaos_skill'))out.push(...chaosLegacyGuide563_(b,rows));
+ if(rows.some(x=>x.action==='chaos_shell')){add('甲殼修復','被動','減免傷害50%轉回血。','每玩家回合上限最大HP3%。');add('換殼淨化','換殼時',selectedPhase?`回最大HP${selectedPhase.phase==='phase2'?8:5}%。`:'回最大HP5%，第二階段8%。','解除中毒／燃燒／暗蝕，開場不回血。');}
+ if(rows.some(x=>x.action==='chaos_skill'))out.push(...chaosLegacyGuide563_(b,allRows,selectedPhase?.phase));
  if(!rows.length)add('一般攻擊','每回合',e?.skill&&e.skill!=='無'?e.skill:'使用一般攻擊。');
  return out;
 }
-function chaosLegacyGuide563_(b,rows){
+function chaosLegacyGuide563_(b,rows,selectedPhase=null){
  const p=guidePct563_,out=[],k=chaosKind332_(b);
  for(const skill of rows.filter(x=>x.action==='chaos_skill')){
   const n=skill.stacks,name=skill.message.match(/【([^】]+)】/)?.[1]||'技能',when=guideWhen563_(skill);let special;
   if(k===111&&n===3)special=['解除自身中毒、燃燒。','回最大HP8%；當下HP<40%改回18%。'];
-  if(k===112&&n===3)special=['驅散玩家2個增益，每個回最大HP5%。','第二階段每個改回8%。'];
+  if(k===112&&n===3)special=selectedPhase?[`驅散玩家2個增益，每個回最大HP${selectedPhase==='phase2'?8:5}%。`]:['驅散玩家2個增益，每個回最大HP5%。','第二階段每個改回8%。'];
   if(k===113&&n===3)special=['奪取玩家全部護盾，成功時回最大HP6%。','當下HP<40%改回16%。'];
-  if(k===114&&n===4)special=['解除玩家異常，每種回最大HP3%至15%。','第二階段每種5%，最高25%。'];
-  if(special){out.push(guideEntry563_(name,when,...special));continue;}
-  const phaseEntries=['phase1','phase2'].map(phase=>{
+  if(k===114&&n===4)special=selectedPhase?['解除玩家全部可淨化異常。',`每種回最大HP${selectedPhase==='phase2'?5:3}%，最高${selectedPhase==='phase2'?25:15}%。`]:['解除玩家異常，每種回最大HP3%至15%。','第二階段每種5%，最高25%。'];
+  if(special){out.push({...guideEntry563_(name,when,...special),kind:'active'});continue;}
+  const phaseEntries=(selectedPhase?[selectedPhase]:['phase1','phase2']).map(phase=>{
    const hits=rows.filter(x=>x.action==='chaos_hit'&&x.phase===phase&&x.value===n).sort((a,b)=>a.param2-b.param2),statuses=rows.filter(x=>x.action==='chaos_status'&&x.phase===phase&&x.value===n),damage=[],conditions=[];
    for(const h of hits){const text=`${h.statusId==='magic'?'魔攻':'物攻'}${p(h.param1)}`,last=damage.at(-1);if(last?.text===text)last.count++;else damage.push({text,count:1});}
-   const byStatus=new Map();for(const s of statuses){const text=guideStatus563_(s),key=text;const group=byStatus.get(key)||{text,hits:[]};group.hits.push(s.param2);byStatus.set(key,group);}
-   for(const s of byStatus.values()){const at=s.hits.length===hits.length?'每擊':s.hits.join('、')+'擊';conditions.push(`${hits.length===1?'':at}${s.text}`);}
-   return {name,when:when+`・${phase==='phase1'?'型態一':'型態二'}`,lines:[damage.map(x=>x.text+`×${x.count}`).join('，'),conditions.join('、')]};
+   const byStatus=new Map();for(const st of statuses){const key=[st.statusId,st.duration,st.stacks].join('|'),group=byStatus.get(key)||{status:st,hits:[]};group.hits.push(st.param2);byStatus.set(key,group);}
+   const merged=new Map();for(const g of byStatus.values()){const permanent=['poison','burning','dark_erosion'].includes(g.status.statusId),at=g.hits.length===hits.length?'每擊':g.hits.join('、')+'擊',suffix=permanent?`${g.status.stacks||1}層`:`${g.status.duration||1}回合`,key=at+'|'+suffix,group=merged.get(key)||{at,suffix,names:[]};group.names.push(statusDef_(g.status.statusId)?.name||g.status.statusId);merged.set(key,group);}
+   for(const g of merged.values())conditions.push(`${hits.length===1?'':g.at}${g.names.join('／')}${g.suffix}`);
+   return {name,when:selectedPhase?when:when+`・${phase==='phase1'?'型態一':'型態二'}`,lines:[damage.map(x=>x.text+`×${x.count}`).join('，'),conditions.join('、')]};
   });
-  if(JSON.stringify(phaseEntries[0].lines)===JSON.stringify(phaseEntries[1].lines)){phaseEntries[0].when=when;out.push(phaseEntries[0]);}else out.push(...phaseEntries);
+  if(phaseEntries.length===1)out.push(phaseEntries[0]);else if(JSON.stringify(phaseEntries[0].lines)===JSON.stringify(phaseEntries[1].lines)){phaseEntries[0].when=when;out.push(phaseEntries[0]);}else out.push(...phaseEntries);
  }
  return out;
 }
@@ -10600,7 +10664,7 @@ function worldGuide563_(boss){
  switch(key){
  case 'berserk_giant':add('狂暴連擊','每回合','物攻100%、魔攻100%各攻擊1次。');break;
  case 'poison_dragon':add('毒息','命中時',`中毒+${v.poisonPerHit}層。`);add('劇毒引爆',`每${v.burstEvery}回合`,`每層中毒造成玩家最大HP${p(v.maxHpDamagePerStack)}魔法傷害。`,'攻擊後清空中毒。');break;
- case 'undead_dark_knight':add('不死鎧甲','被動',`減傷${p(v.damageReduction)}，爆率${p(v.critRate)}。`,`爆傷${p(v.critDamage)}；HP≤${p(v.phaseHp)}改為${p(v.phaseCritDamage)}。`);break;
+ case 'undead_dark_knight':return [false,true].flatMap(low=>phaseGroup564_([guideEntry563_('不死鎧甲','被動',`減傷${p(v.damageReduction)}，爆率${p(v.critRate)}。`,`爆擊傷害${p(low?v.phaseCritDamage:v.critDamage)}。`)],low?'phase2':'phase1',low?'型態二':'型態一',`HP ${low?'≤':'>'} ${p(v.phaseHp)}`));
  case 'frost_dragon':add('冰霜連襲','每回合','第幾回合就攻擊幾次。',`每擊獨立${p(v.freezeRate)}冰凍${v.freezeTurns}回合，不疊加。`);break;
  case 'void_earthbound_spirit':add('虛空震懾','命中時',`暈眩${v.stunTurns}回合，首回合機率${p(v.stunRate)}。`,`之後每回合增加${p(v.stunRatePerTurn)}。`);break;
  case 'ancient_xuanwu':add('玄武反震','受直擊時',`反射實際HP承傷${p(v.reflectRate)}。`,'持續傷害、反射傷害不觸發。');break;
@@ -10636,6 +10700,9 @@ function relicGuide563_(e){
  seal:[['封印攻擊','攻擊','物攻100%傷害。','每2回合攻擊後附加封印1回合。']],
  dragon:[['黃金龍威','被動','免疫無法行動。','HP≥50%攻擊1次，HP<50%改為2次。'],['金牙撕咬','與熔金吐息交替','物攻100%，每擊命中失血1回合。'],['熔金吐息','與金牙撕咬交替','魔攻100%，每擊命中燃燒+1層。']]
  };
+ const id=e?.id||e?.EnemyID;
+ if(id==='dragon')return [false,true].flatMap(low=>phaseGroup564_([guideEntry563_('黃金龍威','被動','免疫無法行動。'),guideEntry563_('金牙撕咬',`交替攻擊・${low?2:1}擊`,'每擊物攻100%，命中失血1回合。'),guideEntry563_('熔金吐息',`交替攻擊・${low?2:1}擊`,'每擊魔攻100%，命中燃燒+1層。')],low?'phase2':'phase1',low?'型態二':'型態一',low?'HP < 50%':'HP ≥ 50%'));
+ if(id==='berserk')return [...phaseGroup564_([guideEntry563_('一般攻擊','每回合','物攻100%攻擊1次。')],'phase1','型態一','轉階段前・HP ≥ 50%'),...phaseGroup564_([guideEntry563_('型態變化','進入此型態時','解除自身全部異常。'),guideEntry563_('一般攻擊','每回合','物攻100%攻擊2次。')],'phase2','型態二','首次HP < 50%後，永久維持')];
  return (map[e?.id||e?.EnemyID]||[['特殊能力','每回合',relicEnemySkill271_(e)||e?.SkillDescription||'一般攻擊。']]).map(x=>guideEntry563_(...x));
 }
 function playerSkillGuide563_(id){
@@ -11019,8 +11086,8 @@ function planningSupabaseConfigured_(){
 }
 const PLANNING_FETCH_TIMEOUT_MS_=20000;
 async function fetchPublishedPlanningPackage_(reason=''){
- // Only explicit entry/backpack updates or first installation may download planning.
- if(!['bootstrap','battle-entry','backpack'].includes(reason))throw new Error('請點擊戰鬥入口或開啟背包更新企劃。');
+ // Only explicit entry, backpack, profile updates or first installation may download planning.
+ if(!['bootstrap','battle-entry','backpack','player-profile'].includes(reason))throw new Error('請點擊戰鬥入口、背包或玩家資訊更新企劃。');
  if(!planningSupabaseConfigured_())throw new Error('尚未設定 Supabase Planning URL / anon key');
  const url=PLANNING_SUPABASE_URL.replace(/\/+$/,'')+'/rest/v1/GameDataCurrent?channel=eq.'+encodeURIComponent(PLANNING_CHANNEL)+'&select=version,published_at,data_json&limit=1';
  const controller=new AbortController();let timer=null;
@@ -13823,9 +13890,19 @@ function enforceLoginRequired_(){
   openAccountPanel(guestActive396_()?'register':'login',true);
 }
 let accountDraft518_=null;
+let profileEntrySerial564_=0;
+function withProfilePlanning564_(open){
+ if(planningEntryBusy142_||manualPlanningUpdateBusy_)return false;
+ const serial=++profileEntrySerial564_;
+ return withPlanningEntry142_(()=>serial===profileEntrySerial564_?open():false,'player-profile');
+}
 function openAccountPanel(mode='login',forced=false){
   if(accountDraft518_?.busy)return;
-  if(isCloudLoggedIn())return accountEditor518_();
+  if(isCloudLoggedIn()){
+   // Preserve read-only account access during battle; planning cannot change mid-fight.
+   if(gameDataBattleActive_())return accountEditor518_();
+   return withProfilePlanning564_(()=>accountEditor518_());
+  }
   document.getElementById('accountOverlay')?.remove();
   const logged=isCloudLoggedIn(), guest=guestActive396_();
   if(guest)mode='register';
@@ -13855,6 +13932,7 @@ function switchAccountMode(mode){
 }
 async function closeAccountPanel(){
   if(accountDraft518_?.busy)return;
+  profileEntrySerial564_++;
   const oldDraft518=accountDraft518_;accountDraft518_=null;
   if(oldDraft518?.focus?.isConnected)oldDraft518.focus.focus({preventScroll:true});
   if(accountSubmitPending_&&!isCloudLoggedIn())return;
@@ -14824,14 +14902,14 @@ function refreshGameDataUpdateButtons_(){
   updateBtn.classList.toggle('game-data-update-ready',!battle && !!gameDataUpdateAvailable_);
   updateBtn.title=battle
     ? '戰鬥進行中不可更新遊戲資料'
-    : '企劃會在點擊戰鬥入口或開啟背包時更新';
+    : '企劃會在開啟戰鬥入口、背包或玩家資訊時更新';
   if(!updateBtn.classList.contains('inline-loading')){
-    updateBtn.textContent='入口／背包自動更新';
+    updateBtn.textContent='入口／背包／玩家資訊自動更新';
   }
 }
 
 async function checkGameDataUpdate_(showToast=true){
- if(showToast)toast('企劃會在點擊戰鬥入口或開啟背包時更新。');return false;
+ if(showToast)toast('企劃會在開啟戰鬥入口、背包或玩家資訊時更新。');return false;
 }
 
 let manualPlanningUpdateBusy_=false;
@@ -14842,7 +14920,7 @@ function planningUpdateProgress_(message){
  el.textContent=message;
 }
 async function downloadCheckedGameData_(showToast=true,showProgress=showToast,reason=''){
- if(!['battle-entry','backpack'].includes(reason))return false;
+ if(!['battle-entry','backpack','player-profile'].includes(reason))return false;
  const session338=characterSessionContext_(),page338=state.page;
  if(PREVIEW_OFFLINE_MODE||manualPlanningUpdateBusy_)return false;
  if(gameDataBattleActive_()){if(showToast)toast('戰鬥進行中，請於戰鬥結束後再更新遊戲資料。');return false;}
@@ -15836,7 +15914,7 @@ function planningUpdateNotice143_(message){
  const el=document.getElementById('planningUpdateProgress');
  setTimeout(()=>{if(el&&document.getElementById('planningUpdateProgress')===el&&el.textContent===message)el.remove();},3500);
 }
-// v338: one explicit entry/backpack action owns download, validation and apply; no timer refresh.
+// One explicit entry/backpack/profile action owns download, validation and apply; no timer refresh.
 let planningEntryBusy142_=false;
 async function withPlanningEntry142_(open,reason='battle-entry'){
  if(planningEntryBusy142_||manualPlanningUpdateBusy_)return false;
@@ -19129,7 +19207,7 @@ function openInventoryWindowLocal338_(){
  const returnPage311=state.page;
  prepareTooltipHide_();
  const page=document.getElementById('page'),app=document.getElementById('app');if(!page||!app)return;
- const underlay=page.cloneNode(true);underlay.id='inventoryUnderlay293';underlay.setAttribute('aria-hidden','true');underlay.inert=true;underlay.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));underlay.querySelectorAll('[onclick],[onchange],[oninput]').forEach(n=>{n.removeAttribute('onclick');n.removeAttribute('onchange');n.removeAttribute('oninput');});
+ const underlay=page.cloneNode(true);underlay.querySelectorAll('.entry-motion434').forEach(n=>n.remove());underlay.id='inventoryUnderlay293';underlay.setAttribute('aria-hidden','true');underlay.inert=true;underlay.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));underlay.querySelectorAll('[onclick],[onchange],[oninput]').forEach(n=>{n.removeAttribute('onclick');n.removeAttribute('onchange');n.removeAttribute('oninput');});
  page.replaceWith(underlay);
  const overlay=document.createElement('div');overlay.id='inventoryOverlay293';overlay.className='inventory-overlay293';overlay.innerHTML=`<section class="inventory-window293" role="dialog" aria-modal="true" aria-labelledby="inventoryWindowTitle293"><header class="inventory-window-head293"><h2 id="inventoryWindowTitle293">${backpackIcon293_()}冒險背包</h2><span id="inventoryWindowCount315"></span><button type="button" id="inventoryWindowClose293" onclick="closeInventoryWindow293_()" aria-label="關閉背包">✕</button></header></section>`;
  overlay.firstElementChild.appendChild(page);app.appendChild(overlay);
@@ -19388,7 +19466,8 @@ function profileFocus518_(root,close){
  root.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();return;}if(e.key!=='Tab')return;const nodes=[...root.querySelectorAll('button:not(:disabled),input:not(:disabled),[tabindex="0"]')].filter(n=>n.getClientRects().length);if(!nodes.length)return;const first=nodes[0],last=nodes[nodes.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}});
  root.querySelector('button')?.focus({preventScroll:true});
 }
-async function openTownProfile518_(person){
+async function openTownProfile518_(person,planningReady=false){
+ if(!planningReady)return withProfilePlanning564_(()=>presence358_.selected===person.id?openTownProfile518_(person,true):false);
  const root=document.createElement('div');root.className='profile-overlay518 town-profile518';root.innerHTML=`<section class="profile-window518" role="dialog" aria-modal="true" aria-labelledby="publicTitle518"><header><h2 id="publicTitle518">冒險者資料</h2><button type="button" onclick="closeTownPerson358_()" aria-label="關閉玩家資料">×</button></header><div class="profile-scroll518"><div class="profile-identity518"><span class="profile-avatar518">${avatarArt314_(person.avatarId)}</span><div><small>Lv.${person.level}</small><h3>${escapeHtml(person.nickname)}</h3>${titleBadgeHtml_(person.titleId)}</div></div><p role="status">讀取玩家資料中…</p></div><footer><span>目前出戰配裝與能力</span><button type="button" onclick="closeTownPerson358_()">關閉資料</button></footer></section>`;document.body.append(root);root.addEventListener('click',e=>{if(e.target===root)closeTownPerson358_();});profileFocus518_(root,closeTownPerson358_);
  const owner=presenceOwner358_();
  try{

@@ -6,7 +6,7 @@ const p=await browser.newPage({viewport:{width,height}}),errors=[];p.on('pageerr
 await p.route('**/*',r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.continue():r.abort());await p.goto('http://127.0.0.1:8443/',{waitUntil:'networkidle'});await p.addScriptTag({content:fs.readFileSync('tools/tests/game-preview529.js','utf8')});
 const data=JSON.parse(fs.readFileSync('supabase/tests/fixtures/game-planning529.json'));
 await p.evaluate(({data,view})=>{
- installGamePreview529({data},view);loginRequiredActive_=()=>false;applyGameConfigRows_(data.GameConfig);applyEquipmentRows_(data.Equipment);applySkillRows_(data.Skills);applyGemRows_(data.Gems);render=previewOriginalRender529;initialEntryShown45_=true;save=()=>{};
+ installGamePreview529({data},view);withProfilePlanning564_=open=>open();loginRequiredActive_=()=>false;applyGameConfigRows_(data.GameConfig);applyEquipmentRows_(data.Equipment);applySkillRows_(data.Skills);applyGemRows_(data.Gems);render=previewOriginalRender529;initialEntryShown45_=true;save=()=>{};
  isCloudLoggedIn=()=>true;cloudMeta.accountId='self518';cloudMeta.authProvider='supabase';avatarCloudTick325_=()=>{};presenceSync358_=()=>{};questAuto368=()=>{};
  state.nickname='哈草太郎';state.level=222;state.exp=Math.floor(expNeeded(222)*.3);state.gold=37302;state.equippedTitle='beginner';state.page='town';state.currentBattle=null;
  const ids=['starterCrown1','starterArmor1','starterBlade1','phantomLegendCloak',...Object.keys(itemTemplates).filter(k=>itemTemplates[k].slot==='ring').slice(-4)];const equipment=ids.map((template,i)=>({...itemTemplates[template],id:'public-'+i,template,enhance:10,sockets:1,gems:[null]}));
