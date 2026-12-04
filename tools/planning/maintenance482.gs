@@ -4381,7 +4381,17 @@ try{relicPlanning144_();return [];}catch(e){return ['遺物探險：'+e.message]
 'use strict';
 const epoch=411,enabled=r=>r.Enabled!==false&&String(r.Enabled).toLowerCase()!=='false';
 const cfg=(d,k,f)=>{const r=(d.GameConfig||[]).find(r=>r.Key===k);return r?r.Value:f};
+function validateQuestRewards565_(d){
+ const quests=new Set((d.Quests||[]).map(q=>String(q.QuestID))),seen=new Set();
+ for(const r of d.QuestRewards||[]){
+  if(!r.RewardID||seen.has(r.RewardID)||!quests.has(String(r.QuestID)))throw Error('任務獎勵ID或所屬任務無效：'+r.RewardID);
+  seen.add(r.RewardID);
+  if(!['GOLD','STONE','CONSUMABLE','GEM','EQUIPMENT','SKILL','TITLE','PET','EXP'].includes(r.Type)||!Number.isSafeInteger(Number(r.Quantity))||Number(r.Quantity)<1||Number(r.Quantity)>1000000)throw Error('任務獎勵類型或數量無效：'+r.RewardID);
+  if(r.Type==='EXP'&&(r.Timing!=='complete'||r.ChoiceGroup||r.ContentID))throw Error('任務經驗只支援完成時固定領取：'+r.RewardID);
+ }
+}
 function validate(d){
+ validateQuestRewards565_(d);
  validateExchangePlanning525_(d);
  if(Number(cfg(d,'MainProgressEpoch',0))!==epoch)throw Error('企劃資料尚未升級至411，請完成發布後重新整理。');
  for(const key of ['MainRecordStartFloor','MainStoryEndFloor','WorldBossUnlockFloor','ExtremeUnlockFloor','RelicUnlockFloor','ArenaUnlockFloor','ChallengeUnlockFloor'])if(!Number.isFinite(Number(cfg(d,key,undefined))))throw Error('缺少遊戲設定：'+key);
