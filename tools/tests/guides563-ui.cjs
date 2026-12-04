@@ -27,7 +27,7 @@ for(const c of cases){assert(c.entries.length,`${c.id} missing guide`);await pag
  else {state.currentBattle={enemyKey:c.id,enemyData:{id:c.id,name:c.name,skill:'',hp:1000,patk:100,matk:100,def:0},relic144:c.type==='relic',extreme130:c.type==='extreme'};mobileEnemyInfo34_();}
  },c);
 const rows=await page.evaluate(()=>[...document.querySelectorAll('#modalBody .chaos-skill562')].map(el=>{const p=el.querySelector('p'),style=getComputedStyle(p);return {name:el.querySelector('b').textContent,height:p.getBoundingClientRect().height,lineHeight:parseFloat(style.lineHeight),overflow:p.scrollWidth>p.clientWidth+1,text:p.textContent,lines:[...p.children].map(x=>x.textContent),gap:parseFloat(getComputedStyle(el).marginTop)};}));
-assert.equal(rows.length,c.entries.length,c.id+' real route coverage');for(const r of rows)if(r.overflow||r.height>r.lineHeight*2+1)violations.push({id:c.id,type:c.type,...r});
+assert.equal(rows.length,c.entries.length,c.id+' real route coverage');if(c.type==='player')assert.equal(await page.locator('#modalBody .skill-guide563 .skill-category179').count(),1,c.id+' skill category preserved');for(const r of rows)if(r.overflow||r.height>r.lineHeight*2+1)violations.push({id:c.id,type:c.type,...r});
 assert(rows.slice(1).every(x=>x.gap>=12));
 if(['boss111','boss108','boss70','berserkGambler','dragon','extreme','mageAptitudeII'].includes(c.id))await page.screenshot({path:`${output}/${view}-${c.id}.png`});
 }

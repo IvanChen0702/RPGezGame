@@ -10513,7 +10513,7 @@ function chaosGuideHtml562_(b){const entries=chaosGuide562_(b);return entries.le
 /* Shared, presentation-only skill guides. Values come from compiled planning rows. */
 function guidePct563_(n){return `${Math.round(Number(n||0)*10000)/100}%`;}
 function guideEntry563_(name,when,...lines){return {name,when,lines:lines.flat().filter(Boolean)};}
-function guideHtml563_(entries){return `<div class="chaos-guide562 skill-guide563">${entries.map(x=>`<section class="chaos-skill562"><div class="chaos-skill-head562"><b>${escapeHtml(x.name)}</b><small>${escapeHtml(x.when||'')}</small></div><p>${x.lines.map(t=>`<span>${escapeHtml(t)}</span>`).join('')}</p></section>`).join('')}</div>`;}
+function guideHtml563_(entries){return `<div class="chaos-guide562 skill-guide563">${entries.map(x=>`<section class="chaos-skill562"><div class="chaos-skill-head562">${x.skillId?skillCategoryBadge179_(x.skillId):''}<b>${escapeHtml(x.name)}</b><small>${escapeHtml(x.when||'')}</small></div><p>${x.lines.map(t=>`<span>${escapeHtml(t)}</span>`).join('')}</p></section>`).join('')}</div>`;}
 function guideStatus563_(x){const id=x.statusId,name=statusDef_(id)?.name||id;return `${name}${['poison','burning','dark_erosion'].includes(id)?`${x.stacks||1}層`:id==='block'?'（下次承傷-90%）':`${x.duration||1}回合`}`;}
 function guideDefaultStatuses563_(ids){const groups=new Map();for(const id of ids){const duration=Number(statusDef_(id).defaultDuration||1),names=groups.get(duration)||[];names.push(statusDef_(id).name||id);groups.set(duration,names);}return [...groups].map(([duration,names])=>names.join('／')+duration+'回合').join('、');}
 function guideWhen563_(x){if(x.trigger==='turn_cycle')return `${x.value}回合循環・第${x.stacks||x.param1||x.value}回合`;if(x.trigger==='turn_end')return '回合結束';return bossBehaviorTriggerText_(x);}
@@ -10650,6 +10650,7 @@ function playerSkillGuide563_(id){
  };
  const kinds={healPercentRegen:[`立即回${s.value}HP；下次自身回合開始再生。`,`每次回最大HP${p(s.regen)}，共${d}次。`],adrenalineGuard:[`物攻+${m}、減傷${p(s.value)}，${d}回合。`],manaAwareness:[`魔攻+${m}，${d}回合。`,`隨機1個其他冷卻中技能CD-${s.value}。`],magicShield:[`魔攻${p(s.shieldMult)}護盾，${d}回合。`,`擊破時造成魔攻${p(s.breakMult)}魔法傷害。`],bloodSlash:[`${phys}物理傷害，吸血${p(s.lifeSteal??s.value)}。`],defShield:[`防禦+${s.value}，最大HP${p(s.shieldMult)}護盾。`,`持續${d}回合。`],chargeSacrifice:[`消耗目前HP${p(s.value)}。`,`雙攻+${m}，持續${d}回合。`],haste:[`其他已裝備、冷卻中的主動技能CD-${s.value}。`]};
  add(s.name,s.type==='passive'?'被動':`冷卻${s.cd}回合`,...(text[id]||kinds[s.kind]||[s.desc]));
+ out[0].skillId=id;
  if(id==='mageAptitudeII')add('魔導增幅','魔攻≥300','魔法攻擊消耗全部魔導。',`每層最終傷害+${s.value}%，最多3層。`);
  if(id==='heavenlyThunder')add('天雷・魔導回復','裝備魔法師的資質II','每擊命中恢復1層魔導，上限3層。');
  return out;
